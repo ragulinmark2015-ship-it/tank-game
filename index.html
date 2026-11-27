@@ -1114,7 +1114,7 @@ function broadcast(obj) {
 function updateHost() {
   if (state.paused) {
     netTick++;
-    if (netTick % 2 === 0) broadcast({ type: 'state', state });
+    broadcast({ type: 'state', state });
     return;
   }
 
@@ -1316,7 +1316,7 @@ function updateHost() {
   }
 
   netTick++;
-  if (netTick % 2 === 0) broadcast({ type: 'state', state });
+  broadcast({ type: 'state', state });
 }
 
 /* ================================================================
