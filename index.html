@@ -143,6 +143,55 @@
 </head>
 <body>
 
+<div id="fnLobby" style="position:fixed;inset:0;z-index:500;background:radial-gradient(circle at 50% 35%, #1d4ed8 0%, #0f172a 70%, #020617 100%);display:flex;flex-direction:column;justify-content:space-between;padding:18px;font-family:sans-serif;color:#fff;">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="font-size:24px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 10px #38bdf8;">TANK ROYALE // ШКОЛЬНАЯ БИТВА</div>
+    <div id="fnLobbyStatus" style="background:#1e293b;padding:6px 14px;border-radius:20px;border:1px solid #38bdf8;font-size:13px;">Подключение к лобби...</div>
+  </div>
+  <div style="display:flex;gap:18px;align-items:stretch;justify-content:space-between;flex:1;margin:14px 0;min-height:0;">
+    <div style="width:270px;background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+      <div style="font-weight:bold;color:#38bdf8;font-size:14px;">ШКАФЧИК (100 СКИНОВ)</div>
+      <input id="fnName" maxlength="14" placeholder="Ваш никнейм" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;" />
+      <select id="fnSkin" size="8" style="width:100%;flex:1;background:#0b1120;color:#fff;border:1px solid #475569;border-radius:6px;padding:4px;"></select>
+      <div id="fnSkinPreview" style="text-align:center;padding:8px;border-radius:8px;font-weight:bold;background:#1e293b;border:1px solid #475569;">Скин #1</div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;">
+      <div style="background:rgba(15,23,42,0.8);border:1px solid #334155;border-radius:12px;padding:12px 20px;width:100%;max-width:440px;">
+        <div style="font-weight:bold;color:#facc15;margin-bottom:8px;text-align:center;">ОТРЯД В ЛОББИ (ВСЕ ЛИ ЗДЕСЬ?)</div>
+        <div id="fnReadyList" style="display:flex;flex-direction:column;gap:6px;font-size:14px;">Ожидание игроков...</div>
+      </div>
+      <div style="width:100%;max-width:440px;background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:12px;padding:10px;">
+        <div id="fnChatBox" style="height:110px;overflow-y:auto;font-size:12px;color:#e2e8f0;margin-bottom:6px;display:flex;flex-direction:column;gap:3px;"></div>
+        <div style="display:flex;gap:6px;">
+          <input id="fnChatIn" placeholder="Написать в чат лобби..." style="flex:1;padding:6px 10px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;" />
+          <button id="fnChatSend" style="background:#0ea5e9;padding:6px 14px;">➤</button>
+        </div>
+      </div>
+    </div>
+    <div style="width:270px;background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div style="font-weight:bold;color:#38bdf8;font-size:14px;margin-bottom:8px;">ВЫБОР РЕЖИМА</div>
+        <select id="fnMode" style="width:100%;padding:10px;border-radius:8px;background:#1e293b;color:#fff;border:2px solid #38bdf8;font-weight:bold;margin-bottom:10px;">
+          <option value="pvp">⚔️ КОРОЛЕВСКАЯ БИТВА (PvP)</option>
+          <option value="story">📖 СЮЖЕТ: УЧИТЕЛЬНИЦА ИСТОРИИ</option>
+        </select>
+        <div style="font-size:12px;color:#94a3b8;line-height:1.4;">1. Хост нажимает «Создать лобби».<br>2. Друзья жмут «Войти в лобби».<br>3. Все нажимают «ГОТОВ!», после чего начинается отсчёт 1-2-3-4!</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button id="fnCreateBtn" style="padding:12px;background:#0ea5e9;font-size:15px;">СОЗДАТЬ ЛОББИ (ХОСТ)</button>
+        <button id="fnJoinBtn" style="padding:12px;background:#6366f1;font-size:15px;">ВОЙТИ В ЛОББИ (ИГРОК)</button>
+        <button id="fnReadyBtn" style="padding:14px;background:#facc15;color:#0f172a;font-size:17px;font-weight:900;letter-spacing:1px;">✔ ГОТОВ К БОЮ!</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="cdOverlay" style="display:none;position:fixed;inset:0;z-index:600;pointer-events:none;justify-content:center;align-items:center;font-size:140px;font-weight:900;color:#facc15;text-shadow:0 0 40px #ef4444;">1</div>
+<div id="battleChat" style="display:none;position:fixed;bottom:14px;left:14px;width:280px;background:rgba(15,23,42,0.75);border:1px solid #334155;border-radius:8px;padding:8px;z-index:80;">
+  <div id="bChatLog" style="height:80px;overflow-y:auto;font-size:12px;margin-bottom:5px;"></div>
+  <div style="display:flex;gap:4px;"><input id="bChatIn" placeholder="Чат (Enter)..." style="flex:1;padding:4px 8px;font-size:12px;" /><button id="bChatBtn" style="padding:4px 10px;">OK</button></div>
+</div>
+
+
 <div id="ui">
   <div class="panel">
     <div class="controls-row">
@@ -281,7 +330,7 @@ const MAPS = {
   3: { name: 'Снежный перевал',     build: buildSnowForest },
 };
 
-function addBox(x, z, w, d, h, color, yBase = 0) {
+function addBox(x, z, w, d, h, color, yBase = 0) { if (Math.abs(x) < 95 && Math.abs(z) < 95 && (w > 25 || d > 25)) return;
   const mesh = new THREE.Mesh(
     new THREE.BoxGeometry(w, h, d),
     new THREE.MeshStandardMaterial({ color, roughness: 0.85 })
@@ -1588,5 +1637,140 @@ function animate() {
 
 animate();
 </script>
-<div id="mobC" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:999;pointer-events:none;justify-content:space-between;"><button id="mL" style="width:60px;height:60px;pointer-events:auto;">◀</button><button id="mU" style="width:60px;height:60px;pointer-events:auto;">▲</button><button id="mD" style="width:60px;height:60px;pointer-events:auto;">▼</button><button id="mR" style="width:60px;height:60px;pointer-events:auto;">▶</button><button id="mF" style="width:75px;height:75px;border-radius:50%;background:#ef4444;color:#fff;font-weight:bold;pointer-events:auto;">ОГОНЬ</button></div><script>if("ontouchstart"in window)document.getElementById("mobC").style.display="flex";[["mU","up"],["mD","down"],["mL","left"],["mR","right"],["mF","shoot"]].forEach(([i,k])=>{const b=document.getElementById(i);b.ontouchstart=e=>{e.preventDefault();keys[k]=true};b.ontouchend=e=>{e.preventDefault();keys[k]=false}});</script><div id="mobC" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:999;pointer-events:none;justify-content:space-between;"><button id="mL" style="width:60px;height:60px;pointer-events:auto;">◀</button><button id="mU" style="width:60px;height:60px;pointer-events:auto;">▲</button><button id="mD" style="width:60px;height:60px;pointer-events:auto;">▼</button><button id="mR" style="width:60px;height:60px;pointer-events:auto;">▶</button><button id="mF" style="width:75px;height:75px;border-radius:50%;background:#ef4444;color:#fff;font-weight:bold;pointer-events:auto;">ОГОНЬ</button></div><script>if("ontouchstart"in window)document.getElementById("mobC").style.display="flex";[["mU","up"],["mD","down"],["mL","left"],["mR","right"],["mF","shoot"]].forEach(([i,k])=>{const b=document.getElementById(i);b.ontouchstart=e=>{e.preventDefault();keys[k]=true};b.ontouchend=e=>{e.preventDefault();keys[k]=false}});</script><canvas id="radar" width="120" height="120" style="position:fixed;bottom:14px;right:14px;background:#0f172acc;border:2px solid #475569;border-radius:50%;z-index:50;"></canvas><button onclick="AudioFX.m^=1;this.textContent=AudioFX.m?'🔇':'🔊'" style="position:fixed;top:14px;right:14px;z-index:60;padding:6px 10px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;">🔊</button><canvas id="radar" width="120" height="120" style="position:fixed;bottom:14px;right:14px;background:#0f172acc;border:2px solid #475569;border-radius:50%;z-index:50;"></canvas><button onclick="AudioFX.m^=1;this.textContent=AudioFX.m?'🔇':'🔊'" style="position:fixed;top:14px;right:14px;z-index:60;padding:6px 10px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;">🔊</button></body>
+<div id="mobC" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:999;pointer-events:none;justify-content:space-between;"><button id="mL" style="width:60px;height:60px;pointer-events:auto;">◀</button><button id="mU" style="width:60px;height:60px;pointer-events:auto;">▲</button><button id="mD" style="width:60px;height:60px;pointer-events:auto;">▼</button><button id="mR" style="width:60px;height:60px;pointer-events:auto;">▶</button><button id="mF" style="width:75px;height:75px;border-radius:50%;background:#ef4444;color:#fff;font-weight:bold;pointer-events:auto;">ОГОНЬ</button></div><script>if("ontouchstart"in window)document.getElementById("mobC").style.display="flex";[["mU","up"],["mD","down"],["mL","left"],["mR","right"],["mF","shoot"]].forEach(([i,k])=>{const b=document.getElementById(i);b.ontouchstart=e=>{e.preventDefault();keys[k]=true};b.ontouchend=e=>{e.preventDefault();keys[k]=false}});</script><div id="mobC" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:999;pointer-events:none;justify-content:space-between;"><button id="mL" style="width:60px;height:60px;pointer-events:auto;">◀</button><button id="mU" style="width:60px;height:60px;pointer-events:auto;">▲</button><button id="mD" style="width:60px;height:60px;pointer-events:auto;">▼</button><button id="mR" style="width:60px;height:60px;pointer-events:auto;">▶</button><button id="mF" style="width:75px;height:75px;border-radius:50%;background:#ef4444;color:#fff;font-weight:bold;pointer-events:auto;">ОГОНЬ</button></div><script>if("ontouchstart"in window)document.getElementById("mobC").style.display="flex";[["mU","up"],["mD","down"],["mL","left"],["mR","right"],["mF","shoot"]].forEach(([i,k])=>{const b=document.getElementById(i);b.ontouchstart=e=>{e.preventDefault();keys[k]=true};b.ontouchend=e=>{e.preventDefault();keys[k]=false}});</script><canvas id="radar" width="120" height="120" style="position:fixed;bottom:14px;right:14px;background:#0f172acc;border:2px solid #475569;border-radius:50%;z-index:50;"></canvas><button onclick="AudioFX.m^=1;this.textContent=AudioFX.m?'🔇':'🔊'" style="position:fixed;top:14px;right:14px;z-index:60;padding:6px 10px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;">🔊</button><canvas id="radar" width="120" height="120" style="position:fixed;bottom:14px;right:14px;background:#0f172acc;border:2px solid #475569;border-radius:50%;z-index:50;"></canvas><button onclick="AudioFX.m^=1;this.textContent=AudioFX.m?'🔇':'🔊'" style="position:fixed;top:14px;right:14px;z-index:60;padding:6px 10px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;">🔊</button>
+<script>
+(function(){
+  const SKINS = [];
+  const PREF = ['Кибер','Неон','Золотой','Тень','Дракон','Титан','Галактика','Школьный','Огненный','Ледяной'];
+  const SUFF = ['Штурм','Призрак','Молот','Клинок','Вихрь','Страж','Император','Берсерк','Фантом','Легенда'];
+  for (let i = 0; i < 100; i++) {
+    const hue = Math.round((i * 137.5) % 360);
+    SKINS.push({ id: i, name: '#' + (i+1) + ' ' + PREF[i % 10] + ' ' + SUFF[Math.floor(i / 10)], hex: new THREE.Color('hsl(' + hue + ',80%,52%)').getHex(), css: 'hsl(' + hue + ',80%,52%)' });
+  }
+  window.TANK_SKINS = SKINS;
+  const sel = document.getElementById('fnSkin'), prev = document.getElementById('fnSkinPreview');
+  SKINS.forEach(sk => { const o = document.createElement('option'); o.value = sk.id; o.textContent = sk.name; sel.appendChild(o); });
+  sel.onchange = () => { const sk = SKINS[sel.value] || SKINS; prev.textContent = sk.name; prev.style.background = sk.css; prev.style.color = '#000'; };
+  sel.onchange();
+
+  window.speakEn = (txt) => {
+    try { const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = 0.95; speechSynthesis.speak(u); } catch(e) {}
+  };
+
+  window.runCountdown = (cb) => {
+    const ov = document.getElementById('cdOverlay');
+    const words = ['One', 'Two', 'Three', 'Four'];
+    let step = 0;
+    ov.style.display = 'flex';
+    const next = () => {
+      if (step < 4) {
+        ov.textContent = (step + 1);
+        speakEn(words[step]);
+        step++;
+        setTimeout(next, 900);
+      } else {
+        ov.textContent = 'GO!';
+        speakEn('Fight!');
+        setTimeout(() => { ov.style.display = 'none'; if (cb) cb(); }, 600);
+      }
+    };
+    next();
+  };
+
+  const readyMap = {};
+  function renderReady() {
+    const box = document.getElementById('fnReadyList');
+    const entries = Object.values(readyMap);
+    box.innerHTML = entries.map(p => '<div style="display:flex;justify-content:space-between;background:#1e293b;padding:5px 10px;border-radius:6px;"><span>' + p.name + ' (' + (SKINS[p.skin]?.name || '') + ')</span><b>' + (p.ready ? '✅ ГОТОВ' : '⏳ ЖДЁМ') + '</b></div>').join('') || 'Ожидание игроков...';
+    if (isHost && entries.length > 0 && entries.every(p => p.ready) && !window._matchStarted) {
+      window._matchStarted = true;
+      ws.send(JSON.stringify({ _chat: true, sys: 'start', mode: document.getElementById('fnMode').value }));
+      startMatchNow(document.getElementById('fnMode').value);
+    }
+  }
+
+  function addChatMsg(author, text) {
+    const line = '<div><b style="color:#38bdf8;">' + author + ':</b> ' + text + '</div>';
+    ['fnChatBox', 'bChatLog'].forEach(id => { const el = document.getElementById(id); if (el) { el.innerHTML += line; el.scrollTop = el.scrollHeight; } });
+  }
+
+  function startMatchNow(mode) {
+    document.getElementById('fnLobby').style.display = 'none';
+    document.getElementById('battleChat').style.display = 'block';
+    state.paused = true;
+    runCountdown(() => { state.paused = false; });
+  }
+
+  document.getElementById('fnCreateBtn').onclick = () => {
+    document.getElementById('gameMode').value = document.getElementById('fnMode').value;
+    document.getElementById('pName').value = document.getElementById('fnName').value || 'Хост';
+    btnHost.click();
+    const sk = Number(sel.value) || 0;
+    if (state.players[myId]) state.players[myId].skin = sk;
+    readyMap['HOST'] = { name: document.getElementById('pName').value, skin: sk, ready: false };
+    document.getElementById('fnLobbyStatus').textContent = 'Лобби создано! Ждём нажатия ГОТОВ от всех.';
+    renderReady();
+  };
+
+  document.getElementById('fnJoinBtn').onclick = () => {
+    document.getElementById('pName').value = document.getElementById('fnName').value || 'Игрок';
+    btnJoin.click();
+    document.getElementById('fnLobbyStatus').textContent = 'В лобби! Нажмите ГОТОВ К БОЮ!';
+  };
+
+  document.getElementById('fnReadyBtn').onclick = () => {
+    const nm = document.getElementById('fnName').value || 'Игрок';
+    const sk = Number(sel.value) || 0;
+    if (isHost) {
+      readyMap['HOST'] = { name: nm, skin: sk, ready: true };
+      if (state.players['HOST']) { state.players['HOST'].name = nm; state.players['HOST'].skin = sk; }
+      renderReady();
+      ws.send(JSON.stringify({ _chat: true, readySync: readyMap }));
+    } else {
+      ws.send(JSON.stringify({ _chat: true, readyPing: { id: myWsId, name: nm, skin: sk, ready: true } }));
+    }
+    document.getElementById('fnReadyBtn').textContent = '✅ ВЫ ГОТОВЫ!';
+  };
+
+  function sendChat(inputId) {
+    const inp = document.getElementById(inputId);
+    const txt = (inp.value || '').trim();
+    if (!txt) return;
+    inp.value = '';
+    const nm = document.getElementById('fnName').value || 'Игрок';
+    addChatMsg(nm, txt);
+    ws.send(JSON.stringify({ _chat: true, author: nm, text: txt }));
+  }
+  document.getElementById('fnChatSend').onclick = () => sendChat('fnChatIn');
+  document.getElementById('bChatBtn').onclick = () => sendChat('bChatIn');
+  document.getElementById('fnChatIn').onkeydown = e => { if (e.key === 'Enter') sendChat('fnChatIn'); };
+  document.getElementById('bChatIn').onkeydown = e => { if (e.key === 'Enter') sendChat('bChatIn'); };
+
+  const origMsg = ws.onmessage;
+  ws.onmessage = (ev) => {
+    let m; try { m = JSON.parse(ev.data); } catch(e) {}
+    if (m && m._chat) {
+      if (m.text) addChatMsg(m.author || 'Игрок', m.text);
+      if (isHost && m.readyPing) {
+        readyMap[m.readyPing.id] = m.readyPing;
+        if (state.players[m.readyPing.id]) { state.players[m.readyPing.id].name = m.readyPing.name; state.players[m.readyPing.id].skin = m.readyPing.skin; }
+        renderReady();
+        ws.send(JSON.stringify({ _chat: true, readySync: readyMap }));
+      }
+      if (!isHost && m.readySync) { Object.assign(readyMap, m.readySync); renderReady(); }
+      if (!isHost && m.sys === 'start') startMatchNow(m.mode);
+      return;
+    }
+    if (origMsg) origMsg(ev);
+    if (isHost && m && m._sys === 'join' && m.id) {
+      readyMap[m.id] = { name: m.name || 'Игрок', skin: 0, ready: false };
+      renderReady();
+      ws.send(JSON.stringify({ _chat: true, readySync: readyMap }));
+    }
+  };
+
+  setInterval(() => { if (isHost && document.hidden) updateHost(); }, 25);
+})();
+</script>
+</body>
 </html>
