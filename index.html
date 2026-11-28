@@ -1181,7 +1181,7 @@ function broadcast(obj) {
 }
 
 function updateHost() {
-  if (state.paused) {
+  if (false && state.paused) {
     netTick++;
     broadcast({ type: 'state', state });
     return;
