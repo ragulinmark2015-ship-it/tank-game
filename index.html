@@ -156,6 +156,7 @@
       <div id="fnSkinPreview" style="text-align:center;padding:8px;border-radius:8px;font-weight:bold;background:#1e293b;border:1px solid #475569;">Скин #1</div>
     </div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;">
+      <canvas id="lobby3d" width="420" height="190" style="width:100%;max-width:440px;height:190px;border-radius:12px;border:1px solid #38bdf8;background:radial-gradient(circle,#1e293b,#020617);margin-bottom:8px;"></canvas>
       <div style="background:rgba(15,23,42,0.8);border:1px solid #334155;border-radius:12px;padding:12px 20px;width:100%;max-width:440px;">
         <div style="font-weight:bold;color:#facc15;margin-bottom:8px;text-align:center;">ОТРЯД В ЛОББИ (ВСЕ ЛИ ЗДЕСЬ?)</div>
         <div id="fnReadyList" style="display:flex;flex-direction:column;gap:6px;font-size:14px;">Ожидание игроков...</div>
@@ -1161,8 +1162,27 @@ function broadcast(obj) {
 
 function updateHost() {
   if (state.paused) {
-    if(!state.powerups)state.powerups=[];if(state.powerups.length<3&&Math.random()<0.01){const t=["heal","boost","rapid"][Math.floor(Math.random()*3)],px=(Math.random()-0.5)*60,pz=(Math.random()-0.5)*60;if(!hitsWall(px,pz,2))state.powerups.push({id:++bulletCounter,x:px,z:pz,t})}for(let i=state.powerups.length-1;i>=0;i--){const u=state.powerups[i];for(const id in state.players){const p=state.players[id];if(Math.hypot(p.x-u.x,p.z-u.z)<2.6){if(u.t==="heal")p.hp=Math.min(p.maxHp,p.hp+60);if(u.t==="boost")p.bst=420;if(u.t==="rapid")p.rpd=420;state.powerups.splice(i,1);break}}}
-  if(!state.powerups)state.powerups=[];if(state.powerups.length<3&&Math.random()<0.01){const t=["heal","boost","rapid"][Math.floor(Math.random()*3)],px=(Math.random()-0.5)*60,pz=(Math.random()-0.5)*60;if(!hitsWall(px,pz,2))state.powerups.push({id:++bulletCounter,x:px,z:pz,t})}for(let i=state.powerups.length-1;i>=0;i--){const u=state.powerups[i];for(const id in state.players){const p=state.players[id];if(Math.hypot(p.x-u.x,p.z-u.z)<2.6){if(u.t==="heal")p.hp=Math.min(p.maxHp,p.hp+60);if(u.t==="boost")p.bst=420;if(u.t==="rapid")p.rpd=420;state.powerups.splice(i,1);break}}}
+    if (!state.powerups) state.powerups = [];
+  if (state.powerups.length < 6 && Math.random() < 0.015) {
+    const types = ['heal', 'boost', 'rapid'];
+    const t = types[Math.floor(Math.random() * types.length)];
+    const px = (Math.random() - 0.5) * 160;
+    const pz = (Math.random() - 0.5) * 160;
+    if (!hitsWall(px, pz, 2.2)) state.powerups.push({ id: ++bulletCounter, x: px, z: pz, t: t });
+  }
+  for (let i = state.powerups.length - 1; i >= 0; i--) {
+    const u = state.powerups[i];
+    for (const id in state.players) {
+      const p = state.players[id];
+      if (Math.hypot(p.x - u.x, p.z - u.z) < 3.4) {
+        if (u.t === 'heal') p.hp = Math.min(p.maxHp, p.hp + 70);
+        if (u.t === 'boost') p.bst = 480;
+        if (u.t === 'rapid') p.rpd = 480;
+        state.powerups.splice(i, 1);
+        break;
+      }
+    }
+  }
   netTick++;
     broadcast({ type: 'state', state });
     return;
@@ -1768,6 +1788,56 @@ animate();
       ws.send(JSON.stringify({ _chat: true, readySync: readyMap }));
     }
   };
+
+  
+  /* === 3D ПОДИУМ ТАНКОВ В ЛОББИ === */
+  const lCanvas = document.getElementById('lobby3d');
+  if (lCanvas && typeof THREE !== 'undefined') {
+    const lScene = new THREE.Scene();
+    const lCam = new THREE.PerspectiveCamera(42, lCanvas.clientWidth / 190, 0.1, 100);
+    lCam.position.set(0, 4.8, 9.5);
+    lCam.lookAt(0, 0.8, 0);
+    const lRen = new THREE.WebGLRenderer({ canvas: lCanvas, antialias: true, alpha: true });
+    lRen.setSize(420, 190, false);
+    lScene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const dl = new THREE.DirectionalLight(0x38bdf8, 1.2);
+    dl.position.set(5, 10, 7);
+    lScene.add(dl);
+    const disk = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.6, 4.9, 0.25, 32),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1d4ed8, emissiveIntensity: 0.45 })
+    );
+    disk.position.y = -0.15;
+    lScene.add(disk);
+    const lTanks = new THREE.Group();
+    lScene.add(lTanks);
+    let lastSig = '';
+    function animLobby3D() {
+      requestAnimationFrame(animLobby3D);
+      const lob = document.getElementById('fnLobby');
+      if (!lob || lob.style.display === 'none') return;
+      const list = Object.values(readyMap);
+      if (list.length === 0) list.push({ skin: Number(sel.value) || 0 });
+      else if (isHost && readyMap['HOST']) readyMap['HOST'].skin = Number(sel.value) || 0;
+      const sig = list.map(x => x.skin).join(',');
+      if (sig !== lastSig && typeof createTank3D === 'function') {
+        lastSig = sig;
+        while (lTanks.children.length) lTanks.remove(lTanks.children[0]);
+        const shown = list.slice(0, 4);
+        shown.forEach((pl, idx) => {
+          const hex = SKINS[pl.skin] ? SKINS[pl.skin].hex : 0x0ea5e9;
+          const tMesh = createTank3D(hex);
+          const offset = (idx - (shown.length - 1) / 2) * 2.5;
+          tMesh.position.set(offset, 0, idx === 0 ? 0.4 : -0.3);
+          tMesh.scale.setScalar(0.75);
+          lTanks.add(tMesh);
+        });
+      }
+      lTanks.children.forEach((t, i) => { t.rotation.y += 0.015; });
+      lRen.render(lScene, lCam);
+    }
+    animLobby3D();
+  }
 
   setInterval(() => { if (isHost && document.hidden) updateHost(); }, 25);
 })();
