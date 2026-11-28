@@ -1163,21 +1163,22 @@ function broadcast(obj) {
 function updateHost() {
   if (state.paused) {
     if (!state.powerups) state.powerups = [];
-  if (state.powerups.length < 6 && Math.random() < 0.015) {
+  if (state.powerups.length < 8 && Math.random() < 0.025) {
     const types = ['heal', 'boost', 'rapid'];
     const t = types[Math.floor(Math.random() * types.length)];
-    const px = (Math.random() - 0.5) * 160;
-    const pz = (Math.random() - 0.5) * 160;
-    if (!hitsWall(px, pz, 2.2)) state.powerups.push({ id: ++bulletCounter, x: px, z: pz, t: t });
+    const px = (Math.random() - 0.5) * 150;
+    const pz = (Math.random() - 0.5) * 150;
+    if (!hitsWall(px, pz, 2.0)) state.powerups.push({ id: ++bulletCounter, x: px, z: pz, t: t });
   }
   for (let i = state.powerups.length - 1; i >= 0; i--) {
     const u = state.powerups[i];
+    const utype = u.t || u.type;
     for (const id in state.players) {
       const p = state.players[id];
-      if (Math.hypot(p.x - u.x, p.z - u.z) < 3.4) {
-        if (u.t === 'heal') p.hp = Math.min(p.maxHp, p.hp + 70);
-        if (u.t === 'boost') p.bst = 480;
-        if (u.t === 'rapid') p.rpd = 480;
+      if (Math.hypot(p.x - u.x, p.z - u.z) < 4.2) {
+        if (utype === 'heal') { p.hp = Math.min(p.maxHp, p.hp + 80); }
+        else if (utype === 'boost') { p.bst = 600; p.boostTimer = 600; }
+        else { p.rpd = 600; p.rapidTimer = 600; }
         state.powerups.splice(i, 1);
         break;
       }
@@ -1198,7 +1199,7 @@ function updateHost() {
     if (inp.left)  p.rotY += TURN_SPEED;
     if (inp.right) p.rotY -= TURN_SPEED;
 
-    if(p.bst>0)p.bst--;if(p.rpd>0)p.rpd--;const mult=(p.cls==="sct"?1.35:(p.cls==="hvy"?0.78:1))*(p.bst>0?1.4:1);let speed=0;if(inp.up)speed=SPEED_FWD*mult;if(inp.down)speed=-SPEED_BACK*mult;
+    if(p.bst>0)p.bst--;if(p.rpd>0)p.rpd--;const mult=(p.cls==="sct"?1.35:(p.cls==="hvy"?0.78:1))*(p.bst>0?1.75:1);let speed=0;if(inp.up)speed=SPEED_FWD*mult;if(inp.down)speed=-SPEED_BACK*mult;
 
     if (speed !== 0) {
       const dx = -Math.sin(p.rotY) * speed;
@@ -1218,7 +1219,7 @@ function updateHost() {
         owner: id,
         enemy: false,
       });
-      p.cooldown = p.rpd>0 ? Math.round(SHOOT_CD*0.45) : SHOOT_CD;
+      p.cooldown = p.rpd>0 ? Math.round(SHOOT_CD*0.3) : SHOOT_CD;
     }
   }
 
@@ -1715,6 +1716,14 @@ animate();
   }
 
   function startMatchNow(mode) {
+    gameMode = mode || document.getElementById('fnMode').value || 'pvp';
+    if (gameMode === 'story') {
+      document.getElementById('fnLobby').style.display = 'none';
+      document.getElementById('battleChat').style.display = 'block';
+      state.paused = false;
+      if (isHost && typeof startChapter === 'function') startChapter(1);
+      return;
+    }
     document.getElementById('fnLobby').style.display = 'none';
     document.getElementById('battleChat').style.display = 'block';
     state.paused = true;
@@ -1778,7 +1787,7 @@ animate();
         ws.send(JSON.stringify({ _chat: true, readySync: readyMap }));
       }
       if (!isHost && m.readySync) { Object.assign(readyMap, m.readySync); renderReady(); }
-      if (!isHost && m.sys === 'start') startMatchNow(m.mode);
+      if (!isHost && m.sys === 'start') { gameMode = m.mode; if (gameMode === 'story' && typeof buildMap === 'function') buildMap(1); startMatchNow(m.mode); }
       return;
     }
     if (origMsg) origMsg(ev);
