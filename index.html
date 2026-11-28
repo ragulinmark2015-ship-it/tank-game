@@ -1096,7 +1096,27 @@ const statusEl = document.getElementById('status');
 const btnHost = document.getElementById('btnHost');
 const btnJoin = document.getElementById('btnJoin');
 
-function send(dc,obj){if(dc&&dc.readyState==='open')try{dc.send(JSON.stringify(obj))}catch(e){}}const ws=new WebSocket('wss://upgraded-funicular-54rxwjgj7x5c7j74-8080.app.github.dev');let myWsId=null;document.getElementById('hostPanel').style.display='none';document.getElementById('clientPanel').style.display='none';btnHost.onclick=()=>{isHost=true;state.paused=false;btnHost.blur();document.getElementById('gameMode').blur();myId='HOST';gameMode=document.getElementById('gameMode').value;statusEl.innerHTML='Комната создана (Хост). Ждём игроков...';if(!state.players[myId])addPlayer(myId, document.getElementById("pName")?.value, document.getElementById("tCls")?.value);if(gameMode==='story'){if(typeof startChapter==='function')startChapter(1);else if(typeof buildMap==='function')buildMap(1);}else{if(typeof buildMap==='function')buildMap(Math.floor(Math.random()*3)+1);}};btnJoin.onclick=()=>{isHost=false;btnJoin.blur();statusEl.textContent='Подключаемся...';ws.send(JSON.stringify({_sys:'join',id:myWsId,name:document.getElementById('pName')?.value,cls:document.getElementById('tCls')?.value}));};ws.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m.type==='init'&&!myWsId){myWsId='p'+m.id;statusEl.textContent='Сервер ОК! Нажми Создать или Присоединиться.';return}if(isHost){if(m._sys==='join'&&m.id){const k=m.id;hostPeers[k]={pc:null,dc:{readyState:'open',send:(st)=>{const d=JSON.parse(st);d._to=k;ws.send(JSON.stringify(d))}}};if(!state.players[k])addPlayer(k, m.name, m.cls);hostPeers[k].dc.send(JSON.stringify({type:'init',id:k,mapId:currentMapId,gameMode,chapter:state.chapter,boss:state.boss,enemies:state.enemies}));statusEl.innerHTML='Игрок подключён! Игроков: <b>'+Object.keys(state.players).length+'/4</b>'}if(m.type==='input'&&m._from)remoteInputs[m._from]=m.keys}else{if(m._to&&m._to!==myWsId)return;if(m.type==='init'){myId=m.id;gameMode=m.gameMode;if(m.mapId&&typeof buildMap==='function')buildMap(m.mapId);statusEl.textContent='Вы в игре! ID: '+myId;clientDc=clientDc=clientDc=clientDc={readyState:'open',send:(st)=>{const d=JSON.parse(st);d._from=myWsId;ws.send(JSON.stringify(d))}}}else if(m.type==='state'){const prevCh=state.chapter;Object.assign(state,m.state);if(gameMode==='story'&&state.chapter&&state.chapter!==prevCh&&typeof buildMap==='function')buildMap(state.chapter);}}};
+function send(dc,obj){if(dc&&dc.readyState==='open')try{dc.send(JSON.stringify(obj))}catch(e){}}const ws=new WebSocket('wss://upgraded-funicular-54rxwjgj7x5c7j74-8080.app.github.dev');let myWsId=null;document.getElementById('hostPanel').style.display='none';document.getElementById('clientPanel').style.display='none';btnHost.onclick=()=>{isHost=true;state.paused=false;btnHost.blur();document.getElementById('gameMode').blur();myId='HOST';gameMode=document.getElementById('gameMode').value;statusEl.innerHTML='Комната создана (Хост). Ждём игроков...';if(!state.players[myId])addPlayer(myId, document.getElementById("pName")?.value, document.getElementById("tCls")?.value);if(gameMode==='story'){if(typeof startChapter==='function')startChapter(1);else if(typeof buildMap==='function')buildMap(1);}else{if(typeof buildMap==='function')buildMap(Math.floor(Math.random()*3)+1);}};btnJoin.onclick=()=>{isHost=false;btnJoin.blur();statusEl.textContent='Подключаемся...';ws.send(JSON.stringify({_sys:'join',id:myWsId,name:document.getElementById('pName')?.value,cls:document.getElementById('tCls')?.value}));};ws.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m.type==='init'&&!myWsId){myWsId='p'+m.id;statusEl.textContent='Сервер ОК! Нажми Создать или Присоединиться.';return}if(isHost){if(m._sys==='join'&&m.id){const k=m.id;hostPeers[k]={pc:null,dc:{readyState:'open',send:(st)=>{const d=JSON.parse(st);d._to=k;ws.send(JSON.stringify(d))}}};if(!state.players[k])addPlayer(k, m.name, m.cls);hostPeers[k].dc.send(JSON.stringify({type:'init',id:k,mapId:currentMapId,gameMode,chapter:state.chapter,boss:state.boss,enemies:state.enemies}));statusEl.innerHTML='Игрок подключён! Игроков: <b>'+Object.keys(state.players).length+'/4</b>'}if(m.type==='input'&&m._from)remoteInputs[m._from]=m.keys}else{if(m._to&&m._to!==myWsId)return;if(m.type==='init'){myId=m.id;gameMode=m.gameMode;if(m.mapId&&typeof buildMap==='function')buildMap(m.mapId);statusEl.textContent='Вы в игре! ID: '+myId;clientDc=clientDc=clientDc=clientDc={readyState:'open',send:(st)=>{const d=JSON.parse(st);d._from=myWsId;ws.send(JSON.stringify(d))}}}else if(m.type==='state'){
+  const prevCh = state.chapter;
+  Object.assign(state, m.state);
+  const cl = document.getElementById('chapterLabel');
+  if (cl && gameMode === 'story') { cl.style.display = 'block'; cl.textContent = 'Глава: ' + state.chapter + ' / 5'; }
+  const ec = document.getElementById('enemyCounter');
+  if (ec && gameMode === 'story') { ec.style.display = 'block'; ec.textContent = 'Тетрадей с 2: ' + (state.enemies ? state.enemies.length : 0); }
+  if (gameMode === 'story' && state.chapter && state.chapter !== prevCh) {
+    if (typeof buildMap === 'function') buildMap(((state.chapter - 1) % 3) + 1);
+    const cin = document.getElementById('cinematic');
+    if (cin) {
+      document.getElementById('cinematicTitle').textContent = 'ГЛАВА ' + state.chapter;
+      document.getElementById('cinematicSubtitle').textContent = state.chapter === 5 ? 'ФИНАЛ: УЧИТЕЛЬНИЦА ИСТОРИИ!' : 'Новая волна тетрадей с двойками!';
+      cin.style.display = 'flex';
+    }
+  }
+  if (state.chapterStatus === 'won') {
+    const wsEl = document.getElementById('winScreen');
+    if (wsEl) wsEl.style.display = 'flex';
+  }
+}}};
 
 /* ---------- Игроки ---------- */
 function getMaxHp() { return gameMode === 'story' ? 200 : 100; }
@@ -1198,6 +1218,55 @@ function updateHost() {
         enemy: false,
       });
       p.cooldown = p.rpd>0 ? Math.round(SHOOT_CD*0.3) : SHOOT_CD;
+    }
+  }
+
+
+  // --- Бонусные кристаллы (лечение, скорость, пулемёт) ---
+  if (!state.powerups) state.powerups = [];
+  if (state.powerups.length < 8 && Math.random() < 0.025) {
+    const types = ['heal', 'boost', 'rapid'];
+    const t = types[Math.floor(Math.random() * types.length)];
+    const px = (Math.random() - 0.5) * 140;
+    const pz = (Math.random() - 0.5) * 140;
+    if (!hitsWall(px, pz, 2.0)) state.powerups.push({ id: ++bulletCounter, x: px, z: pz, t: t });
+  }
+  for (let i = state.powerups.length - 1; i >= 0; i--) {
+    const u = state.powerups[i];
+    const utype = u.t || u.type;
+    for (const id in state.players) {
+      const p = state.players[id];
+      if (Math.hypot(p.x - u.x, p.z - u.z) < 4.5) {
+        if (utype === 'heal') { p.hp = Math.min(p.maxHp, p.hp + 80); }
+        else if (utype === 'boost') { p.bst = 600; }
+        else { p.rpd = 600; }
+        state.powerups.splice(i, 1);
+        break;
+      }
+    }
+  }
+
+
+  // --- Кооперативный Сюжет (5 глав) ---
+  if (gameMode === 'story' && state.chapterStatus === 'playing') {
+    if (state.enemies.length === 0 && (!state.boss || state.boss.hp <= 0)) {
+      if (state.chapter < 5) {
+        state.chapter++;
+        const mapN = ((state.chapter - 1) % 3) + 1;
+        if (typeof buildMap === 'function') buildMap(mapN);
+        const count = 3 + state.chapter * 2;
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2;
+          state.enemies.push({ id: ++bulletCounter, x: Math.cos(ang) * 55, z: Math.sin(ang) * 55, rotY: 0, hp: 50 + state.chapter * 15, maxHp: 50 + state.chapter * 15, cooldown: 40 });
+        }
+        if (state.chapter === 5) {
+          state.boss = { x: 0, z: -60, rotY: 0, hp: 800, maxHp: 800, cooldown: 60, isSwinging: false, swingTimer: 0 };
+        }
+      } else {
+        state.chapterStatus = 'won';
+        const wsEl = document.getElementById('winScreen');
+        if (wsEl) wsEl.style.display = 'flex';
+      }
     }
   }
 
@@ -1686,12 +1755,12 @@ animate();
     const next = () => {
       if (step < 4) {
         ov.textContent = (step + 1);
-        speakEn(words[step]);
+        
         step++;
         setTimeout(next, 900);
       } else {
         ov.textContent = 'GO!';
-        speakEn('Fight!');
+        
         setTimeout(() => { ov.style.display = 'none'; if (cb) cb(); }, 600);
       }
     };
@@ -1722,18 +1791,20 @@ animate();
       document.getElementById('battleChat').style.display = 'block';
       for (const pid in state.players) { state.players[pid].maxHp = 200; state.players[pid].hp = 200; }
       state.paused = false;
+      state.boss = null;
+      state.enemies = [];
+      state.chapter = 1;
+      state.chapterStatus = 'playing';
+      if (typeof buildMap === 'function') buildMap(1);
       if (isHost) {
-        if (typeof startChapter === 'function') startChapter(1);
-        else {
-          state.chapter = 1; state.chapterStatus = 'playing';
-          if (typeof buildMap === 'function') buildMap(1);
-          for (let i = 1; i <= 4; i++) state.enemies.push({ id: i, x: (i-2.5)*25, z: -45, rotY: 0, hp: 60, maxHp: 60, cooldown: 30 });
+        for (let i = 1; i <= 5; i++) {
+          state.enemies.push({ id: ++bulletCounter, x: (i - 3) * 28, z: -50, rotY: 0, hp: 65, maxHp: 65, cooldown: 35 });
         }
       }
       const cin = document.getElementById('cinematic');
       if (cin) {
         document.getElementById('cinematicTitle').textContent = 'ГЛАВА 1';
-        document.getElementById('cinematicSubtitle').textContent = 'Тетради с двойками наступают!';
+        document.getElementById('cinematicSubtitle').textContent = 'Вместе против тетрадей с двойками!';
         cin.style.display = 'flex';
       }
       return;
