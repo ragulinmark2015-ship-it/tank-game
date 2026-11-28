@@ -251,7 +251,7 @@ dirLight.shadow.camera.near = 1;
 dirLight.shadow.camera.far = 160;
 scene.add(dirLight);
 
-const ARENA_SIZE = 100;
+const ARENA_SIZE = 220;
 
 const floorMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), floorMat);
@@ -1374,7 +1374,7 @@ function createBullet2Sprite() {
   return sp;
 }
 
-const AudioFX={m:0,p(f,t,d,v){if(this.m)return;try{const c=this.c||(this.c=new AudioContext),o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.setValueAtTime(f,c.currentTime);o.frequency.exponentialRampToValueAtTime(30,c.currentTime+d);g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}catch(e){}},shoot(){this.p(120,"sine",0.15,0.18)},boom(){this.p(65,"sine",0.35,0.25)},bonus(){this.p(320,"sine",0.2,0.12)}};const fxP=[];let camShake=0;function spawnBoom(x,z,c=0xf97316){AudioFX.boom();camShake=Math.min(1.2,camShake+0.4);for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.35,0.35),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,1.2,z);const a=Math.random()*6.28,sp=0.15+Math.random()*0.3;scene.add(m);fxP.push({m,vx:Math.cos(a)*sp,vy:0.25,vz:Math.sin(a)*sp,l:24})}}const puM={};
+const AudioFX={m:0,p(f,t,d,v){if(this.m)return;try{const c=this.c||(this.c=new AudioContext),o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.setValueAtTime(f,c.currentTime);o.frequency.exponentialRampToValueAtTime(30,c.currentTime+d);g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}catch(e){}},shoot(){this.p(95,"sine",0.09,0.08)},boom(){this.p(55,"sine",0.18,0.09)},bonus(){this.p(320,"sine",0.2,0.12)}};const fxP=[];let camShake=0;function spawnBoom(x,z,c=0xf97316){AudioFX.boom();camShake=Math.min(1.2,camShake+0.4);for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.35,0.35),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,1.2,z);const a=Math.random()*6.28,sp=0.15+Math.random()*0.3;scene.add(m);fxP.push({m,vx:Math.cos(a)*sp,vy:0.25,vz:Math.sin(a)*sp,l:24})}}const puM={};
 const tankMeshes = {};
 const bulletMeshes = {};
 
