@@ -1162,29 +1162,7 @@ function broadcast(obj) {
 
 function updateHost() {
   if (state.paused) {
-    if (!state.powerups) state.powerups = [];
-  if (state.powerups.length < 8 && Math.random() < 0.025) {
-    const types = ['heal', 'boost', 'rapid'];
-    const t = types[Math.floor(Math.random() * types.length)];
-    const px = (Math.random() - 0.5) * 150;
-    const pz = (Math.random() - 0.5) * 150;
-    if (!hitsWall(px, pz, 2.0)) state.powerups.push({ id: ++bulletCounter, x: px, z: pz, t: t });
-  }
-  for (let i = state.powerups.length - 1; i >= 0; i--) {
-    const u = state.powerups[i];
-    const utype = u.t || u.type;
-    for (const id in state.players) {
-      const p = state.players[id];
-      if (Math.hypot(p.x - u.x, p.z - u.z) < 4.2) {
-        if (utype === 'heal') { p.hp = Math.min(p.maxHp, p.hp + 80); }
-        else if (utype === 'boost') { p.bst = 600; p.boostTimer = 600; }
-        else { p.rpd = 600; p.rapidTimer = 600; }
-        state.powerups.splice(i, 1);
-        break;
-      }
-    }
-  }
-  netTick++;
+    netTick++;
     broadcast({ type: 'state', state });
     return;
   }
@@ -1390,6 +1368,30 @@ function updateHost() {
     if (boss.cooldown > 0) boss.cooldown--;
   }
 
+  // --- Бонусные кристаллы ---
+  if (!state.powerups) state.powerups = [];
+  if (state.powerups.length < 8 && Math.random() < 0.025) {
+    const types = ['heal', 'boost', 'rapid'];
+    const t = types[Math.floor(Math.random() * types.length)];
+    const px = (Math.random() - 0.5) * 150;
+    const pz = (Math.random() - 0.5) * 150;
+    if (!hitsWall(px, pz, 2.0)) state.powerups.push({ id: ++bulletCounter, x: px, z: pz, t: t });
+  }
+  for (let i = state.powerups.length - 1; i >= 0; i--) {
+    const u = state.powerups[i];
+    const utype = u.t || u.type;
+    for (const id in state.players) {
+      const p = state.players[id];
+      if (Math.hypot(p.x - u.x, p.z - u.z) < 4.2) {
+        if (utype === 'heal') { p.hp = Math.min(p.maxHp, p.hp + 80); }
+        else if (utype === 'boost') { p.bst = 600; p.boostTimer = 600; }
+        else { p.rpd = 600; p.rapidTimer = 600; }
+        state.powerups.splice(i, 1);
+        break;
+      }
+    }
+  }
+  
   // --- Проверка завершения главы ---
   if (gameMode === 'story' && state.chapterStatus === 'playing') {
     const cfg = CHAPTERS[state.chapter];
@@ -1674,9 +1676,7 @@ animate();
   sel.onchange = () => { const sk = SKINS[sel.value] || SKINS; prev.textContent = sk.name; prev.style.background = sk.css; prev.style.color = '#000'; };
   sel.onchange();
 
-  window.speakEn = (txt) => {
-    try { const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = 0.95; speechSynthesis.speak(u); } catch(e) {}
-  };
+  window.speakEn = () => {};
 
   window.runCountdown = (cb) => {
     const ov = document.getElementById('cdOverlay');
@@ -1720,8 +1720,22 @@ animate();
     if (gameMode === 'story') {
       document.getElementById('fnLobby').style.display = 'none';
       document.getElementById('battleChat').style.display = 'block';
+      for (const pid in state.players) { state.players[pid].maxHp = 200; state.players[pid].hp = 200; }
       state.paused = false;
-      if (isHost && typeof startChapter === 'function') startChapter(1);
+      if (isHost) {
+        if (typeof startChapter === 'function') startChapter(1);
+        else {
+          state.chapter = 1; state.chapterStatus = 'playing';
+          if (typeof buildMap === 'function') buildMap(1);
+          for (let i = 1; i <= 4; i++) state.enemies.push({ id: i, x: (i-2.5)*25, z: -45, rotY: 0, hp: 60, maxHp: 60, cooldown: 30 });
+        }
+      }
+      const cin = document.getElementById('cinematic');
+      if (cin) {
+        document.getElementById('cinematicTitle').textContent = 'ГЛАВА 1';
+        document.getElementById('cinematicSubtitle').textContent = 'Тетради с двойками наступают!';
+        cin.style.display = 'flex';
+      }
       return;
     }
     document.getElementById('fnLobby').style.display = 'none';
@@ -1851,5 +1865,12 @@ animate();
   setInterval(() => { if (isHost && document.hidden) updateHost(); }, 25);
 })();
 </script>
-</body>
+<script>
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    const cin = document.getElementById('cinematic');
+    if (cin && cin.style.display === 'flex') cin.style.display = 'none';
+  }
+});
+</script></body>
 </html>
