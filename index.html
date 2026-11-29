@@ -1310,6 +1310,7 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
     }
   }
 
+  if (gameMode === "story" && state.chapter === 3) { for (const e of state.enemies) { if (!e.ufo) { e.ufo = true; e.y = 12; e.phase = "fly"; e.timer = 80 + (e.id % 5)*25; e.tx = e.x; e.tz = e.z; } } }
   // --- AI Отличников ---
   for (const e of state.enemies) {
     let closestP = null;
@@ -1666,11 +1667,12 @@ function syncSceneAndCamera() {
 
   for (const e of state.enemies) {
     if (enemyMeshes[e.id] && e.ufo && !enemyMeshes[e.id].userData.isUfo) { scene.remove(enemyMeshes[e.id]); delete enemyMeshes[e.id]; }
+    if (enemyMeshes[e.id] && e.ufo && !enemyMeshes[e.id].userData.isUfo) { scene.remove(enemyMeshes[e.id]); delete enemyMeshes[e.id]; if(enemyNameplates[e.id]){scene.remove(enemyNameplates[e.id]);delete enemyNameplates[e.id];} }
     if (!enemyMeshes[e.id]) {
       enemyMeshes[e.id] = e.ufo ? createUfo3D() : createNotebook2Mesh();
       if (e.ufo) enemyMeshes[e.id].userData.isUfo = true;
       if (!e.ufo) scene.add(enemyMeshes[e.id]);
-      if (e.ufo) enemyMeshes[e.id].scale.setScalar(0.65);
+      if (e.ufo) { enemyMeshes[e.id].scale.setScalar(0.65); enemyMeshes[e.id].userData.isUfo = true; }
     }
     enemyMeshes[e.id].position.set(e.x, e.ufo ? (e.y || 12) : 0, e.z);
     if (e.ufo) {
