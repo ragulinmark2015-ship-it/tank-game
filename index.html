@@ -1774,11 +1774,11 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
   }
 
   
-  // --- Босс 5 главы: Учительница Истории (идёт строго лицом на ближайшего игрока) ---
+  // --- Босс 5 главы: Учительница Истории (идёт строго на игрока) ---
   if (gameMode === 'story' && state.boss && state.boss.type !== 'ufo' && state.boss.hp > 0) {
     const pIds = Object.keys(state.players);
     if (pIds.length > 0) {
-      let nearest = state.players[pIds];
+      let nearest = state.players[pIds[0]];
       let minDist = Infinity;
       for (const id of pIds) {
         const pl = state.players[id];
@@ -1787,14 +1787,14 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
       }
       const dx = nearest.x - state.boss.x;
       const dz = nearest.z - state.boss.z;
+      const dist = Math.hypot(dx, dz) || 1;
       state.boss.rotY = Math.atan2(dx, dz);
-      if (minDist > 7.5) {
-        state.boss.x += Math.sin(state.boss.rotY) * 0.24;
-        state.boss.z += Math.cos(state.boss.rotY) * 0.24;
+      if (dist > 7.5) {
+        state.boss.x += (dx / dist) * 0.28;
+        state.boss.z += (dz / dist) * 0.28;
       }
     }
   }
-
   // --- AI Отличников ---
   for (const e of state.enemies) {
     if (e.ufo) continue;
