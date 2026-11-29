@@ -1500,9 +1500,10 @@ function createNotebook2Mesh() {
   const tex = new THREE.CanvasTexture(c);
   const coverMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
   const sideMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0 });
-  const book = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.8, 0.45), [sideMat, sideMat, sideMat, sideMat, coverMat, coverMat]);
-  book.position.y = 1.6; book.castShadow = true;
+  const book = new THREE.Mesh(new THREE.BoxGeometry(4.2, 5.0, 1.2), [coverMat, coverMat, coverMat, coverMat, coverMat, coverMat]);
+  book.position.y = 2.8; book.castShadow = true;
   g.add(book);
+  scene.add(g);
   return g;
 }
 function createBullet2Sprite() {
