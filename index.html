@@ -2700,5 +2700,45 @@ window.addEventListener('keydown', (e) => {
 })();
 </script>
 
+
+<script>
+(function(){
+  let sfxCtx = null;
+  function getSfx() {
+    if (!sfxCtx) sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (sfxCtx.state !== 'running') sfxCtx.resume();
+    return sfxCtx;
+  }
+  function playClick(freq, dur, type, vol) {
+    try {
+      const c = getSfx();
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, c.currentTime);
+      o.frequency.exponentialRampToValueAtTime(freq * 0.45, c.currentTime + dur);
+      g.gain.setValueAtTime(vol || 0.15, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + dur);
+    } catch(e) {}
+  }
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('button, .m-btn, select');
+    if (!btn) return;
+    if (btn.id === 'mFire') {
+      playClick(160, 0.22, 'sawtooth', 0.22);
+    } else if (btn.id === 'fnReadyBtn') {
+      playClick(523.25, 0.12, 'triangle', 0.2);
+      setTimeout(() => playClick(783.99, 0.22, 'triangle', 0.22), 90);
+    } else {
+      playClick(680, 0.06, 'triangle', 0.16);
+    }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') playClick(160, 0.22, 'sawtooth', 0.20);
+  });
+})();
+</script>
+
 </body>
 </html>
