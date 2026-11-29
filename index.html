@@ -745,6 +745,21 @@ function buildPerfectCity(theme) {
   }
 }
 
+
+function addSchoolDesk(x, z) {
+  // Столешница парты
+  addBox(x, z, 14, 7.5, 3.0, 0xd97706);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.35, 8.1), new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.4 }));
+  top.position.set(x, 3.15, z); top.castShadow = true; scene.add(top); mapMeshes.push(top);
+  // 2 стула за партой
+  [-3.8, 3.8].forEach(ox => {
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.35, 3.4), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+    seat.position.set(x + ox, 1.8, z + 5.2); scene.add(seat); mapMeshes.push(seat);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.4, 0.35), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+    back.position.set(x + ox, 3.0, z + 6.8); scene.add(back); mapMeshes.push(back);
+  });
+}
+
 function buildMap(mapId) {
   clearMap(); currentMapId = mapId;
   if (mapId === 1) { buildPerfectCity('day'); const ml = document.getElementById('mapLabel'); if (ml) { ml.style.display = 'block'; ml.textContent = 'Карта 1: Мегаполис Vice City (GTA 6)'; } return; }
@@ -770,18 +785,21 @@ function buildMap(mapId) {
   };
 
   if (mapId === 2) {
-    // ГЛАВА 2: ШКОЛЬНЫЕ КЛАССЫ
+    // КАРТА 2: ШКОЛЬНЫЙ КЛАСС (3 РЯДА ПО 5 ПАРТ)
+    if (grid) { scene.remove(grid); grid = null; }
     floorMat.color.setHex(0x92400e); floorMat.roughness = 0.45;
-    scene.background.setHex(0x1e1b4b); scene.fog.color.setHex(0x1e1b4b); scene.fog.near = 90; scene.fog.far = 310;
-    updateGrid(0xd97706, 0x78350f);
-    addBox(0, -142, 290, 8, 20, 0xfef3c7); addBox(0, 142, 290, 8, 20, 0xfef3c7);
-    addBox(-142, 0, 8, 290, 20, 0xfef3c7); addBox(142, 0, 8, 290, 20, 0xfef3c7);
-    addBox(0, -135, 80, 2, 12, 0x065f46); // Огромная классная доска
-    addBox(0, -112, 28, 10, 4.5, 0x451a03); // Учительский стол
-    for (let x = -80; x <= 80; x += 52) {
-      for (let z = -60; z <= 55; z += 45) {
-        if (Math.abs(x) < 32 && Math.abs(z) < 32) continue;
-        addBox(x, z, 18, 9, 3.2, 0xd97706); // Парты
+    scene.background.setHex(0x1e1b4b); scene.fog.color.setHex(0x1e1b4b); scene.fog.near = 110; scene.fog.far = 330;
+    addBox(0, -135, 290, 8, 22, 0xfef3c7); addBox(0, 135, 290, 8, 22, 0xfef3c7);
+    addBox(-142, 0, 8, 278, 22, 0xfef3c7); addBox(142, 0, 8, 278, 22, 0xfef3c7);
+    // Зелёная классная доска с деревянной рамкой и учительский стол
+    addBox(0, -129, 86, 2.2, 13, 0x064e3b);
+    addBox(0, -108, 28, 10, 4.5, 0x451a03);
+    // Строго 3 ряда (по X) по 5 парт в каждом ряду (по Z)
+    const rowsX = [-72, 0, 72];
+    const colsZ = [-75, -42, -9, 24, 57];
+    for (const rx of rowsX) {
+      for (const cz of colsZ) {
+        addSchoolDesk(rx, cz);
       }
     }
   } else if (mapId === 3) {
@@ -796,16 +814,36 @@ function buildMap(mapId) {
       addBox(vx, vz, 12, 12, 8.5, 0x38bdf8);
     });
   } else if (mapId === 4) {
-    // ГЛАВА 5: ОГРОМНЫЙ КАБИНЕТ ИСТОРИЧКИ
+    // КАРТА 4: ДЛИННЫЙ В ШИРИНУ КАБИНЕТ ИСТОРИЧКИ + БОСС ИСТОРИЧКА
+    if (grid) { scene.remove(grid); grid = null; }
     floorMat.color.setHex(0x451a03); floorMat.roughness = 0.35;
-    scene.background.setHex(0x271005); scene.fog.color.setHex(0x271005); scene.fog.near = 100; scene.fog.far = 310;
-    updateGrid(0xfacc15, 0x78350f);
-    addBox(0, -144, 294, 8, 24, 0x78350f); addBox(0, 144, 294, 8, 24, 0x78350f);
-    addBox(-144, 0, 8, 294, 24, 0x78350f); addBox(144, 0, 8, 294, 24, 0x78350f);
-    const carpet = new THREE.Mesh(new THREE.PlaneGeometry(30, 240), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.8 }));
+    scene.background.setHex(0x271005); scene.fog.color.setHex(0x271005); scene.fog.near = 130; scene.fog.far = 360;
+    // Вытянутый в ширину зал (350 по X на 220 по Z)
+    addBox(0, -108, 356, 8, 26, 0x78350f); addBox(0, 108, 356, 8, 26, 0x78350f);
+    addBox(-175, 0, 8, 224, 26, 0x78350f); addBox(175, 0, 8, 224, 26, 0x78350f);
+    // Огромная доска по истории и широкая красная ковровая дорожка
+    addBox(0, -102, 120, 2.5, 14, 0x064e3b);
+    const carpet = new THREE.Mesh(new THREE.PlaneGeometry(36, 190), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.8 }));
     carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.05, 0); scene.add(carpet); mapMeshes.push(carpet);
-    addBox(0, -110, 52, 16, 6.5, 0x451a03); // Гигантский стол Исторички
-    [[-65,-65],[65,-65],[-65,20],].forEach(([cx,cz]) => addCyl(cx, cz, 4.5, 24, 0xfef3c7));
+    // Кафедра Учительницы Истории и мраморные колонны вдоль широкого зала
+    addBox(0, -82, 56, 15, 6.5, 0x451a03);
+    [-130, -65, 65, 130].forEach(cx => {
+      addCyl(cx, -50, 4.2, 26, 0xfef3c7);
+      addCyl(cx,  45, 4.2, 26, 0xfef3c7);
+    });
+    // Боковые парты в широком кабинете (3 ряда по 3 парты по флангам)
+    [-115, 115].forEach(fx => {
+      [-25, 10, 45].forEach(fz => addSchoolDesk(fx, fz));
+    });
+    // Автоматический спавн босса Учительницы Истории в кабинете
+    if (typeof isHost !== 'undefined' && isHost) {
+      gameMode = 'story';
+      state.chapter = 5;
+      state.chapterStatus = 'playing';
+      if (!state.boss || state.boss.hp <= 0) {
+        state.boss = { type: 'teacher', x: 0, z: -55, rotY: 0, hp: 900, maxHp: 900, cooldown: 55, isSwinging: false, swingTimer: 0 };
+      }
+    }
   } else {
     // ГЛАВА 1 И 4: ШКОЛЬНЫЙ ДВОР, ЗДАНИЕ ШКОЛЫ, ДОМА И ФУТБОЛЬНОЕ ПОЛЕ
     floorMat.color.setHex(0x334155); floorMat.roughness = 0.7;
