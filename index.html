@@ -1935,7 +1935,7 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
       if (hit) continue;
 
       if (state.boss && state.boss.hp > 0) {
-        if (Math.hypot(b.x - state.boss.x, b.z - state.boss.z) < 5) {
+        if (Math.hypot(b.x - state.boss.x, b.z - state.boss.z) < 7.5) {
           state.boss.hp -= BULLET_DMG * 0.5;
           if (state.boss.hp < 0) state.boss.hp = 0;
           state.bullets.splice(i, 1);
@@ -2403,7 +2403,13 @@ animate();
     function launchStoryChapter(ch) {
     const sub = {1:'Школьный двор — Тетради с двойками!',2:'Школьные классы — Контрольная работа!',3:'Крыша школы — 5 инопланетян с двух флангов!',4:'Школьный двор — Генеральная уборка!',5:'Кабинет Истории — ФИНАЛ: Историчка!'};
     clearAllEnemiesAndZones();
-    state.chapter = ch; state.chapterStatus = 'playing'; state.bullets = []; state.boss = null; state.enemies = [];
+    state.chapter = ch; state.chapterStatus = 'playing';
+    const cleanSpots = [{x:-22,z:82},{x:22,z:82},{x:-42,z:82},{x:42,z:82}];
+    Object.values(state.players).forEach((pl, i) => {
+      const sp = cleanSpots[i % cleanSpots.length];
+      pl.x = sp.x; pl.z = sp.z; pl.rotY = Math.PI;
+    });
+ state.bullets = []; state.boss = null; state.enemies = [];
     if (typeof buildMap === 'function') buildMap(((ch - 1) % 3) + 1);
     if (isHost) {
       if (ch === 3) {
@@ -2427,7 +2433,7 @@ animate();
           state.enemies.push({ id: ++bulletCounter, ufo: false, x: Math.cos(a)*85, z: Math.sin(a)*85, rotY: 0, hp: 55 + ch*15, maxHp: 55 + ch*15, cooldown: 35 });
         }
       }
-      if (ch === 5) state.boss = { type: 'teacher', x: 0, z: -95, rotY: Math.PI, hp: 900, maxHp: 900, cooldown: 55, isSwinging: false, swingTimer: 0 };
+      if (ch === 5) { state.enemies = []; state.boss = { type: 'teacher', x: 0, z: -45, rotY: 0, hp: 600, maxHp: 600, cooldown: 55, isSwinging: false, swingTimer: 0 }; }
     }
     const hud = document.getElementById('topChapterHud');
     if (hud) { hud.style.display = 'block'; hud.textContent = '★ ГЛАВА ' + ch + ' ИЗ 5: ' + (sub[ch] || '') + ' ★'; }
@@ -2673,6 +2679,24 @@ window.addEventListener('keydown', (e) => {
     }
     step++;
   }, 260);
+})();
+</script>
+
+
+<script>
+(function(){
+  if (typeof renderer !== 'undefined' && renderer.domElement) {
+    renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); }, false);
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      if (typeof buildMap === 'function') buildMap(currentMapId || 1);
+      scene.traverse(obj => { if (obj.material) obj.material.needsUpdate = true; });
+    }, false);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && typeof scene !== 'undefined') {
+      scene.traverse(obj => { if (obj.material) obj.material.needsUpdate = true; });
+    }
+  });
 })();
 </script>
 
