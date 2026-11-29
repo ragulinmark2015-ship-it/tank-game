@@ -1773,7 +1773,29 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
     }
   }
 
-    // --- AI Отличников ---
+  
+  // --- Босс 5 главы: Учительница Истории (идёт строго лицом на ближайшего игрока) ---
+  if (gameMode === 'story' && state.boss && state.boss.type !== 'ufo' && state.boss.hp > 0) {
+    const pIds = Object.keys(state.players);
+    if (pIds.length > 0) {
+      let nearest = state.players[pIds];
+      let minDist = Infinity;
+      for (const id of pIds) {
+        const pl = state.players[id];
+        const d = Math.hypot(pl.x - state.boss.x, pl.z - state.boss.z);
+        if (d < minDist) { minDist = d; nearest = pl; }
+      }
+      const dx = nearest.x - state.boss.x;
+      const dz = nearest.z - state.boss.z;
+      state.boss.rotY = Math.atan2(dx, dz);
+      if (minDist > 7.5) {
+        state.boss.x += Math.sin(state.boss.rotY) * 0.24;
+        state.boss.z += Math.cos(state.boss.rotY) * 0.24;
+      }
+    }
+  }
+
+  // --- AI Отличников ---
   for (const e of state.enemies) {
     if (e.ufo) continue;
     let closestP = null;
