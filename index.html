@@ -1282,6 +1282,7 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
   }
 
   for (const e of state.enemies) {
+    if (state.chapter === 3 && !e.ufo) { e.ufo = true; e.y = 12; e.phase = "fly"; e.timer = 80 + (e.id % 5)*25; e.tx = e.x; e.tz = e.z; }
     if (!e.ufo) continue;
     const pIds = Object.keys(state.players);
     const tgt = pIds.length ? state.players[pIds[e.id % pIds.length]] : null;
@@ -1664,8 +1665,10 @@ function syncSceneAndCamera() {
   }
 
   for (const e of state.enemies) {
+    if (enemyMeshes[e.id] && e.ufo && !enemyMeshes[e.id].userData.isUfo) { scene.remove(enemyMeshes[e.id]); delete enemyMeshes[e.id]; }
     if (!enemyMeshes[e.id]) {
       enemyMeshes[e.id] = e.ufo ? createUfo3D() : createNotebook2Mesh();
+      if (e.ufo) enemyMeshes[e.id].userData.isUfo = true;
       if (!e.ufo) scene.add(enemyMeshes[e.id]);
       if (e.ufo) enemyMeshes[e.id].scale.setScalar(0.65);
     }
