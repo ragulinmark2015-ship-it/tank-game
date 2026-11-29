@@ -1277,13 +1277,10 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
 
   // --- Логика инопланетян на тарелках (враги 3-й главы) ---
 
-  const ufoZones = window._ufoZones || (window._ufoZones = {});
-  for (const zid in ufoZones) {
-    if (!activeEnemyIds.has(Number(zid))) { scene.remove(ufoZones[zid]); delete ufoZones[zid]; }
-  }
+
 
   for (const e of state.enemies) {
-    if (state.chapter === 3 && !e.ufo) { e.ufo = true; e.y = 12; e.phase = "fly"; e.timer = 80 + (e.id % 5)*25; e.tx = e.x; e.tz = e.z; }
+    if (state.chapter === 3 && !e.ufo) { e.ufo = true; e.y = 12; e.phase = "fly"; e.timer = 200 + (e.id % 6)*110; e.hp = 50; e.maxHp = 50; e.tx = e.x; e.tz = e.z; }
     if (!e.ufo) continue;
     const pIds = Object.keys(state.players);
     const tgt = pIds.length ? state.players[pIds[e.id % pIds.length]] : null;
@@ -1311,9 +1308,9 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
     }
   }
 
-  if (gameMode === "story" && state.chapter === 3) { for (const e of state.enemies) { if (!e.ufo) { e.ufo = true; e.y = 12; e.phase = "fly"; e.timer = 80 + (e.id % 5)*25; e.tx = e.x; e.tz = e.z; } } }
-  // --- AI Отличников ---
+    // --- AI Отличников ---
   for (const e of state.enemies) {
+    if (e.ufo) continue;
     let closestP = null;
     let minDist = 9999;
     for (const id in state.players) {
