@@ -286,7 +286,7 @@ camera.position.set(0, 30, 40);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
@@ -361,12 +361,99 @@ function buildSchoolRoof() {
   addBox(-50, 50, 14, 14, 6, 0x475569); addBox(50, -50, 14, 14, 6, 0x475569);
 }
 
+
+function addBuilding(x, z, w, d, h, wallCol, roofCol) {
+  addBox(x, z, w, d, h, wallCol);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 1.5, 1.5, d + 1.5), new THREE.MeshStandardMaterial({ color: roofCol, roughness: 0.6 }));
+  roof.position.set(x, h + 0.75, z); scene.add(roof); mapMeshes.push(roof);
+  const winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+  for (let wx = -w/2 + 5; wx <= w/2 - 5; wx += 9) {
+    for (let wy = 4; wy <= h - 3; wy += 5.5) {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, d + 0.3), winMat);
+      win.position.set(x + wx, wy, z); scene.add(win); mapMeshes.push(win);
+    }
+  }
+}
+function buildSchoolYard() {
+  floorMat.color.setHex(0x334155); floorMat.roughness = 0.7;
+  scene.background.setHex(0x0c4a6e); scene.fog.color.setHex(0x0c4a6e); scene.fog.near = 90; scene.fog.far = 290;
+  updateGrid(0x475569, 0x1e293b);
+  // Главное здание школы с окнами
+  addBuilding(0, -118, 150, 26, 22, 0xd97706, 0x7c2d12);
+  // Жилые дома по краям двора
+  addBuilding(-112, -55, 34, 42, 26, 0x64748b, 0x1e293b);
+  addBuilding( 112, -55, 34, 42, 26, 0x64748b, 0x1e293b);
+  addBuilding(-112,  55, 34, 42, 24, 0x475569, 0x0f172a);
+  addBuilding( 112,  55, 34, 42, 24, 0x475569, 0x0f172a);
+  // Футбольное поле в центре двора с разметкой и воротами
+  const field = new THREE.Mesh(new THREE.PlaneGeometry(90, 120), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.85 }));
+  field.rotation.x = -Math.PI / 2; field.position.set(0, 0.04, 15); field.receiveShadow = true; scene.add(field); mapMeshes.push(field);
+  const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const midLine = new THREE.Mesh(new THREE.PlaneGeometry(90, 0.8), lineMat);
+  midLine.rotation.x = -Math.PI / 2; midLine.position.set(0, 0.06, 15); scene.add(midLine); mapMeshes.push(midLine);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(11, 11.8, 32), lineMat);
+  ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.06, 15); scene.add(ring); mapMeshes.push(ring);
+  // Футбольные ворота (сверху и снизу поля)
+  addBox(0, -45, 18, 2.5, 5, 0xffffff); addBox(0, 75, 18, 2.5, 5, 0xffffff);
+  // Забор по периметру
+  addBox(0, 145, 300, 4, 6, 0x1e293b); addBox(0, -145, 300, 4, 6, 0x1e293b);
+  addBox(-145, 0, 4, 300, 6, 0x1e293b); addBox(145, 0, 4, 300, 6, 0x1e293b);
+}
+function buildSchoolClass() {
+  floorMat.color.setHex(0x92400e); floorMat.roughness = 0.45;
+  scene.background.setHex(0x1e1b4b); scene.fog.color.setHex(0x1e1b4b); scene.fog.near = 90; scene.fog.far = 290;
+  updateGrid(0xb45309, 0x78350f);
+  addBox(0, -140, 290, 8, 18, 0xfef3c7); addBox(0, 140, 290, 8, 18, 0xfef3c7);
+  addBox(-140, 0, 8, 290, 18, 0xfef3c7); addBox(140, 0, 8, 290, 18, 0xfef3c7);
+  // Огромная школьная доска и учительский стол
+  addBox(0, -134, 70, 2, 11, 0x064e3b);
+  addBox(0, -115, 26, 10, 4.5, 0x451a03);
+  // Аккуратные ряды парт (с широкими проездами для танков)
+  for (let x = -75; x <= 75; x += 50) {
+    for (let z = -65; z <= 65; z += 45) {
+      if (Math.abs(x) < 30 && Math.abs(z) < 30) continue;
+      addBox(x, z, 18, 9, 3.2, 0xd97706);
+    }
+  }
+}
+function buildSchoolRoof() {
+  floorMat.color.setHex(0x1e293b); floorMat.roughness = 0.5;
+  scene.background.setHex(0x020617); scene.fog.color.setHex(0x020617); scene.fog.near = 90; scene.fog.far = 290;
+  updateGrid(0x38bdf8, 0x0f172a);
+  addBox(0, -142, 290, 6, 5, 0x64748b); addBox(0, 142, 290, 6, 5, 0x64748b);
+  addBox(-142, 0, 6, 290, 6, 0x64748b); addBox(142, 0, 6, 290, 6, 0x64748b);
+  [[-65,-65],[65,-65],[-65,65],[65,65]].forEach(([vx,vz]) => {
+    addBox(vx, vz, 16, 16, 7, 0x475569);
+    addBox(vx, vz, 12, 12, 8.5, 0x38bdf8);
+  });
+}
+function buildHistoryCabinet() {
+  floorMat.color.setHex(0x451a03); floorMat.roughness = 0.35;
+  scene.background.setHex(0x271005); scene.fog.color.setHex(0x271005); scene.fog.near = 100; scene.fog.far = 300;
+  updateGrid(0xfacc15, 0x78350f);
+  // Стены большого зала истории с книжными шкафами
+  addBox(0, -142, 290, 8, 22, 0x78350f); addBox(0, 142, 290, 8, 22, 0x78350f);
+  addBox(-142, 0, 8, 290, 22, 0x78350f); addBox(142, 0, 8, 290, 22, 0x78350f);
+  // Парадная красная ковровая дорожка к столу Исторички
+  const carpet = new THREE.Mesh(new THREE.PlaneGeometry(28, 240), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.8 }));
+  carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.05, 0); scene.add(carpet); mapMeshes.push(carpet);
+  // Гигантский учительский стол Исторички и мраморные колонны
+  addBox(0, -108, 48, 16, 6, 0x451a03);
+  [[-65,-65],[65,-65],[-65,20],[65,20]].forEach(([cx,cz]) => addCyl(cx, cz, 4.5, 22, 0xfef3c7));
+}
+
 const MAPS = {
+  1: { name: 'Школьный двор и футбольное поле', build: buildSchoolYard },
+  2: { name: 'Школьные классы', build: buildSchoolClass },
+  3: { name: 'Крыша школы', build: buildSchoolRoof },
+  4: { name: 'Кабинет Исторички (Огромный зал)', build: buildHistoryCabinet },
+};
+var _OLD_MAPS = {
   1: { name: 'Школьный двор', build: buildSchoolYard },
   2: { name: 'Школьные классы', build: buildSchoolClass },
   3: { name: 'Крыша школы', build: buildSchoolRoof },
 };
-const _OLD_MAPS = {
+var _OLD_MAPS = {
   1: { name: 'Школьный двор',  build: buildJungle },
   2: { name: 'Школьные классы и коридор',    build: buildDesert },
   3: { name: 'Крыша школы',     build: buildSnowForest },
@@ -502,11 +589,80 @@ function clearMap() {
 function buildMap(mapId) {
   clearMap();
   currentMapId = mapId;
-  const def = MAPS[mapId];
-  if (!def) return;
-  def.build();
-  document.getElementById('mapLabel').style.display = 'block';
-  document.getElementById('mapLabel').textContent = 'Карта: ' + def.name;
+  const names = { 1: 'Школьный двор и футбольное поле', 2: 'Школьные классы', 3: 'Крыша школы', 4: 'Кабинет Исторички (Финал)' };
+  const ml = document.getElementById('mapLabel');
+  if (ml) { ml.style.display = 'block'; ml.textContent = 'Карта: ' + (names[mapId] || names); }
+
+  const makeHouse = (x, z, w, d, h, wallCol, roofCol) => {
+    addBox(x, z, w, d, h, wallCol);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 2, 2, d + 2), new THREE.MeshStandardMaterial({ color: roofCol, roughness: 0.6 }));
+    roof.position.set(x, h + 1, z); scene.add(roof); mapMeshes.push(roof);
+    const wm = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    for (let wx = -w/2 + 6; wx <= w/2 - 6; wx += 10) {
+      for (let wy = 4; wy <= h - 3; wy += 6) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.8, d + 0.4), wm);
+        win.position.set(x + wx, wy, z); scene.add(win); mapMeshes.push(win);
+      }
+    }
+  };
+
+  if (mapId === 2) {
+    // ГЛАВА 2: ШКОЛЬНЫЕ КЛАССЫ
+    floorMat.color.setHex(0x92400e); floorMat.roughness = 0.45;
+    scene.background.setHex(0x1e1b4b); scene.fog.color.setHex(0x1e1b4b); scene.fog.near = 90; scene.fog.far = 310;
+    updateGrid(0xd97706, 0x78350f);
+    addBox(0, -142, 290, 8, 20, 0xfef3c7); addBox(0, 142, 290, 8, 20, 0xfef3c7);
+    addBox(-142, 0, 8, 290, 20, 0xfef3c7); addBox(142, 0, 8, 290, 20, 0xfef3c7);
+    addBox(0, -135, 80, 2, 12, 0x065f46); // Огромная классная доска
+    addBox(0, -112, 28, 10, 4.5, 0x451a03); // Учительский стол
+    for (let x = -80; x <= 80; x += 52) {
+      for (let z = -60; z <= 55; z += 45) {
+        if (Math.abs(x) < 32 && Math.abs(z) < 32) continue;
+        addBox(x, z, 18, 9, 3.2, 0xd97706); // Парты
+      }
+    }
+  } else if (mapId === 3) {
+    // ГЛАВА 3: КРЫША ШКОЛЫ
+    floorMat.color.setHex(0x1e293b); floorMat.roughness = 0.5;
+    scene.background.setHex(0x020617); scene.fog.color.setHex(0x020617); scene.fog.near = 90; scene.fog.far = 310;
+    updateGrid(0x38bdf8, 0x0f172a);
+    addBox(0, -144, 294, 6, 5, 0x64748b); addBox(0, 144, 294, 6, 5, 0x64748b);
+    addBox(-144, 0, 6, 294, 6, 0x64748b); addBox(144, 0, 6, 294, 6, 0x64748b);
+    [[-65,-65],[65,-65],[-65,65],].forEach(([vx,vz]) => {
+      addBox(vx, vz, 16, 16, 7, 0x475569);
+      addBox(vx, vz, 12, 12, 8.5, 0x38bdf8);
+    });
+  } else if (mapId === 4) {
+    // ГЛАВА 5: ОГРОМНЫЙ КАБИНЕТ ИСТОРИЧКИ
+    floorMat.color.setHex(0x451a03); floorMat.roughness = 0.35;
+    scene.background.setHex(0x271005); scene.fog.color.setHex(0x271005); scene.fog.near = 100; scene.fog.far = 310;
+    updateGrid(0xfacc15, 0x78350f);
+    addBox(0, -144, 294, 8, 24, 0x78350f); addBox(0, 144, 294, 8, 24, 0x78350f);
+    addBox(-144, 0, 8, 294, 24, 0x78350f); addBox(144, 0, 8, 294, 24, 0x78350f);
+    const carpet = new THREE.Mesh(new THREE.PlaneGeometry(30, 240), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.8 }));
+    carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.05, 0); scene.add(carpet); mapMeshes.push(carpet);
+    addBox(0, -110, 52, 16, 6.5, 0x451a03); // Гигантский стол Исторички
+    [[-65,-65],[65,-65],[-65,20],].forEach(([cx,cz]) => addCyl(cx, cz, 4.5, 24, 0xfef3c7));
+  } else {
+    // ГЛАВА 1 И 4: ШКОЛЬНЫЙ ДВОР, ЗДАНИЕ ШКОЛЫ, ДОМА И ФУТБОЛЬНОЕ ПОЛЕ
+    floorMat.color.setHex(0x334155); floorMat.roughness = 0.7;
+    scene.background.setHex(0x0c4a6e); scene.fog.color.setHex(0x0c4a6e); scene.fog.near = 100; scene.fog.far = 310;
+    updateGrid(0x475569, 0x1e293b);
+    makeHouse(0, -118, 160, 26, 24, 0xd97706, 0x7c2d12); // Главное здание школы
+    makeHouse(-112, -55, 34, 44, 28, 0x64748b, 0x1e293b); // Дом слева 1
+    makeHouse( 112, -55, 34, 44, 28, 0x64748b, 0x1e293b); // Дом справа 1
+    makeHouse(-112,  55, 34, 44, 26, 0x475569, 0x0f172a); // Дом слева 2
+    makeHouse( 112,  55, 34, 44, 26, 0x475569, 0x0f172a); // Дом справа 2
+    // Зелёное футбольное поле с разметкой и воротами
+    const field = new THREE.Mesh(new THREE.PlaneGeometry(92, 124), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.85 }));
+    field.rotation.x = -Math.PI / 2; field.position.set(0, 0.04, 15); field.receiveShadow = true; scene.add(field); mapMeshes.push(field);
+    const lm = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const mid = new THREE.Mesh(new THREE.PlaneGeometry(92, 0.9), lm); mid.rotation.x = -Math.PI / 2; mid.position.set(0, 0.06, 15); scene.add(mid); mapMeshes.push(mid);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(11, 12, 32), lm); ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.06, 15); scene.add(ring); mapMeshes.push(ring);
+    addBox(0, -47, 20, 2.5, 5.5, 0xffffff); addBox(0, 77, 20, 2.5, 5.5, 0xffffff); // Футбольные ворота
+    addBox(0, 146, 300, 4, 6, 0x1e293b); addBox(0, -146, 300, 4, 6, 0x1e293b);
+    addBox(-146, 0, 4, 300, 6, 0x1e293b); addBox(146, 0, 4, 300, 6, 0x1e293b);
+  }
 }
 
 function buildJungle() {
@@ -1140,7 +1296,7 @@ const statusEl = document.getElementById('status');
 const btnHost = document.getElementById('btnHost');
 const btnJoin = document.getElementById('btnJoin');
 
-function send(dc,obj){if(dc&&dc.readyState==='open')try{dc.send(JSON.stringify(obj))}catch(e){}}const ws=new WebSocket('wss://upgraded-funicular-54rxwjgj7x5c7j74-8080.app.github.dev');let myWsId=null;document.getElementById('hostPanel').style.display='none';document.getElementById('clientPanel').style.display='none';btnHost.onclick=()=>{isHost=true;state.paused=false;btnHost.blur();document.getElementById('gameMode').blur();myId='HOST';gameMode=document.getElementById('gameMode').value;statusEl.innerHTML='Комната создана (Хост). Ждём игроков...';if(!state.players[myId])addPlayer(myId, document.getElementById("pName")?.value, document.getElementById("tCls")?.value);if(gameMode==='story'){if(typeof startChapter==='function')startChapter(3);else if(typeof buildMap==='function')buildMap(1);}else{if(typeof buildMap==='function')buildMap(1);}};btnJoin.onclick=()=>{isHost=false;btnJoin.blur();statusEl.textContent='Подключаемся...';if(ws&&ws.readyState===1)ws.send(JSON.stringify({_sys:'join',id:myWsId,name:document.getElementById('pName')?.value,cls:document.getElementById('tCls')?.value}));};ws.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m.type==='init'&&!myWsId){myWsId='p'+m.id;statusEl.textContent='Сервер ОК! Нажми Создать или Присоединиться.';return}if(isHost){if(m._sys==='join'&&m.id){const k=m.id;hostPeers[k]={pc:null,dc:{readyState:'open',send:(st)=>{const d=JSON.parse(st);d._to=k;if(ws&&ws.readyState===1)ws.send(JSON.stringify(d))}}};if(!state.players[k])addPlayer(k, m.name, m.cls);hostPeers[k].dc.send(JSON.stringify({type:'init',id:k,mapId:currentMapId,gameMode,chapter:state.chapter,boss:state.boss,enemies:state.enemies}));statusEl.innerHTML='Игрок подключён! Игроков: <b>'+Object.keys(state.players).length+'/4</b>'}if(m.type==='input'&&m._from)remoteInputs[m._from]=m.keys}else{if(m._to&&m._to!==myWsId)return;if(m.type==='init'){myId=m.id;gameMode=m.gameMode;if(m.mapId&&typeof buildMap==='function')buildMap(m.mapId);statusEl.textContent='Вы в игре! ID: '+myId;clientDc=clientDc=clientDc=clientDc={readyState:'open',send:(st)=>{const d=JSON.parse(st);d._from=myWsId;if(ws&&ws.readyState===1)ws.send(JSON.stringify(d))}}}else if(m.type==='state'){
+function send(dc,obj){if(dc&&dc.readyState==='open')try{dc.send(JSON.stringify(obj))}catch(e){}}const ws=new WebSocket('wss://upgraded-funicular-54rxwjgj7x5c7j74-8080.app.github.dev');let myWsId=null;document.getElementById('hostPanel').style.display='none';document.getElementById('clientPanel').style.display='none';btnHost.onclick=()=>{isHost=true;state.paused=false;btnHost.blur();document.getElementById('gameMode').blur();myId='HOST';gameMode=document.getElementById('gameMode').value;statusEl.innerHTML='Комната создана (Хост). Ждём игроков...';if(!state.players[myId])addPlayer(myId, document.getElementById("pName")?.value, document.getElementById("tCls")?.value);if(gameMode==='story'){if(typeof startChapter==='function')startChapter(1);else if(typeof buildMap==='function')buildMap(1);}else{if(typeof buildMap==='function')buildMap(1);}};btnJoin.onclick=()=>{isHost=false;btnJoin.blur();statusEl.textContent='Подключаемся...';if(ws&&ws.readyState===1)ws.send(JSON.stringify({_sys:'join',id:myWsId,name:document.getElementById('pName')?.value,cls:document.getElementById('tCls')?.value}));};ws.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m.type==='init'&&!myWsId){myWsId='p'+m.id;statusEl.textContent='Сервер ОК! Нажми Создать или Присоединиться.';return}if(isHost){if(m._sys==='join'&&m.id){const k=m.id;hostPeers[k]={pc:null,dc:{readyState:'open',send:(st)=>{const d=JSON.parse(st);d._to=k;if(ws&&ws.readyState===1)ws.send(JSON.stringify(d))}}};if(!state.players[k])addPlayer(k, m.name, m.cls);hostPeers[k].dc.send(JSON.stringify({type:'init',id:k,mapId:currentMapId,gameMode,chapter:state.chapter,boss:state.boss,enemies:state.enemies}));statusEl.innerHTML='Игрок подключён! Игроков: <b>'+Object.keys(state.players).length+'/4</b>'}if(m.type==='input'&&m._from)remoteInputs[m._from]=m.keys}else{if(m._to&&m._to!==myWsId)return;if(m.type==='init'){myId=m.id;gameMode=m.gameMode;if(m.mapId&&typeof buildMap==='function')buildMap(m.mapId);statusEl.textContent='Вы в игре! ID: '+myId;clientDc=clientDc=clientDc=clientDc={readyState:'open',send:(st)=>{const d=JSON.parse(st);d._from=myWsId;if(ws&&ws.readyState===1)ws.send(JSON.stringify(d))}}}else if(m.type==='state'){
   const prevCh = state.chapter;
   Object.assign(state, m.state);
   const cl = document.getElementById('chapterLabel');
@@ -1961,7 +2117,7 @@ animate();
 
   function startMatchNow(mode) {
     gameMode = mode || document.getElementById('fnMode').value || 'pvp';
-    if (gameMode === 'story') { document.getElementById('fnLobby').style.display='none'; const oldUi = document.getElementById('ui'); if (oldUi) oldUi.style.display = 'none'; document.getElementById('battleChat').style.display='block'; for(const pid in state.players){state.players[pid].maxHp=200;state.players[pid].hp=200;} launchStoryChapter(3); return; }
+    if (gameMode === 'story') { document.getElementById('fnLobby').style.display='none'; const oldUi = document.getElementById('ui'); if (oldUi) oldUi.style.display = 'none'; document.getElementById('battleChat').style.display='block'; for(const pid in state.players){state.players[pid].maxHp=200;state.players[pid].hp=200;} launchStoryChapter(1); return; }
     document.getElementById('fnLobby').style.display = 'none'; const oldUi = document.getElementById('ui'); if (oldUi) oldUi.style.display = 'none';
     document.getElementById('battleChat').style.display = 'block';
     state.paused = true;
