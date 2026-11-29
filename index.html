@@ -1784,8 +1784,8 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
       const dist = Math.hypot(dx, dz) || 1;
       state.boss.rotY = Math.atan2(dx, dz);
       if (dist > 7.5) {
-        state.boss.x += (dx / dist) * 0.28;
-        state.boss.z += (dz / dist) * 0.28;
+        state.boss.x += (dx / dist) * 0.65;
+        state.boss.z += (dz / dist) * 0.65;
       }
     }
   }
@@ -2373,7 +2373,7 @@ animate();
             hp: 55, maxHp: 55, cooldown: 40
           });
         });
-      } else {
+      } else if (ch !== 5) {
         const cnt = 4 + ch * 2;
         for (let i = 0; i < cnt; i++) {
           const a = (i / cnt) * Math.PI * 2;
