@@ -142,6 +142,14 @@
   </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
+
+<div id="mapSwitcher" style="position:fixed;top:52px;right:14px;z-index:95;display:flex;gap:4px;background:rgba(15,23,42,0.85);padding:5px;border-radius:8px;border:1px solid #38bdf8;">
+  <button onclick="if(typeof buildMap==='function')buildMap(1)" style="padding:4px 8px;font-size:11px;background:#0ea5e9;">1: Город</button>
+  <button onclick="if(typeof buildMap==='function')buildMap(2)" style="padding:4px 8px;font-size:11px;background:#0284c7;">2: Классы</button>
+  <button onclick="if(typeof buildMap==='function')buildMap(3)" style="padding:4px 8px;font-size:11px;background:#0369a1;">3: Крыша</button>
+  <button onclick="if(typeof buildMap==='function')buildMap(4)" style="padding:4px 8px;font-size:11px;background:#be123c;">4: Кабинет</button>
+</div>
+
 <div id="deathScreen" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(127,29,29,0.92);flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;"><h1 style="font-size:64px;margin:0;color:#fca5a5;">ВЫ ПОГИБЛИ!</h1><p style="font-size:22px;margin:14px 0 24px;">Нажмите кнопку ниже, чтобы переиграть главу</p><button onclick="document.getElementById('deathScreen').style.display='none';if(window.launchStoryChapter)window.launchStoryChapter(state.chapter||1);" style="padding:14px 32px;font-size:18px;background:#facc15;color:#0f172a;border-radius:10px;">ПЕРЕИГРАТЬ ГЛАВУ</button></div>
 
 <div id="topChapterHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;background:linear-gradient(90deg,#be123c,#e11d48);color:#fff;padding:8px 24px;border-radius:24px;font-weight:900;font-size:16px;letter-spacing:1.5px;box-shadow:0 4px 20px rgba(225,29,72,0.6);border:2px solid #fecdd3;">ГЛАВА 1</div>
@@ -673,13 +681,30 @@ function buildPerfectCity(theme) {
   const t2 = makeBuildingTex('#94a3b8', '#bae6fd');
   const t3 = makeBuildingTex('#d97706', '#fef08a');
   const spawnHouse = (x, z, w, d, h, tex, roofHex) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }));
-    mesh.position.set(x, h / 2, z); mesh.castShadow = true; mesh.receiveShadow = true;
-    scene.add(mesh); mapMeshes.push(mesh); obstacles.push({ x, z, hw: w/2, hd: d/2 });
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 1.4, 1.4, d + 1.4), new THREE.MeshStandardMaterial({ color: roofHex, roughness: 0.7 }));
-    roof.position.set(x, h + 0.7, z); scene.add(roof); mapMeshes.push(roof);
+    // Цоколь (фундамент)
+    const base = new THREE.Mesh(new THREE.BoxGeometry(w + 1.6, 2.2, d + 1.6), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 }));
+    base.position.set(x, 1.1, z); base.receiveShadow = true; scene.add(base); mapMeshes.push(base);
+    // Основной корпус с окнами
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
+    mesh.position.set(x, h / 2 + 2, z); mesh.castShadow = true; mesh.receiveShadow = true;
+    scene.add(mesh); mapMeshes.push(mesh); obstacles.push({ x, z, hw: w/2 + 0.8, hd: d/2 + 0.8 });
+    // Выступающие этажные карнизы и балконы
+    const ledgeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 });
+    for (let by = 9; by < h - 2; by += 8) {
+      const balc = new THREE.Mesh(new THREE.BoxGeometry(w + 2.4, 0.9, d + 2.4), ledgeMat);
+      balc.position.set(x, by, z); balc.castShadow = true; scene.add(balc); mapMeshes.push(balc);
+    }
+    // Парадный подъезд и козырёк со стороны проспекта
+    const door = new THREE.Mesh(new THREE.BoxGeometry(6, 5.5, d + 1.8), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    door.position.set(x, 3.2, z); scene.add(door); mapMeshes.push(door);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.7, d + 4.2), new THREE.MeshStandardMaterial({ color: roofHex }));
+    visor.position.set(x, 6.2, z); scene.add(visor); mapMeshes.push(visor);
+    // Крыша с парапетом и надстройкой
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 2.2, 1.8, d + 2.2), new THREE.MeshStandardMaterial({ color: roofHex, roughness: 0.7 }));
+    roof.position.set(x, h + 2.8, z); scene.add(roof); mapMeshes.push(roof);
+    const penthouse = new THREE.Mesh(new THREE.BoxGeometry(w * 0.45, 4.5, d * 0.45), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+    penthouse.position.set(x, h + 5.8, z); scene.add(penthouse); mapMeshes.push(penthouse);
   };
-
   spawnHouse(-78, -78, 46, 46, 36, t1, 0x1e293b);
   spawnHouse( 78, -78, 46, 46, 42, t2, 0x0f172a);
   spawnHouse(-78,  78, 46, 46, 32, t3, 0x7c2d12);
@@ -722,9 +747,7 @@ function buildPerfectCity(theme) {
 
 function buildMap(mapId) {
   clearMap(); currentMapId = mapId;
-  buildPerfectCity(mapId === 3 ? 'night' : 'day');
-  const ml = document.getElementById('mapLabel'); if (ml) { ml.style.display = 'block'; ml.textContent = 'Карта: Мегаполис Vice City (GTA 6)'; }
-  return;
+  if (mapId === 1) { buildPerfectCity('day'); const ml = document.getElementById('mapLabel'); if (ml) { ml.style.display = 'block'; ml.textContent = 'Карта 1: Мегаполис Vice City (GTA 6)'; } return; }
 
   clearMap();
   currentMapId = mapId;
