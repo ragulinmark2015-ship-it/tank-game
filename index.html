@@ -586,10 +586,75 @@ function clearMap() {
   if (grid) { scene.remove(grid); grid = null; }
 }
 
+
+const cityCars = [];
+function buildGtaCity() {
+  cityCars.length = 0;
+  floorMat.color.setHex(0x1e293b); floorMat.roughness = 0.75;
+  scene.background.setHex(0x1e1b4b); scene.fog.color.setHex(0x311042); scene.fog.near = 110; scene.fog.far = 330;
+  updateGrid(0x334155, 0x0f172a);
+
+  // Асфальтовые проспекты (крест-накрест) и двойная жёлтая разметка
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+  const r1 = new THREE.Mesh(new THREE.PlaneGeometry(300, 36), roadMat); r1.rotation.x = -Math.PI/2; r1.position.y = 0.03; scene.add(r1); mapMeshes.push(r1);
+  const r2 = new THREE.Mesh(new THREE.PlaneGeometry(36, 300), roadMat); r2.rotation.x = -Math.PI/2; r2.position.y = 0.03; scene.add(r2); mapMeshes.push(r2);
+
+  const yelMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+  const l1 = new THREE.Mesh(new THREE.PlaneGeometry(300, 0.7), yelMat); l1.rotation.x = -Math.PI/2; l1.position.y = 0.05; scene.add(l1); mapMeshes.push(l1);
+  const l2 = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 300), yelMat); l2.rotation.x = -Math.PI/2; l2.position.y = 0.05; scene.add(l2); mapMeshes.push(l2);
+
+  // Реальные многоэтажные дома по 4 кварталам города (Вайс-Сити стиль)
+  const buildTower = (x, z, w, d, h, col, neon) => {
+    addBox(x, z, w, d, h, col);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w+1.5, 1.5, d+1.5), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    roof.position.set(x, h+0.75, z); scene.add(roof); mapMeshes.push(roof);
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(w+1.8, 0.6, d+1.8), new THREE.MeshBasicMaterial({ color: neon }));
+    trim.position.set(x, h+0.2, z); scene.add(trim); mapMeshes.push(trim);
+    const wm = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    for (let wx = -w/2+5; wx <= w/2-5; wx += 8) {
+      for (let wy = 4; wy <= h-4; wy += 6) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.5, d+0.4), wm);
+        win.position.set(x+wx, wy, z); scene.add(win); mapMeshes.push(win);
+      }
+    }
+  };
+
+  buildTower(-75, -75, 48, 48, 34, 0x334155, 0xec4899);
+  buildTower( 75, -75, 48, 48, 38, 0x1e293b, 0x38bdf8);
+  buildTower(-75,  75, 48, 48, 30, 0x475569, 0xfacc15);
+  buildTower( 75,  75, 48, 48, 36, 0x334155, 0x22c55e);
+
+  // Периметр города
+  addBox(0, 148, 300, 4, 8, 0x1e293b); addBox(0, -148, 300, 4, 8, 0x1e293b);
+  addBox(-148, 0, 4, 300, 8, 0x1e293b); addBox(148, 0, 4, 300, 8, 0x1e293b);
+
+  // Спавн 3D-машин на проспектах
+  const carCols = [0xef4444, 0x38bdf8, 0xfacc15, 0xa855f7, 0xffffff, 0x22c55e];
+  for (let i = 0; i < 8; i++) {
+    const cg = new THREE.Group();
+    const col = carCols[i % carCols.length];
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.1, 5.2), new THREE.MeshStandardMaterial({ color: col, metalness: 0.6, roughness: 0.25 }));
+    body.position.y = 0.85; body.castShadow = true; cg.add(body);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.85, 2.8), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1 }));
+    cabin.position.set(0, 1.75, -0.2); cg.add(cabin);
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.3, 0.2), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+    hl.position.set(0, 0.85, 2.65); cg.add(hl);
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.3, 0.2), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+    tl.position.set(0, 0.85, -2.65); cg.add(tl);
+    const horiz = i < 4;
+    const lane = (i % 2 === 0 ? 8 : -8);
+    cg.position.set(horiz ? (-120 + i*65) : lane, 0, horiz ? lane : (-120 + (i-4)*65));
+    cg.rotation.y = horiz ? (lane > 0 ? Math.PI/2 : -Math.PI/2) : (lane > 0 ? 0 : Math.PI);
+    scene.add(cg); mapMeshes.push(cg);
+    cityCars.push({ mesh: cg, horiz, dir: lane > 0 ? 1 : -1, spd: 0.45 + (i%3)*0.15 });
+  }
+}
+
 function buildMap(mapId) {
   clearMap();
   currentMapId = mapId;
-  const names = { 1: 'Школьный двор и футбольное поле', 2: 'Школьные классы', 3: 'Крыша школы', 4: 'Кабинет Исторички (Финал)' };
+  if (mapId === 1 || gameMode === 'pvp') { buildGtaCity(); const ml = document.getElementById('mapLabel'); if (ml) { ml.style.display = 'block'; ml.textContent = 'Карта: Проспект Vice City (GTA 6)'; } return; }
+  const names = { 1: 'Проспект Vice City (GTA 6)', 2: 'Школьные классы', 3: 'Крыша школы', 4: 'Кабинет Исторички (Финал)' };
   const ml = document.getElementById('mapLabel');
   if (ml) { ml.style.display = 'block'; ml.textContent = 'Карта: ' + (names[mapId] || names); }
 
@@ -2006,6 +2071,21 @@ function animate() {
   if (isHost) updateHost();
   else if (clientDc && clientDc.readyState === 'open') { const ks = JSON.stringify(keys); if (window._lastKs !== ks) { window._lastKs = ks; send(clientDc, { type: 'input', keys }); } }
   syncSceneAndCamera();
+  
+  if (typeof cityCars !== 'undefined') {
+    for (const c of cityCars) {
+      if (c.horiz) {
+        c.mesh.position.x += c.dir * c.spd;
+        if (c.mesh.position.x > 138) c.mesh.position.x = -138;
+        if (c.mesh.position.x < -138) c.mesh.position.x = 138;
+      } else {
+        c.mesh.position.z += c.dir * c.spd;
+        if (c.mesh.position.z > 138) c.mesh.position.z = -138;
+        if (c.mesh.position.z < -138) c.mesh.position.z = 138;
+      }
+    }
+  }
+
   renderer.render(scene, camera);
 }
 
