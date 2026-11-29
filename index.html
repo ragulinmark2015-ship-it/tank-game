@@ -1628,7 +1628,7 @@ function syncSceneAndCamera() {
   }
 
   for (const e of state.enemies) {
-    if (!enemyMeshes[e.id]) enemyMeshes[e.id] = createNotebook2Mesh();
+    if (!enemyMeshes[e.id]) { enemyMeshes[e.id] = createNotebook2Mesh(); scene.add(enemyMeshes[e.id]); }
     enemyMeshes[e.id].position.set(e.x, 0, e.z);
     enemyMeshes[e.id].rotation.y = e.rotY;
 
