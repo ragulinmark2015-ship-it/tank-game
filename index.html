@@ -142,6 +142,8 @@
   </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
+<button id="musicToggleBtn" onclick="window.toggleGameMusic&&window.toggleGameMusic()" style="position:fixed;top:14px;right:14px;z-index:550;background:rgba(15,23,42,0.88);color:#38bdf8;border:1px solid #38bdf8;padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer;">🔊 Музыка: ВКЛ</button>
+
 
 <style>
   @media (max-width: 920px) {
@@ -2620,6 +2622,57 @@ window.addEventListener('keydown', (e) => {
       try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); } catch(e) {}
     }, { once: true });
   }
+})();
+</script>
+
+
+<script>
+(function(){
+  let actx = null, muted = false, step = 0;
+  const lobbyNotes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 392.00];
+  const battleBass = [110.00, 110.00, 130.81, 146.83, 110.00, 110.00, 164.81, 146.83];
+  const bossNotes  = [98.00,  103.83, 98.00,  130.81, 98.00,  103.83, 146.83, 138.59];
+
+  function playTone(freq, dur, type, vol) {
+    if (muted) return;
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, actx.currentTime);
+    gain.gain.setValueAtTime(vol, actx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+    osc.connect(gain); gain.connect(actx.destination);
+    osc.start(); osc.stop(actx.currentTime + dur);
+  }
+
+  window.toggleGameMusic = function() {
+    muted = !muted;
+    const btn = document.getElementById('musicToggleBtn');
+    if (btn) btn.textContent = muted ? '🔇 Музыка: ВЫКЛ' : '🔊 Музыка: ВКЛ';
+  };
+
+  document.addEventListener('pointerdown', () => {
+    if (!actx && !muted) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx && actx.state === 'suspended') actx.resume();
+  }, { once: true });
+
+  setInterval(() => {
+    if (muted || !actx || actx.state !== 'running') return;
+    const inLobby = document.getElementById('fnLobby') && document.getElementById('fnLobby').style.display !== 'none';
+    const isBoss = (typeof state !== 'undefined' && state.boss && state.boss.hp > 0);
+    if (inLobby) {
+      playTone(lobbyNotes[step % lobbyNotes.length], 0.35, 'sine', 0.05);
+    } else if (isBoss) {
+      playTone(bossNotes[step % bossNotes.length], 0.22, 'sawtooth', 0.06);
+      if (step % 2 === 0) playTone(65.41, 0.15, 'triangle', 0.09);
+    } else {
+      playTone(battleBass[step % battleBass.length], 0.22, 'triangle', 0.07);
+      if (step % 4 === 0) playTone(440, 0.12, 'sine', 0.03);
+    }
+    step++;
+  }, 260);
 })();
 </script>
 
