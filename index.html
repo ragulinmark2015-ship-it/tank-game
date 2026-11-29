@@ -1185,6 +1185,7 @@ function broadcast(obj) {
 }
 
 ////const CHAPTERS={1:{boss:false},2:{boss:false},3:{boss:false},4:{boss:false},5:{boss:true}};
+function completeChapter() {}
 function updateHost() {
   if (false && state.paused) {
     netTick++;
@@ -1896,8 +1897,8 @@ animate();
 
   function startMatchNow(mode) {
     gameMode = mode || document.getElementById('fnMode').value || 'pvp';
-    if (gameMode === 'story') { document.getElementById('fnLobby').style.display='none'; document.getElementById('battleChat').style.display='block'; for(const pid in state.players){state.players[pid].maxHp=200;state.players[pid].hp=200;} launchStoryChapter(3); return; }
-    document.getElementById('fnLobby').style.display = 'none';
+    if (gameMode === 'story') { document.getElementById('fnLobby').style.display='none'; const oldUi = document.getElementById('ui'); if (oldUi) oldUi.style.display = 'none'; document.getElementById('battleChat').style.display='block'; for(const pid in state.players){state.players[pid].maxHp=200;state.players[pid].hp=200;} launchStoryChapter(3); return; }
+    document.getElementById('fnLobby').style.display = 'none'; const oldUi = document.getElementById('ui'); if (oldUi) oldUi.style.display = 'none';
     document.getElementById('battleChat').style.display = 'block';
     state.paused = true;
     runCountdown(() => { state.paused = false; });
