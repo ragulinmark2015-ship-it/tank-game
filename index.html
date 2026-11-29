@@ -143,12 +143,6 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
 
-<div id="mapSwitcher" style="position:fixed;top:52px;right:14px;z-index:95;display:flex;gap:4px;background:rgba(15,23,42,0.85);padding:5px;border-radius:8px;border:1px solid #38bdf8;">
-  <button onclick="if(typeof buildMap==='function')buildMap(1)" style="padding:4px 8px;font-size:11px;background:#0ea5e9;">1: Город</button>
-  <button onclick="if(typeof buildMap==='function')buildMap(2)" style="padding:4px 8px;font-size:11px;background:#0284c7;">2: Классы</button>
-  <button onclick="if(typeof buildMap==='function')buildMap(3)" style="padding:4px 8px;font-size:11px;background:#0369a1;">3: Крыша</button>
-  <button onclick="if(typeof buildMap==='function')buildMap(4)" style="padding:4px 8px;font-size:11px;background:#be123c;">4: Кабинет</button>
-</div>
 
 <div id="deathScreen" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(127,29,29,0.92);flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;"><h1 style="font-size:64px;margin:0;color:#fca5a5;">ВЫ ПОГИБЛИ!</h1><p style="font-size:22px;margin:14px 0 24px;">Нажмите кнопку ниже, чтобы переиграть главу</p><button onclick="document.getElementById('deathScreen').style.display='none';if(window.launchStoryChapter)window.launchStoryChapter(state.chapter||1);" style="padding:14px 32px;font-size:18px;background:#facc15;color:#0f172a;border-radius:10px;">ПЕРЕИГРАТЬ ГЛАВУ</button></div>
 
