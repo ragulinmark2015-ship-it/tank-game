@@ -2165,7 +2165,7 @@ function syncSceneAndCamera() {
   if (gameMode === 'story' && state.boss && state.boss.hp > 0) {
     if (!bossMesh) { bossMesh = createBoss3D(); scene.add(bossMesh); }
     bossMesh.position.set(state.boss.x, 0, state.boss.z);
-    bossMesh.rotation.y = (state.boss.rotY || 0) + Math.PI;
+    bossMesh.rotation.y = state.boss.rotY;
 
     // Лёгкое «дыхание» модели
     const t = performance.now() / 1000;
