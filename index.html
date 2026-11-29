@@ -1188,6 +1188,30 @@ function broadcast(obj) {
 ////const CHAPTERS={1:{boss:false},2:{boss:false},3:{boss:false},4:{boss:false},5:{boss:true}};
 function completeChapter() {}
 function updateHost() {
+
+  if (gameMode === 'story' && state.chapter && window._lastHudCh !== state.chapter) {
+    window._lastHudCh = state.chapter;
+    const subMap = {
+      1: 'Тетради с двойками наступают!',
+      2: 'Контрольная в джунглях!',
+      3: 'Вторжение 5 инопланетян с двух флангов!',
+      4: 'Ледяной кабинет истории!',
+      5: 'ФИНАЛ: Учительница Истории!'
+    };
+    const hud = document.getElementById('topChapterHud');
+    if (hud) {
+      hud.style.display = 'block';
+      hud.textContent = '★ ГЛАВА ' + state.chapter + ' ИЗ 5: ' + (subMap[state.chapter] || '') + ' ★';
+    }
+    const cin = document.getElementById('cinematic');
+    if (cin) {
+      document.getElementById('cinematicTitle').textContent = 'ГЛАВА ' + state.chapter;
+      document.getElementById('cinematicSubtitle').textContent = subMap[state.chapter] || '';
+      cin.style.display = 'flex';
+      setTimeout(() => { cin.style.display = 'none'; }, 3000);
+    }
+  }
+
   if (false && state.paused) {
     netTick++;
     broadcast({ type: 'state', state });
