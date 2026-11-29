@@ -1291,23 +1291,23 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
     if (e.phase === 'fly') {
       e.y = (e.y || 12) + (12 - (e.y || 12)) * 0.1;
       if (--e.timer <= 0 && tgt) {
-        e.phase = 'warn'; e.timer = 65; e.tx = tgt.x; e.tz = tgt.z;
+        e.phase = 'warn'; e.timer = 130; e.tx = tgt.x; e.tz = tgt.z;
       }
     } else if (e.phase === 'warn') {
       e.x += (e.tx - e.x) * 0.12; e.z += (e.tz - e.z) * 0.12;
       if (--e.timer <= 0) {
-        e.y = 0.4; e.phase = 'stunned'; e.timer = 160;
+        e.y = 0.4; e.phase = 'stunned'; e.timer = 300;
         for (const id of pIds) {
           const pl = state.players[id];
           if (Math.hypot(pl.x - e.tx, pl.z - e.tz) < 10) {
-            pl.hp -= 45;
+            pl.hp -= 25;
             if (pl.hp <= 0) { const sp = SPAWNS; pl.x = sp.x; pl.z = sp.z; pl.hp = pl.maxHp; }
           }
         }
       }
     } else if (e.phase === 'stunned') {
       e.y = 0.4;
-      if (--e.timer <= 0) { e.phase = 'fly'; e.timer = 140; }
+      if (--e.timer <= 0) { e.phase = 'fly'; e.timer = 220; }
     }
   }
 
