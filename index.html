@@ -1324,9 +1324,9 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
         e.y = 0.4; e.phase = 'stunned'; e.timer = 300;
         for (const id of pIds) {
           const pl = state.players[id];
-          if (Math.hypot(pl.x - e.tx, pl.z - e.tz) < 10) {
-            pl.hp -= 25;
-            if (pl.hp <= 0) { const sp = SPAWNS; pl.x = sp.x; pl.z = sp.z; pl.hp = pl.maxHp; }
+          if (Math.hypot(pl.x - e.tx, pl.z - e.tz) < 13) {
+            pl.hp = Math.max(0, pl.hp - 40);
+            if (pl.hp <= 0) { const sp = SPAWNS[0]; pl.x = sp.x; pl.z = sp.z; pl.hp = pl.maxHp; }
           }
         }
       }
