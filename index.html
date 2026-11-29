@@ -143,6 +143,32 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
 
+<style>
+  @media (max-width: 860px) {
+    #fnLobby { overflow-y: auto !important; padding: 10px !important; }
+    #fnLobby > div:nth-child(2) { flex-direction: column !important; align-items: stretch !important; overflow-y: auto !important; }
+    #fnLobby > div:nth-child(2) > div { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+    #lobby3d { height: 130px !important; }
+    #fnSkin { height: 90px !important; }
+    #fnCreateBtn, #fnJoinBtn, #fnReadyBtn { padding: 14px !important; font-size: 16px !important; touch-action: manipulation; }
+    #battleChat { display: none !important; }
+  }
+  .m-btn {
+    width: 58px; height: 58px; border-radius: 14px; border: 2px solid rgba(56,189,248,0.6);
+    background: rgba(15,23,42,0.75); color: #fff; font-size: 22px; font-weight: bold;
+    display: flex; justify-content: center; align-items: center; user-select: none; -webkit-user-select: none; touch-action: none;
+  }
+  .m-btn:active { background: #0ea5e9; transform: scale(0.94); }
+</style>
+<div id="mobileControls" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:120;justify-content:space-between;align-items:flex-end;pointer-events:none;">
+  <div style="display:grid;grid-template-columns:repeat(3,58px);gap:6px;pointer-events:auto;">
+    <div></div><div class="m-btn" id="mUp">▲</div><div></div>
+    <div class="m-btn" id="mLeft">◀</div><div class="m-btn" id="mDown">▼</div><div class="m-btn" id="mRight">▶</div>
+  </div>
+  <div class="m-btn" id="mFire" style="width:82px;height:82px;border-radius:50%;background:rgba(225,29,72,0.85);border-color:#fda4af;font-size:16px;pointer-events:auto;">ОГОНЬ</div>
+</div>
+
+
 
 <div id="deathScreen" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(127,29,29,0.92);flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;"><h1 style="font-size:64px;margin:0;color:#fca5a5;">ВЫ ПОГИБЛИ!</h1><p style="font-size:22px;margin:14px 0 24px;">Нажмите кнопку ниже, чтобы переиграть главу</p><button onclick="document.getElementById('deathScreen').style.display='none';if(window.launchStoryChapter)window.launchStoryChapter(state.chapter||1);" style="padding:14px 32px;font-size:18px;background:#facc15;color:#0f172a;border-radius:10px;">ПЕРЕИГРАТЬ ГЛАВУ</button></div>
 
@@ -2525,5 +2551,40 @@ window.addEventListener('keydown', (e) => {
     if (cin && cin.style.display === 'flex') { cin.style.display = 'none'; state.paused = false; }
   }
 });
-</script></body>
+</script>
+<script>
+(function(){
+  const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.innerWidth <= 860;
+  const mc = document.getElementById('mobileControls');
+  if (isTouch && mc) mc.style.display = 'flex';
+
+  function bindTouch(id, keyName) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const on = (e) => { e.preventDefault(); if (typeof keys !== 'undefined') keys[keyName] = true; };
+    const off = (e) => { e.preventDefault(); if (typeof keys !== 'undefined') keys[keyName] = false; };
+    el.addEventListener('touchstart', on, { passive: false });
+    el.addEventListener('touchend', off, { passive: false });
+    el.addEventListener('touchcancel', off, { passive: false });
+    el.addEventListener('mousedown', on);
+    el.addEventListener('mouseup', off);
+    el.addEventListener('mouseleave', off);
+  }
+  bindTouch('mUp', 'up');
+  bindTouch('mDown', 'down');
+  bindTouch('mLeft', 'left');
+  bindTouch('mRight', 'right');
+  bindTouch('mFire', 'shoot');
+
+  // Защита от зависания кнопок лобби при закрытом сокете (автопереподключение)
+  setInterval(() => {
+    if (typeof ws !== 'undefined' && ws.readyState === 3) {
+      const st = document.getElementById('fnLobbyStatus');
+      if (st) st.textContent = '⚠️ Сервер спит! Запустите сервер в Codespaces или ждите...';
+    }
+  }, 2000);
+})();
+</script>
+
+</body>
 </html>
