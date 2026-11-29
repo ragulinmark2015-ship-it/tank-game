@@ -1273,6 +1273,42 @@ function updateHost() {
   }
 
 if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0.025){const t=['heal','boost','rapid'][Math.floor(Math.random()*3)],px=(Math.random()-0.5)*180,pz=(Math.random()-0.5)*180;if(!hitsWall(px,pz,2))state.powerups.push({id:++bulletCounter,x:px,z:pz,t})}for(let i=state.powerups.length-1;i>=0;i--){const u=state.powerups[i],ut=u.t||u.type;for(const id in state.players){const p=state.players[id];if(Math.hypot(p.x-u.x,p.z-u.z)<4.5){if(ut==='heal')p.hp=Math.min(p.maxHp,p.hp+80);else if(ut==='boost')p.bst=600;else p.rpd=600;state.powerups.splice(i,1);break}}}
+
+  // --- Логика инопланетян на тарелках (враги 3-й главы) ---
+
+  const ufoZones = window._ufoZones || (window._ufoZones = {});
+  for (const zid in ufoZones) {
+    if (!activeEnemyIds.has(Number(zid))) { scene.remove(ufoZones[zid]); delete ufoZones[zid]; }
+  }
+
+  for (const e of state.enemies) {
+    if (!e.ufo) continue;
+    const pIds = Object.keys(state.players);
+    const tgt = pIds.length ? state.players[pIds[e.id % pIds.length]] : null;
+    e.rotY += 0.08;
+    if (e.phase === 'fly') {
+      e.y = (e.y || 12) + (12 - (e.y || 12)) * 0.1;
+      if (--e.timer <= 0 && tgt) {
+        e.phase = 'warn'; e.timer = 65; e.tx = tgt.x; e.tz = tgt.z;
+      }
+    } else if (e.phase === 'warn') {
+      e.x += (e.tx - e.x) * 0.12; e.z += (e.tz - e.z) * 0.12;
+      if (--e.timer <= 0) {
+        e.y = 0.4; e.phase = 'stunned'; e.timer = 160;
+        for (const id of pIds) {
+          const pl = state.players[id];
+          if (Math.hypot(pl.x - e.tx, pl.z - e.tz) < 10) {
+            pl.hp -= 45;
+            if (pl.hp <= 0) { const sp = SPAWNS; pl.x = sp.x; pl.z = sp.z; pl.hp = pl.maxHp; }
+          }
+        }
+      }
+    } else if (e.phase === 'stunned') {
+      e.y = 0.4;
+      if (--e.timer <= 0) { e.phase = 'fly'; e.timer = 140; }
+    }
+  }
+
   // --- AI Отличников ---
   for (const e of state.enemies) {
     let closestP = null;
@@ -1628,16 +1664,28 @@ function syncSceneAndCamera() {
   }
 
   for (const e of state.enemies) {
-    if (!enemyMeshes[e.id]) { enemyMeshes[e.id] = createNotebook2Mesh(); scene.add(enemyMeshes[e.id]); }
-    enemyMeshes[e.id].position.set(e.x, 0, e.z);
+    if (!enemyMeshes[e.id]) {
+      enemyMeshes[e.id] = e.ufo ? createUfo3D() : createNotebook2Mesh();
+      if (!e.ufo) scene.add(enemyMeshes[e.id]);
+      if (e.ufo) enemyMeshes[e.id].scale.setScalar(0.65);
+    }
+    enemyMeshes[e.id].position.set(e.x, e.ufo ? (e.y || 12) : 0, e.z);
+    if (e.ufo) {
+      if (!ufoZones[e.id]) {
+        const zm = new THREE.Mesh(new THREE.CircleGeometry(10, 28), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
+        zm.rotation.x = -Math.PI / 2; zm.position.y = 0.08; scene.add(zm); ufoZones[e.id] = zm;
+      }
+      ufoZones[e.id].visible = (e.phase === 'warn');
+      if (e.phase === 'warn') ufoZones[e.id].position.set(e.tx, 0.08, e.tz);
+    }
     enemyMeshes[e.id].rotation.y = e.rotY;
 
     if (!enemyNameplates[e.id]) {
-      enemyNameplates[e.id] = createNameplateSprite('Тетрадь «2» #' + e.id, '#fbbf24');
+      enemyNameplates[e.id] = createNameplateSprite(e.ufo ? ('НЛО #' + e.id) : ('Тетрадь «2» #' + e.id), e.ufo ? '#4ade80' : '#fbbf24');
       scene.add(enemyNameplates[e.id]);
     }
     const np = enemyNameplates[e.id];
-    np.position.set(e.x, 3.5, e.z);
+    np.position.set(e.x, (e.ufo ? (e.y || 12) + 3.2 : 3.5), e.z);
     updateNameplate(np, e.hp, e.maxHp);
   }
 
@@ -1796,7 +1844,7 @@ animate();
     if (isHost) {
       for (let i = 0; i < 4 + ch * 2; i++) {
         const a = (i / (4 + ch * 2)) * Math.PI * 2;
-        state.enemies.push({ id: ++bulletCounter, x: Math.cos(a)*85, z: Math.sin(a)*85, rotY: 0, hp: 55 + ch*15, maxHp: 55 + ch*15, cooldown: 35 });
+        state.enemies.push({ id: ++bulletCounter, ufo: (ch === 3), x: Math.cos(a)*85, z: Math.sin(a)*85, y: (ch === 3 ? 12 : 0), phase: 'fly', timer: 90 + i*25, tx: 0, tz: 0, rotY: 0, hp: (ch === 3 ? 90 : 55 + ch*15), maxHp: (ch === 3 ? 90 : 55 + ch*15), cooldown: 35 });
       }
       if (ch === 5) state.boss = { x: 0, z: -95, rotY: 0, hp: 900, maxHp: 900, cooldown: 55, isSwinging: false, swingTimer: 0 };
     }
