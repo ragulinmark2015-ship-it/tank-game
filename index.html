@@ -1804,7 +1804,7 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
     if (e.phase === 'fly') {
       e.y = (e.y || 12) + (12 - (e.y || 12)) * 0.1;
       if (--e.timer <= 0 && tgt) {
-        e.phase = 'warn'; e.timer = 130; e.tx = tgt.x; e.tz = tgt.z;
+        e.phase = 'warn'; e.timer = 85; e.tx = tgt.x; e.tz = tgt.z;
       }
     } else if (e.phase === 'warn') {
       e.x += (e.tx - e.x) * 0.12; e.z += (e.tz - e.z) * 0.12;
@@ -1825,24 +1825,74 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
   }
 
   
-  // --- Босс 5 главы: Учительница Истории (идёт строго на игрока) ---
+  // --- Босс 5 главы: МЕГА-ИСТОРИЧКА (Финал в стиле Astro Bot) ---
   if (gameMode === 'story' && state.boss && state.boss.type !== 'ufo' && state.boss.hp > 0) {
+    const b = state.boss;
     const pIds = Object.keys(state.players);
-    if (pIds.length > 0) {
-      let nearest = state.players[pIds[0]];
+    b.phase = b.hp > 1100 ? 1 : (b.hp > 500 ? 2 : 3);
+
+    // Призыв 2 летающих тарелок на подмогу на 50% HP
+    if (b.phase >= 2 && !b.summoned) {
+      b.summoned = true;
+      [-85, 85].forEach((sx, idx) => {
+        state.enemies.push({ id: ++bulletCounter, ufo: true, x: sx, z: -30, y: 12, phase: 'fly', timer: 90 + idx*60, tx: sx, tz: -30, rotY: 0, hp: 75, maxHp: 75, cooldown: 30 });
+      });
+    }
+
+    // Расширяющаяся ударная волна по полу кабинета (как у финального босса Astro Bot)
+    if (b.ringActive) {
+      b.ringR += 1.65;
+      for (const id of pIds) {
+        const pl = state.players[id];
+        const distToBoss = Math.hypot(pl.x - b.x, pl.z - b.z);
+        if (Math.abs(distToBoss - b.ringR) < 2.2) {
+          pl.hp = Math.max(0, pl.hp - 18);
+        }
+      }
+      if (b.ringR > 165) { b.ringActive = false; b.ringR = 0; }
+    }
+
+    if (b.stunTimer > 0) {
+      // Фаза оглушения (уязвимость x2 урона!)
+      b.stunTimer--;
+      b.y = 0;
+    } else if (pIds.length > 0) {
+      let nearest = state.players[pIds];
       let minDist = Infinity;
       for (const id of pIds) {
         const pl = state.players[id];
-        const d = Math.hypot(pl.x - state.boss.x, pl.z - state.boss.z);
+        const d = Math.hypot(pl.x - b.x, pl.z - b.z);
         if (d < minDist) { minDist = d; nearest = pl; }
       }
-      const dx = nearest.x - state.boss.x;
-      const dz = nearest.z - state.boss.z;
+      const dx = nearest.x - b.x, dz = nearest.z - b.z;
       const dist = Math.hypot(dx, dz) || 1;
-      state.boss.rotY = Math.atan2(dx, dz);
-      if (dist > 7.5) {
-        state.boss.x += (dx / dist) * 0.65;
-        state.boss.z += (dz / dist) * 0.65;
+      b.rotY = Math.atan2(dx, dz);
+      const spd = b.phase === 3 ? 0.68 : 0.45;
+      if (dist > 12) {
+        b.x += (dx / dist) * spd;
+        b.z += (dz / dist) * spd;
+      }
+
+      if (--b.atkTimer <= 0) {
+        const roll = Math.random();
+        if (roll < 0.45) {
+          // Атака 1: Веерный залп снарядами
+          const spread = b.phase === 3 ? [-0.45, -0.22, 0, 0.22, 0.45] : [-0.25, 0, 0.25];
+          spread.forEach(angOff => {
+            const a = b.rotY + angOff;
+            state.bullets.push({ id: ++bulletCounter, x: b.x + Math.sin(a)*5, z: b.z + Math.cos(a)*5, vx: Math.sin(a)*1.45, vz: Math.cos(a)*1.45, owner: 'BOSS', enemy: true });
+          });
+          b.atkTimer = b.phase === 3 ? 55 : 80;
+        } else if (roll < 0.8) {
+          // Атака 2: Прыжок и ударная волна по всему полу
+          b.ringActive = true;
+          b.ringR = 6;
+          b.atkTimer = 95;
+        } else {
+          // После мощной серии наступает окно оглушения (как в Astro Bot)
+          b.stunTimer = 90;
+          b.atkTimer = 70;
+        }
       }
     }
   }
@@ -2336,6 +2386,38 @@ function animate() {
     }
   }
 
+  
+  if (gameMode === 'story' && state.boss && state.boss.type !== 'ufo' && state.boss.hp > 0) {
+    if (typeof bossMesh !== 'undefined' && bossMesh) {
+      bossMesh.scale.setScalar(1.55);
+      bossMesh.position.y = state.boss.stunTimer > 0 ? Math.abs(Math.sin(performance.now()*0.03))*0.6 : 0;
+    }
+    if (!window._bossRingMesh) {
+      window._bossRingMesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.85, 1.0, 48),
+        new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      );
+      window._bossRingMesh.rotation.x = -Math.PI / 2;
+      window._bossRingMesh.position.y = 0.22;
+      scene.add(window._bossRingMesh);
+    }
+    if (state.boss.ringActive && state.boss.ringR > 1) {
+      window._bossRingMesh.visible = true;
+      window._bossRingMesh.position.set(state.boss.x, 0.22, state.boss.z);
+      window._bossRingMesh.scale.setScalar(state.boss.ringR);
+    } else {
+      window._bossRingMesh.visible = false;
+    }
+    const bn = document.getElementById('bossName');
+    if (bn) {
+      bn.textContent = state.boss.stunTimer > 0
+        ? '⚡ ИСТОРИЧКА ОГЛУШЕНА — СТРЕЛЯЙ В УПОР (x2 УРОН)! ⚡'
+        : ('МЕГА-ИСТОРИЧКА [ФАЗА ' + (state.boss.phase || 1) + '/3] — УВЕРНИСЬ ОТ КОЛЬЦА!');
+    }
+  } else if (window._bossRingMesh) {
+    window._bossRingMesh.visible = false;
+  }
+
   renderer.render(scene, camera);
 }
 
@@ -2433,17 +2515,17 @@ animate();
             x: pos.x, z: pos.z, y: 12,
             phase: 'fly', timer: 180 + idx * 100,
             tx: pos.x, tz: pos.z, rotY: 0,
-            hp: 55, maxHp: 55, cooldown: 40
+            hp: 95, maxHp: 95, cooldown: 25
           });
         });
       } else if (ch !== 5) {
-        const cnt = 4 + ch * 2;
+        const cnt = 7 + ch * 3;
         for (let i = 0; i < cnt; i++) {
           const a = (i / cnt) * Math.PI * 2;
-          state.enemies.push({ id: ++bulletCounter, ufo: false, x: Math.cos(a)*85, z: Math.sin(a)*85, rotY: 0, hp: 55 + ch*15, maxHp: 55 + ch*15, cooldown: 35 });
+          state.enemies.push({ id: ++bulletCounter, ufo: false, x: Math.cos(a)*92, z: Math.sin(a)*92, rotY: 0, hp: 85 + ch*25, maxHp: 85 + ch*25, cooldown: 22 });
         }
       }
-      if (ch === 5) { state.enemies = []; state.boss = { type: 'teacher', x: 0, z: -45, rotY: 0, hp: 600, maxHp: 600, cooldown: 55, isSwinging: false, swingTimer: 0 }; }
+      if (ch === 5) { state.enemies = []; state.boss = { type: 'teacher', x: 0, z: -55, y: 0, rotY: 0, hp: 1800, maxHp: 1800, phase: 1, atkTimer: 75, stunTimer: 0, ringR: 0, ringActive: false, summoned: false }; }
     }
     const hud = document.getElementById('topChapterHud');
     if (hud) { hud.style.display = 'block'; hud.textContent = '★ ГЛАВА ' + ch + ' ИЗ 5: ' + (sub[ch] || '') + ' ★'; }
