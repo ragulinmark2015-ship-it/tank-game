@@ -143,6 +143,11 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
 
+<div id="brHud" style="display:none;position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:110;background:rgba(88,28,135,0.9);border:2px solid #c084fc;color:#fff;padding:6px 18px;border-radius:20px;font-weight:900;font-size:13px;box-shadow:0 0 18px rgba(168,85,247,0.7);">
+  🌀 БУРЯ: <span id="brRadiusTxt">145</span>м | 🚐 Фургон возрождения активен
+</div>
+
+
 <!-- 1. ПОЛНОЭКРАННАЯ РЕГИСТРАЦИЯ ДО ВХОДА В ИГРУ -->
 <div id="fnAuthScreen" style="position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at top,#1e3a8a,#020617);display:flex;justify-content:center;align-items:center;padding:16px;">
   <div style="background:rgba(15,23,42,0.96);border:2px solid #38bdf8;border-radius:18px;padding:26px;width:100%;max-width:380px;color:#fff;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
@@ -280,7 +285,7 @@
     <div style="width:270px;background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
       <div style="font-weight:bold;color:#38bdf8;font-size:14px;">ШКАФЧИК (100 СКИНОВ)</div>
       <input id="fnName" maxlength="14" placeholder="Ваш никнейм" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;" />
-      <select id="fnSkin" size="8" style="width:100%;flex:1;background:#0b1120;color:#fff;border:1px solid #475569;border-radius:6px;padding:4px;"></select>
+      <select id="fnSkin" size="8" style="width:100%;flex:1;background:#0b1120;color:#fff;border:1px solid #475569;border-radius:6px;padding:4px;"><option value="br">👑 КОРОЛЕВСКАЯ БИТВА (Буря + Возрождение)</option></select>
       <div id="fnSkinPreview" style="text-align:center;padding:8px;border-radius:8px;font-weight:bold;background:#1e293b;border:1px solid #475569;">Скин #1</div>
     </div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;">
@@ -3262,6 +3267,209 @@ window.addEventListener('keydown', (e) => {
   if (prof) {
     document.getElementById('fnAuthScreen').style.display = 'none'; if(typeof ws!=='undefined'&&ws&&ws.readyState===1)ws.send(JSON.stringify({_chat:true,fnPres:prof}));
   }
+})();
+</script>
+
+
+<script>
+(function(){
+  let stormMesh = null, rebootVans = [], rebootCards = [], cardMeshes = {};
+  let stormRadius = 145, stormTimer = 600, brWon = false;
+
+  function clearBrObjects() {
+    if (stormMesh) { scene.remove(stormMesh); stormMesh = null; }
+    rebootVans.forEach(v => { if (v.mesh) scene.remove(v.mesh); });
+    rebootVans = [];
+    Object.values(cardMeshes).forEach(m => scene.remove(m));
+    cardMeshes = {};
+    rebootCards = [];
+    const hud = document.getElementById('brHud');
+    if (hud) hud.style.display = 'none';
+  }
+
+  function spawnRebootVan(x, z) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.6, 8.5), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+    body.position.y = 1.6; body.castShadow = true; g.add(body);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.7, 8.6), new THREE.MeshBasicMaterial({ color: 0x0ea5e9 }));
+    stripe.position.y = 1.5; g.add(stripe);
+    const pad = new THREE.Mesh(new THREE.RingGeometry(5.5, 6.5, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide }));
+    pad.rotation.x = -Math.PI / 2; pad.position.y = 0.1; g.add(pad);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.4, 38, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25, side: THREE.DoubleSide }));
+    beam.position.y = 19; g.add(beam);
+    g.position.set(x, 0, z);
+    scene.add(g);
+    rebootVans.push({ x, z, mesh: g, prog: 0 });
+  }
+
+  window.initBattleRoyale = function() {
+    clearBrObjects();
+    brWon = false;
+    stormRadius = 145;
+    stormTimer = 600; // Сжатие каждые ~20 секунд
+    if (typeof buildMap === 'function') buildMap(1);
+
+    // Десантирование игроков в разные точки города GTA 6
+    const dropSpots = [{x:-95,z:-25},{x:95,z:25},{x:-25,z:95},{x:25,z:-95},{x:-60,z:0},{x:60,z:0}];
+    if (typeof state !== 'undefined') {
+      Object.values(state.players).forEach((pl, idx) => {
+        const sp = dropSpots[idx % dropSpots.length];
+        pl.x = sp.x; pl.z = sp.z; pl.hp = pl.maxHp; pl.deadBr = false;
+      });
+      // Спавн 6 танков-соперников (ботов) по разным кварталам города
+      state.enemies = [];
+      state.boss = null;
+      const botSpots = [{x:-110,z:-110},{x:110,z:-110},{x:-110,z:110},{x:110,z:110},{x:0,z:-115},{x:0,z:115}];
+      botSpots.forEach((bs, i) => {
+        state.enemies.push({ id: 7000 + i, ufo: false, x: bs.x, z: bs.z, rotY: 0, hp: 110, maxHp: 110, cooldown: 30 });
+      });
+    }
+
+    // Создаём 3D-кольцо неоновой Бури
+    const sGeo = new THREE.CylinderGeometry(1, 1, 28, 48, 1, true);
+    const sMat = new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+    stormMesh = new THREE.Mesh(sGeo, sMat);
+    stormMesh.position.set(0, 14, 0);
+    stormMesh.scale.set(stormRadius, 1, stormRadius);
+    scene.add(stormMesh);
+
+    // Ставим 2 Фургона возрождения (Reboot Vans) на проспектах города
+    spawnRebootVan(-35, 0);
+    spawnRebootVan(35, 0);
+
+    const hud = document.getElementById('brHud');
+    if (hud) hud.style.display = 'block';
+  };
+
+  // Хук на старт игры из лобби: если выбран режим 'br', запускаем Королевскую битву
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('#fnReadyBtn');
+    if (!btn) return;
+    const mode = document.getElementById('fnMode') && document.getElementById('fnMode').value;
+    if (mode === 'br') {
+      window.gameMode = 'br';
+      setTimeout(() => { if (typeof window.initBattleRoyale === 'function') window.initBattleRoyale(); }, 150);
+    } else {
+      clearBrObjects();
+    }
+  });
+
+  // Основной тик Королевской битвы (Буря + Карты возрождения + Фургоны возрождения)
+  setInterval(() => {
+    if (window.gameMode !== 'br' || typeof state === 'undefined' || brWon) return;
+    const hud = document.getElementById('brHud');
+    if (hud && hud.style.display === 'none') window.initBattleRoyale();
+
+    // 1. Сужение бури каждые 20 секунд
+    if (--stormTimer <= 0) {
+      stormTimer = 600;
+      stormRadius = Math.max(20, stormRadius - 24);
+    }
+    if (stormMesh) {
+      const curR = stormMesh.scale.x + (stormRadius - stormMesh.scale.x) * 0.04;
+      stormMesh.scale.set(curR, 1, curR);
+    }
+
+    // 2. Урон от бури игрокам и ботам за пределами круга + выпадение Карт возрождения
+    let alivePlayers = 0;
+    let inStorm = false;
+    for (const id in state.players) {
+      const pl = state.players[id];
+      if (pl.deadBr) {
+        pl.x = 9999; pl.z = 9999; // Убираем погибшего до возрождения у фургона
+        continue;
+      }
+      alivePlayers++;
+      const dist = Math.hypot(pl.x, pl.z);
+      if (dist > stormRadius) {
+        pl.hp = Math.max(0, pl.hp - 0.8);
+        if (id === myId) inStorm = true;
+      }
+      if (pl.hp <= 0 && !pl.deadBr) {
+        pl.deadBr = true;
+        // Выпадает Карта возрождения на месте гибели!
+        rebootCards.push({ id, name: pl.name || 'Союзник', x: pl.x, z: pl.z, collected: false, timer: 1350 });
+      }
+    }
+
+    // Урон бури ботам-соперникам
+    if (state.enemies) {
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const en = state.enemies[i];
+        if (Math.hypot(en.x, en.z) > stormRadius) {
+          en.hp -= 0.7;
+          if (en.hp <= 0) state.enemies.splice(i, 1);
+        }
+      }
+    }
+
+    // 3. Отрисовка и подбор Карт возрождения (Reboot Cards)
+    rebootCards.forEach(c => {
+      if (c.collected) return;
+      c.timer--;
+      if (!cardMeshes[c.id]) {
+        const cm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.4, 0.3), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+        cm.position.set(c.x, 2.0, c.z);
+        scene.add(cm);
+        cardMeshes[c.id] = cm;
+      }
+      cardMeshes[c.id].rotation.y += 0.08;
+      // Проверка подбора карты живым союзником
+      for (const id in state.players) {
+        const pl = state.players[id];
+        if (!pl.deadBr && Math.hypot(pl.x - c.x, pl.z - c.z) < 6) {
+          c.collected = true;
+          scene.remove(cardMeshes[c.id]);
+          delete cardMeshes[c.id];
+        }
+      }
+    });
+
+    // 4. Активация Фургона возрождения (Reboot Van) при наличии собранной карты
+    const collectedCards = rebootCards.filter(c => c.collected);
+    if (collectedCards.length > 0) {
+      rebootVans.forEach(van => {
+        let near = false;
+        for (const id in state.players) {
+          const pl = state.players[id];
+          if (!pl.deadBr && Math.hypot(pl.x - van.x, pl.z - van.z) < 9) near = true;
+        }
+        if (near) {
+          van.prog += 1;
+          if (van.prog >= 90) { // 3 секунды у фургона -> ВОЗРОЖДЕНИЕ!
+            van.prog = 0;
+            collectedCards.forEach((cc, idx) => {
+              const targetPl = state.players[cc.id];
+              if (targetPl) {
+                targetPl.deadBr = false;
+                targetPl.hp = targetPl.maxHp;
+                targetPl.x = van.x + (idx + 1) * 7;
+                targetPl.z = van.z + 7;
+              }
+            });
+            rebootCards = rebootCards.filter(c => !c.collected);
+          }
+        } else {
+          van.prog = Math.max(0, van.prog - 1);
+        }
+      });
+    }
+
+    // Обновление верхнего HUD бури и статуса возрождения
+    const rTxt = document.getElementById('brHud');
+    if (rTxt) {
+      const cardInfo = collectedCards.length > 0 ? ' | 💳 Карта собрана — ЕДЬ К ФУРГОНУ!' : (rebootCards.length > 0 ? ' | 💳 Подбери карту союзника!' : '');
+      rTxt.innerHTML = (inStorm ? '⚠️ ВЫ В БУРЕ! БЕГИ В ЦЕНТР! | ' : '') + '🌀 Зона: <b>' + Math.round(stormRadius) + 'м</b> | Врагов: <b>' + (state.enemies ? state.enemies.length : 0) + '</b>' + cardInfo;
+    }
+
+    // 5. Проверка победы (#1 Королевская победа)
+    if (alivePlayers > 0 && state.enemies && state.enemies.length === 0) {
+      brWon = true;
+      if (window.addCoins) window.addCoins(100);
+      alert('🏆 КОРОЛЕВСКАЯ ПОБЕДА (#1)! Вы последний выживший в городе! Награда: +100🪙');
+      clearBrObjects();
+    }
+  }, 33);
 })();
 </script>
 
