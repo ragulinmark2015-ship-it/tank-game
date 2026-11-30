@@ -3168,18 +3168,17 @@ window.addEventListener('keydown', (e) => {
       alert('Нет связи с сервером 8080! Проверьте вкладку Порты.');
       return;
     }
-    // Если хост ещё не нажал "Создать лобби" — создаём комнату автоматически
-    if (!window.isHost || typeof roomId === 'undefined' || !roomId) {
-      const cBtn = document.getElementById('fnCreateBtn') || document.getElementById('btnCreate');
-      if (cBtn) cBtn.click();
+    const cBtn = document.getElementById('fnCreateBtn');
+    const codeEl = document.getElementById('fnRoomCode');
+    if (cBtn && (!codeEl || !codeEl.textContent || codeEl.textContent.includes('---'))) {
+      cBtn.click();
     }
     setTimeout(() => {
-      const realRoom = (typeof roomId !== 'undefined' && roomId) ||
-                       (document.getElementById('fnRoomCode') && document.getElementById('fnRoomCode').textContent.trim()) ||
-                       (document.getElementById('roomInput') && document.getElementById('roomInput').value.trim()) || 'ROOM1';
-      ws.send(JSON.stringify({ _chat: true, fnInv: { from: (prof && prof.nick) || 'Хост', to: toNick, rm: realRoom } }));
-      alert('✅ Приглашение в комнату [' + realRoom + '] отправлено игроку ' + toNick + '!');
-    }, 250);
+      const codeNow = (document.getElementById('fnRoomCode') && document.getElementById('fnRoomCode').textContent.trim()) ||
+                      (typeof roomId !== 'undefined' && roomId) || 'ROOM1';
+      ws.send(JSON.stringify({ _chat: true, fnInv: { from: (prof && prof.nick) || 'Хост', to: toNick, rm: codeNow } }));
+      alert('✅ Приглашение в отряд [' + codeNow + '] отправлено игроку ' + toNick + '!');
+    }, 350);
   };
 
   function renderCommFriends() {
@@ -3224,20 +3223,22 @@ window.addEventListener('keydown', (e) => {
             const m = JSON.parse(ev.data);
             if (m._chat && m.fnPres) onlineMap[m.fnPres.nick] = { av: m.fnPres.av, ts: Date.now() };
             if (m._chat && m.fnInv && prof && m.fnInv.to === prof.nick) {
-              if (confirm('📩 ПРИГЛАШЕНИЕ В ОТРЯД от ' + m.fnInv.from + ' (Комната ' + m.fnInv.rm + ')! Присоединиться?')) {
+              if (confirm('📩 ПРИГЛАШЕНИЕ В ОТРЯД от ' + m.fnInv.from + ' (Код: ' + m.fnInv.rm + ')! Вступить в отряд?')) {
                 document.getElementById('fnCommDrawer').style.display = 'none';
                 const myN = (prof && prof.nick) || 'Игрок';
-                const ri = document.getElementById('fnJoinCode') || document.getElementById('roomInput');
-                if (ri) ri.value = m.fnInv.rm;
-                const ni = document.getElementById('fnName') || document.getElementById('nameInput');
-                if (ni) ni.value = myN;
-                if (typeof joinRoom === 'function') {
-                  joinRoom(m.fnInv.rm, myN);
-                } else {
-                  ws.send(JSON.stringify({ type: 'join', room: m.fnInv.rm, name: myN }));
-                }
-              }
-            }
+                ['fnName', 'nameInput'].forEach(id => {
+                  const el = document.getElementById(id);
+                  if (el) { el.value = myN; el.dispatchEvent(new Event('input', { bubbles: true })); }
+                });
+                ['fnJoinCode', 'roomInput'].forEach(id => {
+                  const el = document.getElementById(id);
+                  if (el) { el.value = m.fnInv.rm; el.dispatchEvent(new Event('input', { bubbles: true })); }
+                });
+                setTimeout(() => {
+                  const jb = document.getElementById('fnJoinBtn') || document.getElementById('btnJoin');
+                  if (jb) jb.click();
+                }, 100);
+              }}
           } catch(e) {}
           if (prev) prev(ev);
         };
