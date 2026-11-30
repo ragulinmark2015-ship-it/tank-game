@@ -1825,72 +1825,73 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
   }
 
   
-  // --- Босс 5 главы: МЕГА-ИСТОРИЧКА (Финал в стиле Astro Bot) ---
+  // --- Босс 5 главы: МЕГА-ИСТОРИЧКА (Точная механика финала Astro Bot — стоит на месте, 3 паттерна + уязвимость) ---
   if (gameMode === 'story' && state.boss && state.boss.type !== 'ufo' && state.boss.hp > 0) {
     const b = state.boss;
     const pIds = Object.keys(state.players);
-    b.phase = b.hp > 1100 ? 1 : (b.hp > 500 ? 2 : 3);
+    b.x = 0; b.z = -75; // Босс НЕ ходит за игроком, стоит как гигант на троне!
+    b.phase = b.hp > 1200 ? 1 : (b.hp > 600 ? 2 : 3);
+    if (!b.meteors) b.meteors = [];
 
-    // Призыв 2 летающих тарелок на подмогу на 50% HP
-    if (b.phase >= 2 && !b.summoned) {
-      b.summoned = true;
-      [-85, 85].forEach((sx, idx) => {
-        state.enemies.push({ id: ++bulletCounter, ufo: true, x: sx, z: -30, y: 12, phase: 'fly', timer: 90 + idx*60, tx: sx, tz: -30, rotY: 0, hp: 75, maxHp: 75, cooldown: 30 });
-      });
+    // Находим ближайшего игрока только для поворота лицом и прицела луча
+    let nearest = pIds.length ? state.players[pIds] : null;
+    if (nearest) {
+      b.rotY = Math.atan2(nearest.x - b.x, nearest.z - b.z);
     }
 
-    // Расширяющаяся ударная волна по полу кабинета (как у финального босса Astro Bot)
+    // Расширяющаяся ударная волна-кольцо по арене
     if (b.ringActive) {
-      b.ringR += 1.65;
+      b.ringR += (b.phase === 3 ? 2.1 : 1.55);
       for (const id of pIds) {
         const pl = state.players[id];
-        const distToBoss = Math.hypot(pl.x - b.x, pl.z - b.z);
-        if (Math.abs(distToBoss - b.ringR) < 2.2) {
-          pl.hp = Math.max(0, pl.hp - 18);
+        if (Math.abs(Math.hypot(pl.x - b.x, pl.z - b.z) - b.ringR) < 2.4) {
+          pl.hp = Math.max(0, pl.hp - 15);
         }
       }
-      if (b.ringR > 165) { b.ringActive = false; b.ringR = 0; }
+      if (b.ringR > 195) { b.ringActive = false; b.ringR = 0; }
+    }
+
+    // Падающие сверху красные зоны ("метеоритный дождь двоек")
+    for (let i = b.meteors.length - 1; i >= 0; i--) {
+      const m = b.meteors[i];
+      m.t--;
+      if (m.t <= 0) {
+        for (const id of pIds) {
+          const pl = state.players[id];
+          if (Math.hypot(pl.x - m.x, pl.z - m.z) < 12) pl.hp = Math.max(0, pl.hp - 25);
+        }
+        b.meteors.splice(i, 1);
+      }
     }
 
     if (b.stunTimer > 0) {
-      // Фаза оглушения (уязвимость x2 урона!)
       b.stunTimer--;
-      b.y = 0;
-    } else if (pIds.length > 0) {
-      let nearest = state.players[pIds];
-      let minDist = Infinity;
-      for (const id of pIds) {
-        const pl = state.players[id];
-        const d = Math.hypot(pl.x - b.x, pl.z - b.z);
-        if (d < minDist) { minDist = d; nearest = pl; }
-      }
-      const dx = nearest.x - b.x, dz = nearest.z - b.z;
-      const dist = Math.hypot(dx, dz) || 1;
-      b.rotY = Math.atan2(dx, dz);
-      const spd = b.phase === 3 ? 0.68 : 0.45;
-      if (dist > 12) {
-        b.x += (dx / dist) * spd;
-        b.z += (dz / dist) * spd;
-      }
-
-      if (--b.atkTimer <= 0) {
-        const roll = Math.random();
-        if (roll < 0.45) {
-          // Атака 1: Веерный залп снарядами
-          const spread = b.phase === 3 ? [-0.45, -0.22, 0, 0.22, 0.45] : [-0.25, 0, 0.25];
-          spread.forEach(angOff => {
-            const a = b.rotY + angOff;
-            state.bullets.push({ id: ++bulletCounter, x: b.x + Math.sin(a)*5, z: b.z + Math.cos(a)*5, vx: Math.sin(a)*1.45, vz: Math.cos(a)*1.45, owner: 'BOSS', enemy: true });
-          });
-          b.atkTimer = b.phase === 3 ? 55 : 80;
-        } else if (roll < 0.8) {
-          // Атака 2: Прыжок и ударная волна по всему полу
-          b.ringActive = true;
-          b.ringR = 6;
-          b.atkTimer = 95;
+    } else if (nearest && --b.atkTimer <= 0) {
+      b.atkCount = (b.atkCount || 0) + 1;
+      if (b.atkCount % 4 === 0) {
+        // После каждых 3 атак — фаза уязвимости как в Astro Bot!
+        b.stunTimer = 110;
+        b.atkTimer = 60;
+      } else {
+        const pattern = b.atkCount % 3;
+        if (pattern === 1) {
+          // Паттерн 1: Ударная волна-кольцо через весь зал
+          b.ringActive = true; b.ringR = 8;
+          b.atkTimer = b.phase === 3 ? 75 : 95;
+        } else if (pattern === 2) {
+          // Паттерн 2: Метеоритный дождь красных зон по арене
+          const cnt = b.phase === 3 ? 7 : 4;
+          for (let k = 0; k < cnt; k++) {
+            b.meteors.push({ x: (Math.random() - 0.5) * 180, z: -20 + Math.random() * 110, t: 65 });
+          }
+          b.atkTimer = 85;
         } else {
-          // После мощной серии наступает окно оглушения (как в Astro Bot)
-          b.stunTimer = 90;
+          // Паттерн 3: Веерный лазерный залп с трона
+          const spread = b.phase === 3 ? [-0.5, -0.25, 0, 0.25, 0.5] : [-0.3, 0, 0.3];
+          spread.forEach(off => {
+            const a = b.rotY + off;
+            state.bullets.push({ id: ++bulletCounter, x: b.x + Math.sin(a)*8, z: b.z + Math.cos(a)*8, vx: Math.sin(a)*1.7, vz: Math.cos(a)*1.7, owner: 'BOSS', enemy: true });
+          });
           b.atkTimer = 70;
         }
       }
@@ -2416,6 +2417,24 @@ function animate() {
     }
   } else if (window._bossRingMesh) {
     window._bossRingMesh.visible = false;
+  }
+
+  
+  if (!window._bossMeteorMeshes) window._bossMeteorMeshes = [];
+  window._bossMeteorMeshes.forEach(m => m.visible = false);
+  if (gameMode === 'story' && state.boss && state.boss.hp > 0) {
+    if (typeof bossMesh !== 'undefined' && bossMesh) bossMesh.scale.setScalar(2.1);
+    if (state.boss.meteors) {
+      state.boss.meteors.forEach((mt, idx) => {
+        if (!window._bossMeteorMeshes[idx]) {
+          const cm = new THREE.Mesh(new THREE.CircleGeometry(12, 28), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
+          cm.rotation.x = -Math.PI / 2; cm.position.y = 0.12; scene.add(cm);
+          window._bossMeteorMeshes[idx] = cm;
+        }
+        window._bossMeteorMeshes[idx].visible = true;
+        window._bossMeteorMeshes[idx].position.set(mt.x, 0.12, mt.z);
+      });
+    }
   }
 
   renderer.render(scene, camera);
