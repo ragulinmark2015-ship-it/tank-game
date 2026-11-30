@@ -801,7 +801,7 @@ function buildGiantBrCity() {
   if (grid) { scene.remove(grid); grid = null; }
   scene.background.setHex(0x1e1b4b);
   scene.fog.color.setHex(0x2e1065);
-  scene.fog.near = 180; scene.fog.far = 520;
+  scene.fog.near = 250; scene.fog.far = 680;
 
   // Увеличиваем землю до 640x640
   if (typeof floor !== 'undefined' && floor) floor.scale.set(2.2, 2.2, 1);
@@ -3403,8 +3403,8 @@ window.addEventListener('keydown', (e) => {
   window.initBattleRoyale = function() {
     clearBrObjects(); if(typeof enemyMeshes!=='undefined'){for(const id in enemyMeshes){scene.remove(enemyMeshes[id]);delete enemyMeshes[id];}}
     brWon = false;
-    stormRadius = 290;
-    stormTimer = 600;
+    stormRadius = 160;
+    stormTimer = 240;
     if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
 
     const dropSpots = [{x:-150,z:0},{x:150,z:0},{x:0,z:-150},{x:0,z:150},{x:-150,z:-150},{x:150,z:150}];
@@ -3418,9 +3418,9 @@ window.addEventListener('keydown', (e) => {
       state.boss = null;
       const botCols = [0xef4444, 0xf97316, 0xa855f7, 0xec4899, 0xeab308, 0x14b8a6, 0x6366f1, 0xf43f5e, 0x84cc16, 0x06b6d4];
       const botSpots = [
-        {x:-240,z:-150},{x:240,z:-150},{x:-240,z:150},{x:240,z:150},
-        {x:-150,z:-240},{x:150,z:-240},{x:-150,z:240},{x:150,z:240},
-        {x:0,z:-250},{x:0,z:250}
+        {x:-110,z:-80},{x:110,z:-80},{x:-110,z:80},{x:110,z:80},
+        {x:-75,z:-120},{x:75,z:-120},{x:-75,z:120},{x:75,z:120},
+        {x:0,z:-130},{x:0,z:130}
       ];
       botSpots.forEach((bs, i) => {
         state.enemies.push({ id: 7000 + i, ufo: false, isTank: true, col: botCols[i % botCols.length], x: bs.x, z: bs.z, rotY: 0, hp: 120, maxHp: 120, cooldown: 28 });
@@ -3428,10 +3428,13 @@ window.addEventListener('keydown', (e) => {
     }
 
     // Яркая 3D-стена неоновой Бури + светящийся контур безопасной зоны на земле
-    const sGeo = new THREE.CylinderGeometry(1, 1, 60, 64, 1, true);
-    const sMat = new THREE.MeshBasicMaterial({ color: 0x9333ea, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
+    const sGeo = new THREE.CylinderGeometry(1, 1, 90, 64, 1, true);
+    const sMat = new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.55, side: THREE.DoubleSide, fog: false });
     stormMesh = new THREE.Mesh(sGeo, sMat);
-    stormMesh.position.set(0, 30, 0);
+    const groundRing = new THREE.Mesh(new THREE.RingGeometry(0.985, 1.0, 64), new THREE.MeshBasicMaterial({ color: 0xe879f9, side: THREE.DoubleSide, fog: false }));
+    groundRing.rotation.x = -Math.PI / 2; groundRing.position.y = -44.8;
+    stormMesh.add(groundRing);
+    stormMesh.position.set(0, 45, 0);
     stormMesh.scale.set(stormRadius, 1, stormRadius);
     scene.add(stormMesh);
     window._brStormRadius = stormRadius;
@@ -3474,8 +3477,8 @@ window.addEventListener('keydown', (e) => {
 
     // 1. Сужение бури каждые 20 секунд
     if (--stormTimer <= 0) {
-      stormTimer = 600;
-      stormRadius = Math.max(25, stormRadius - 35); window._brStormRadius = stormRadius;
+      stormTimer = 360;
+      stormRadius = Math.max(22, stormRadius - 28); window._brStormRadius = stormRadius;
     }
     window._brStormRadius = stormRadius; if (stormMesh) {
       const curR = stormMesh.scale.x + (stormRadius - stormMesh.scale.x) * 0.04;
