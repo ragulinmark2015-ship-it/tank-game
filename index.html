@@ -801,54 +801,52 @@ function buildGiantBrCity() {
   if (grid) { scene.remove(grid); grid = null; }
   scene.background.setHex(0x1e1b4b);
   scene.fog.color.setHex(0x2e1065);
-  scene.fog.near = 250; scene.fog.far = 680;
+  scene.fog.near = 420; scene.fog.far = 1150;
 
-  // Увеличиваем землю до 640x640
-  if (typeof floor !== 'undefined' && floor) floor.scale.set(2.2, 2.2, 1);
+  // Увеличиваем плоскость земли до 1280x1280
+  if (typeof floor !== 'undefined' && floor) floor.scale.set(4.4, 4.4, 1);
   floorMat.color.setHex(0x27272a); floorMat.roughness = 0.85;
 
   const roadTex = makeAsphaltTex();
-  roadTex.repeat.set(1, 16);
+  roadTex.repeat.set(1, 32);
   const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.65 });
   const roadTexEW = roadTex.clone(); roadTexEW.needsUpdate = true;
   roadTexEW.center.set(0.5, 0.5); roadTexEW.rotation = Math.PI / 2;
   const roadMatEW = new THREE.MeshStandardMaterial({ map: roadTexEW, roughness: 0.65 });
 
-  // Сетка широких проспектов на гигантской карте 600x600 (-150, 0, +150)
-  [-150, 0, 150].forEach(pos => {
-    const rNS = new THREE.Mesh(new THREE.PlaneGeometry(36, 600), roadMat);
+  // 5 широких проспектов по вертикали и горизонтали (-400, -200, 0, +200, +400)
+  [-400, -200, 0, 200, 400].forEach(pos => {
+    const rNS = new THREE.Mesh(new THREE.PlaneGeometry(38, 1200), roadMat);
     rNS.rotation.x = -Math.PI / 2; rNS.position.set(pos, 0.03, 0); scene.add(rNS); mapMeshes.push(rNS);
-    const rEW = new THREE.Mesh(new THREE.PlaneGeometry(600, 36), roadMatEW);
+    const rEW = new THREE.Mesh(new THREE.PlaneGeometry(1200, 38), roadMatEW);
     rEW.rotation.x = -Math.PI / 2; rEW.position.set(0, 0.035, pos); scene.add(rEW); mapMeshes.push(rEW);
   });
 
-  // 16 кварталов с детализированными многоэтажками с балконами и окнами
+  // 36 городских кварталов с небоскрёбами и домами по всей карте 1200x1200
   const t1 = makeBuildingTex('#cbd5e1', '#fef08a');
   const t2 = makeBuildingTex('#94a3b8', '#bae6fd');
   const t3 = makeBuildingTex('#d97706', '#fef08a');
   const texList = [t1, t2, t3];
   const roofList = [0x1e293b, 0x0f172a, 0x7c2d12, 0x311042];
-  const blocks = [-225, -75, 75, 225];
+  const blocks = [-500, -300, -100, 100, 300, 500];
   let idx = 0;
   for (const bx of blocks) {
     for (const bz of blocks) {
-      const h = 32 + (idx % 4) * 10;
-      const tex = texList[idx % 3];
-      const rCol = roofList[idx % 4];
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(56, h, 56), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
+      const h = 34 + (idx % 5) * 11;
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(74, h, 74), new THREE.MeshStandardMaterial({ map: texList[idx % 3], roughness: 0.55 }));
       mesh.position.set(bx, h / 2 + 2, bz); mesh.castShadow = true; mesh.receiveShadow = true;
-      scene.add(mesh); mapMeshes.push(mesh); obstacles.push({ x: bx, z: bz, hw: 29, hd: 29 });
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(58, 2, 58), new THREE.MeshStandardMaterial({ color: rCol }));
-      roof.position.set(bx, h + 3, bz); scene.add(roof); mapMeshes.push(roof);
-      addPalmTree(bx + 34, bz + 34);
-      addStreetLamp(bx - 33, bz - 33);
+      scene.add(mesh); mapMeshes.push(mesh); obstacles.push({ x: bx, z: bz, hw: 38, hd: 38 });
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(76, 2.2, 76), new THREE.MeshStandardMaterial({ color: roofList[idx % 4] }));
+      roof.position.set(bx, h + 3.1, bz); scene.add(roof); mapMeshes.push(roof);
+      addPalmTree(bx + 44, bz + 44);
+      addStreetLamp(bx - 43, bz - 43);
       idx++;
     }
   }
 
-  // Внешние стены гигантского города 600x600 (-298 .. +298)
-  addBox(0, 298, 600, 5, 10, 0x1e293b); addBox(0, -298, 600, 5, 10, 0x1e293b);
-  addBox(-298, 0, 5, 600, 10, 0x1e293b); addBox(298, 0, 5, 600, 10, 0x1e293b);
+  // Внешние границы мегаполиса 1200x1200 (-596 .. +596)
+  addBox(0, 596, 1200, 6, 12, 0x1e293b); addBox(0, -596, 1200, 6, 12, 0x1e293b);
+  addBox(-596, 0, 6, 1200, 12, 0x1e293b); addBox(596, 0, 6, 1200, 12, 0x1e293b);
 }
 
 function buildPerfectCity(theme) {
@@ -3097,14 +3095,14 @@ window.addEventListener('keydown', (e) => {
         rCtx.strokeStyle = '#c084fc';
         rCtx.lineWidth = 2;
         rCtx.beginPath();
-        rCtx.arc(65, 65, (window._brStormRadius / 300) * 60, 0, Math.PI * 2);
+        rCtx.arc(65, 65, (window._brStormRadius / 600) * 60, 0, Math.PI * 2);
         rCtx.stroke();
       }
 
       rCtx.clearRect(0, 0, 130, 130);
       rCtx.strokeStyle = 'rgba(56,189,248,0.25)'; rCtx.lineWidth = 1;
       rCtx.beginPath(); rCtx.arc(65, 65, 32, 0, Math.PI*2); rCtx.stroke();
-      const toR = (v) => 65 + (v / 150) * 60;
+      const maxR = (window.gameMode === 'br') ? 600 : 150; const toR = (v) => 65 + (v / maxR) * 60;
       for (const id in state.players) {
         const pl = state.players[id];
         rCtx.fillStyle = id === myId ? '#38bdf8' : '#22c55e';
@@ -3403,8 +3401,8 @@ window.addEventListener('keydown', (e) => {
   window.initBattleRoyale = function() {
     clearBrObjects(); if(typeof enemyMeshes!=='undefined'){for(const id in enemyMeshes){scene.remove(enemyMeshes[id]);delete enemyMeshes[id];}}
     brWon = false;
-    stormRadius = 160;
-    stormTimer = 240;
+    stormRadius = 560;
+    stormTimer = 360;
     if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
 
     const dropSpots = [{x:-150,z:0},{x:150,z:0},{x:0,z:-150},{x:0,z:150},{x:-150,z:-150},{x:150,z:150}];
@@ -3440,10 +3438,10 @@ window.addEventListener('keydown', (e) => {
     window._brStormRadius = stormRadius;
 
     // 4 Фургона возрождения (Reboot Vans) на перекрёстках мегаполиса
-    spawnRebootVan(-150, -150);
-    spawnRebootVan( 150, -150);
-    spawnRebootVan(-150,  150);
-    spawnRebootVan( 150,  150);
+    spawnRebootVan(-200, -200);
+    spawnRebootVan( 200, -200);
+    spawnRebootVan(-200,  200);
+    spawnRebootVan( 200,  200);
 
     const hud = document.getElementById('brHud');
     if (hud) hud.style.display = 'block';
@@ -3478,7 +3476,7 @@ window.addEventListener('keydown', (e) => {
     // 1. Сужение бури каждые 20 секунд
     if (--stormTimer <= 0) {
       stormTimer = 360;
-      stormRadius = Math.max(22, stormRadius - 28); window._brStormRadius = stormRadius;
+      stormRadius = Math.max(30, stormRadius - 65); window._brStormRadius = stormRadius;
     }
     window._brStormRadius = stormRadius; if (stormMesh) {
       const curR = stormMesh.scale.x + (stormRadius - stormMesh.scale.x) * 0.04;
