@@ -2864,5 +2864,61 @@ window.addEventListener('keydown', (e) => {
 })();
 </script>
 
+
+<script>
+(function(){
+  let offlineMode = false;
+
+  function enableOfflineLobby() {
+    if (offlineMode) return;
+    offlineMode = true;
+    window.isHost = true;
+    window.myId = 'HOST';
+    const st = document.getElementById('fnLobbyStatus');
+    if (st) {
+      st.style.color = '#4ade80';
+      st.textContent = '🟢 АВТОНОМНЫЙ РЕЖИМ: Можно играть прямо сейчас без сервера!';
+    }
+    if (typeof state !== 'undefined' && !state.players['HOST']) {
+      const nm = (document.getElementById('fnName') && document.getElementById('fnName').value) || 'Игрок';
+      const cl = (document.getElementById('fnClass') && document.getElementById('fnClass').value) || 'bal';
+      if (typeof addPlayer === 'function') addPlayer('HOST', nm, cl);
+    }
+  }
+
+  // Если через 2.5 секунды сервер не ответил — автоматически включаем автономный режим без ожидания
+  setTimeout(() => {
+    if (typeof ws === 'undefined' || ws.readyState !== 1) enableOfflineLobby();
+  }, 2500);
+
+  // Перехватываем кнопки лобби, чтобы они срабатывали мгновенно даже без сервера
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('#fnCreateBtn, #fnReadyBtn');
+    if (!btn) return;
+    if (typeof ws === 'undefined' || ws.readyState !== 1) {
+      enableOfflineLobby();
+      if (btn.id === 'fnReadyBtn') {
+        const mode = (document.getElementById('fnMode') && document.getElementById('fnMode').value) || 'story';
+        window.gameMode = mode;
+        const lob = document.getElementById('fnLobby');
+        if (lob) lob.style.display = 'none';
+        if (mode === 'story') {
+          if (typeof window.launchStoryChapter === 'function') window.launchStoryChapter(1);
+        } else {
+          // В PvP без сети добавляем 3 умных ботов-соперников, чтобы было с кем сражаться
+          if (typeof buildMap === 'function') buildMap(1);
+          if (typeof state !== 'undefined') {
+            state.enemies = [];
+            for (let i = 0; i < 3; i++) {
+              state.enemies.push({ id: 900 + i, ufo: false, x: (i - 1) * 65, z: -65, rotY: 0, hp: 100, maxHp: 100, cooldown: 35 });
+            }
+          }
+        }
+      }
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
