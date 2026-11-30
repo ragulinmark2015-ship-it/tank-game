@@ -143,26 +143,73 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
 
-<div id="fnSocialBar" style="position:fixed;top:12px;right:14px;z-index:600;display:flex;gap:8px;">
-  <button onclick="window.toggleFnFriends()" style="background:#0f172a;border:2px solid #38bdf8;color:#fff;padding:6px 12px;border-radius:10px;font-weight:900;cursor:pointer;">👥 ДРУЗЬЯ <span id="fnOnlineCount" style="background:#22c55e;color:#000;padding:1px 6px;border-radius:8px;">1</span></button>
-  <button onclick="window.openFnAcc()" style="display:flex;align-items:center;gap:6px;background:#0f172a;border:2px solid #facc15;color:#fff;padding:4px 10px;border-radius:10px;font-weight:800;cursor:pointer;"><img id="fnTopAv" style="width:26px;height:26px;border-radius:6px;object-fit:cover;" /><span id="fnTopNick">Игрок</span></button>
-</div>
-<div id="fnAccModal" style="display:none;position:fixed;inset:0;z-index:800;background:rgba(2,6,23,0.9);justify-content:center;align-items:center;padding:16px;">
-  <div style="background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:20px;width:100%;max-width:340px;color:#fff;text-align:center;">
-    <h3 style="margin:0 0 12px;color:#facc15;">🪪 АККАУНТ FORTNITE</h3>
-    <img id="fnPrevAv" style="width:80px;height:80px;border-radius:12px;border:2px solid #facc15;object-fit:cover;margin-bottom:8px;" /><br>
-    <label style="background:#0284c7;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">📷 ВЫБРАТЬ ФОТО<input type="file" id="fnAvFile" accept="image/*" style="display:none;" /></label>
-    <input id="fnRegNick" maxlength="16" placeholder="Никнейм..." style="width:100%;box-sizing:border-box;margin:12px 0;padding:10px;border-radius:8px;border:1px solid #38bdf8;background:#020617;color:#fff;font-weight:800;" />
-    <div style="display:flex;gap:8px;"><button onclick="window.saveFnAcc()" style="flex:1;padding:10px;background:#22c55e;color:#000;font-weight:900;border-radius:8px;border:none;">СОХРАНИТЬ</button><button onclick="document.getElementById('fnAccModal').style.display='none'" style="padding:10px 14px;background:#334155;color:#fff;border-radius:8px;border:none;">✕</button></div>
+<!-- 1. ПОЛНОЭКРАННАЯ РЕГИСТРАЦИЯ ДО ВХОДА В ИГРУ -->
+<div id="fnAuthScreen" style="position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at top,#1e3a8a,#020617);display:flex;justify-content:center;align-items:center;padding:16px;">
+  <div style="background:rgba(15,23,42,0.96);border:2px solid #38bdf8;border-radius:18px;padding:26px;width:100%;max-width:380px;color:#fff;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
+    <div style="font-size:12px;color:#38bdf8;font-weight:900;letter-spacing:2px;margin-bottom:4px;">TANK ROYALE ONLINE</div>
+    <h2 style="margin:0 0 16px;color:#facc15;font-size:24px;">СОЗДАНИЕ АККАУНТА</h2>
+    <img id="fnRegPreview" style="width:92px;height:92px;border-radius:14px;border:3px solid #facc15;object-fit:cover;background:#0f172a;margin-bottom:10px;" /><br>
+    <label style="display:inline-block;background:#0284c7;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;margin-bottom:14px;">
+      📷 ЗАГРУЗИТЬ ФОТО ПРОФИЛЯ
+      <input type="file" id="fnRegPhoto" accept="image/*" style="display:none;" />
+    </label>
+    <input id="fnRegNameInput" maxlength="16" placeholder="Введите ваш никнейм..." style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:2px solid #38bdf8;background:#020617;color:#fff;font-size:16px;font-weight:800;text-align:center;margin-bottom:14px;" />
+    <button onclick="window.completeFnRegistration()" style="width:100%;padding:14px;background:linear-gradient(90deg,#facc15,#eab308);color:#020617;font-weight:900;font-size:16px;border:none;border-radius:10px;cursor:pointer;letter-spacing:1px;">СОХРАНИТЬ И ВОЙТИ В ИГРУ ▶</button>
   </div>
 </div>
-<div id="fnFriendsDrawer" style="display:none;position:fixed;top:0;right:0;bottom:0;border-left:2px solid #38bdf8;border-right:none;width:290px;z-index:750;background:#090d16;border-right:2px solid #38bdf8;padding:14px;flex-direction:column;color:#fff;">
-  <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><b style="color:#38bdf8;">👥 ДРУЗЬЯ</b><button onclick="window.toggleFnFriends()" style="background:#1e293b;color:#fff;border:none;padding:4px 8px;border-radius:6px;">✕</button></div>
+
+<!-- 2. ВЕРХНИЕ КНОПКИ КАК В FORTNITE: СЛЕВА [👥 ОБЩЕНИЕ], СПРАВА [☰ МЕНЮ] -->
+<div id="fnTopHudBar" style="position:fixed;top:12px;left:14px;right:14px;z-index:1200;display:flex;justify-content:space-between;pointer-events:none;">
+  <button onclick="window.toggleFnComm()" style="pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.94);border:2px solid #38bdf8;color:#fff;padding:7px 14px;border-radius:8px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.6);">
+    👥 ОБЩЕНИЕ <span id="fnOnlineBadge" style="background:#22c55e;color:#020617;padding:1px 7px;border-radius:10px;font-size:11px;">1</span>
+  </button>
+  <button onclick="window.toggleFnMenu()" style="pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.94);border:2px solid #facc15;color:#fff;padding:7px 14px;border-radius:8px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.6);">
+    ☰ МЕНЮ
+  </button>
+</div>
+
+<!-- 3. ЛЕВАЯ ПАНЕЛЬ «ОБЩЕНИЕ» (ТОЧНО КАК НА СКРИНШОТЕ FORTNITE) -->
+<div id="fnCommDrawer" style="display:none;position:fixed;top:0;left:0;bottom:0;width:315px;max-width:88vw;z-index:1500;background:#0c1938;border-right:2px solid #38bdf8;flex-direction:column;color:#fff;box-shadow:10px 0 35px rgba(0,0,0,0.85);font-family:sans-serif;">
+  <div style="background:#081126;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e3a8a;">
+    <span style="font-weight:900;font-size:15px;letter-spacing:1px;">👥 ОБЩЕНИЕ</span>
+    <button onclick="window.toggleFnComm()" style="background:#1e3a8a;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-weight:900;cursor:pointer;">✕</button>
+  </div>
+  <!-- Карточка игрока -->
+  <div style="padding:12px 14px;display:flex;align-items:center;gap:10px;background:#10234d;">
+    <img id="fnCommAvatar" style="width:44px;height:44px;border-radius:8px;border:2px solid #facc15;object-fit:cover;" />
+    <div>
+      <div id="fnCommNick" style="font-weight:900;font-size:15px;">Игрок</div>
+      <div style="font-size:11px;color:#4ade80;font-weight:700;">🟢 КАНАЛ КОМАНДЫ</div>
+    </div>
+  </div>
+  <!-- Синяя плитка ДОБАВИТЬ ДРУЗЕЙ как в Fortnite -->
+  <div style="padding:10px 14px;background:#0a1630;">
+    <div style="display:flex;gap:6px;">
+      <input id="fnFriendSearchIn" placeholder="Введите ник друга..." style="flex:1;padding:8px;border-radius:6px;border:1px solid #38bdf8;background:#020617;color:#fff;font-size:13px;" />
+      <button onclick="window.addFnFriendExact()" style="background:#0284c7;color:#fff;border:none;padding:8px 12px;border-radius:6px;font-weight:900;font-size:12px;cursor:pointer;">+ ДРУГ</button>
+    </div>
+  </div>
+  <div style="background:#172b56;padding:6px 14px;font-size:11px;font-weight:900;color:#93c5fd;letter-spacing:1px;">ДРУЗЬЯ В СЕТИ И ОФФЛАЙН</div>
+  <div id="fnCommFriendsList" style="flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px;"></div>
+</div>
+
+<!-- 4. ПРАВАЯ ПАНЕЛЬ «☰ МЕНЮ» (ТОЧНО КАК НА СКРИНШОТЕ FORTNITE) -->
+<div id="fnRightMenu" style="display:none;position:fixed;top:0;right:0;bottom:0;width:280px;max-width:85vw;z-index:1500;background:#0c1938;border-left:2px solid #facc15;flex-direction:column;color:#fff;padding:14px;box-shadow:-10px 0 35px rgba(0,0,0,0.85);">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e3a8a;padding-bottom:10px;margin-bottom:12px;">
+    <b style="font-size:16px;letter-spacing:1px;">☰ МЕНЮ</b>
+    <button onclick="window.toggleFnMenu()" style="background:#1e3a8a;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-weight:900;cursor:pointer;">✕</button>
+  </div>
+  <button onclick="window.openFnReReg()" style="width:100%;text-align:left;padding:12px;margin-bottom:8px;background:#172b56;color:#fff;border:1px solid #38bdf8;border-radius:8px;font-weight:800;cursor:pointer;">🪪 ИЗМЕНИТЬ ПРОФИЛЬ / ФОТО</button>
+  <button onclick="if(window.toggleGameMusic)window.toggleGameMusic()" style="width:100%;text-align:left;padding:12px;margin-bottom:8px;background:#172b56;color:#fff;border:1px solid #38bdf8;border-radius:8px;font-weight:800;cursor:pointer;">🔊 ВКЛ / ВЫКЛ МУЗЫКУ</button>
+  <button onclick="location.reload()" style="width:100%;text-align:left;padding:12px;margin-bottom:8px;background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:8px;font-weight:800;cursor:pointer;">🚪 ВЫЙТИ В ГЛАВНОЕ МЕНЮ</button>
+</div>
+
+
+  </div>
+</div>
   <div style="display:flex;gap:6px;margin-bottom:10px;"><input id="fnAddFIn" placeholder="Ник друга..." style="flex:1;padding:7px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;" /><button onclick="window.addFnFriend()" style="background:#0ea5e9;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-weight:800;">+</button></div>
   <div id="fnFList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
 </div>
-<div id="fnInvPop" style="display:none;position:fixed;top:62px;left:14px;z-index:850;background:#1e3a8a;border:2px solid #facc15;border-radius:12px;padding:12px;width:270px;color:#fff;">
-  <div id="fnInvTxt" style="font-size:13px;font-weight:800;margin-bottom:8px;">Приглашение в отряд!</div>
   <div style="display:flex;gap:6px;"><button id="fnInvAcc" style="flex:1;padding:7px;background:#22c55e;color:#000;font-weight:900;border-radius:8px;border:none;">ПРИНЯТЬ</button><button onclick="document.getElementById('fnInvPop').style.display='none'" style="padding:7px 10px;background:#ef4444;color:#fff;border-radius:8px;border:none;">✕</button></div>
 </div>
 
@@ -3042,6 +3089,142 @@ window.addEventListener('keydown', (e) => {
       }
     }
   }, true);
+})();
+</script>
+
+
+<script>
+(function(){
+  const defAv = 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" width="90" height="90"><rect width="90" height="90" fill="%23eab308"/><text x="45" y="60" font-size="50" text-anchor="middle">🍌</text></svg>';
+  let prof = JSON.parse(localStorage.getItem('fn_exact_prof') || 'null');
+  let friends = JSON.parse(localStorage.getItem('fn_exact_friends') || '[]');
+  const onlineMap = {};
+
+  function updateAllProfileViews() {
+    const nick = (prof && prof.nick) || 'Игрок';
+    const av = (prof && prof.av) || defAv;
+    document.getElementById('fnRegPreview').src = av;
+    document.getElementById('fnRegNameInput').value = nick === 'Игрок' ? '' : nick;
+    document.getElementById('fnCommAvatar').src = av;
+    document.getElementById('fnCommNick').textContent = nick;
+    if (document.getElementById('fnName')) document.getElementById('fnName').value = nick;
+  }
+
+  document.getElementById('fnRegPhoto').onchange = (e) => {
+    const f = e.target.files && e.target.files;
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement('canvas'); c.width = 96; c.height = 96;
+        c.getContext('2d').drawImage(im, 0, 0, 96, 96);
+        document.getElementById('fnRegPreview').src = c.toDataURL('image/jpeg', 0.75);
+      };
+      im.src = ev.target.result;
+    };
+    r.readAsDataURL(f);
+  };
+
+  window.completeFnRegistration = () => {
+    const nick = document.getElementById('fnRegNameInput').value.trim() || 'Танкист';
+    const av = document.getElementById('fnRegPreview').src || defAv;
+    prof = { nick, av };
+    localStorage.setItem('fn_exact_prof', JSON.stringify(prof));
+    updateAllProfileViews();
+    document.getElementById('fnAuthScreen').style.display = 'none';
+  };
+
+  window.openFnReReg = () => {
+    document.getElementById('fnRightMenu').style.display = 'none';
+    updateAllProfileViews();
+    document.getElementById('fnAuthScreen').style.display = 'flex';
+  };
+
+  window.toggleFnComm = () => {
+    const d = document.getElementById('fnCommDrawer');
+    d.style.display = (d.style.display === 'flex') ? 'none' : 'flex';
+    renderCommFriends();
+  };
+
+  window.toggleFnMenu = () => {
+    const m = document.getElementById('fnRightMenu');
+    m.style.display = (m.style.display === 'flex') ? 'none' : 'flex';
+  };
+
+  window.addFnFriendExact = () => {
+    const inp = document.getElementById('fnFriendSearchIn');
+    const v = inp.value.trim();
+    if (v && !friends.includes(v)) {
+      friends.push(v);
+      localStorage.setItem('fn_exact_friends', JSON.stringify(friends));
+    }
+    inp.value = '';
+    renderCommFriends();
+  };
+
+  window.inviteFriendExact = (toNick) => {
+    const rm = (document.getElementById('fnRoomCode') && document.getElementById('fnRoomCode').textContent) || 'LOBBY1';
+    if (typeof ws !== 'undefined' && ws && ws.readyState === 1) {
+      ws.send(JSON.stringify({ _chat: true, fnInv: { from: prof.nick, to: toNick, rm: rm.trim() } }));
+      alert('Приглашение в отряд отправлено игроку ' + toNick + '!');
+    } else {
+      alert('Сервер спит — игрок ' + toNick + ' сейчас недоступен по сети.');
+    }
+  };
+
+  function renderCommFriends() {
+    const box = document.getElementById('fnCommFriendsList');
+    const now = Date.now();
+    const names = new Set([...friends, ...Object.keys(onlineMap)]);
+    if (prof) names.delete(prof.nick);
+    let onlineCnt = 1, html = '';
+    names.forEach(nm => {
+      const isOn = onlineMap[nm] && (now - onlineMap[nm].ts < 12000);
+      if (isOn) onlineCnt++;
+      const av = (onlineMap[nm] && onlineMap[nm].av) || defAv;
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;background:#10234d;padding:8px 10px;border-radius:8px;border-left:4px solid ${isOn ? '#22c55e' : '#475569'};">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <img src="${av}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;" />
+          <div><div style="font-weight:800;font-size:13px;">${nm}</div><div style="font-size:11px;color:${isOn ? '#4ade80' : '#94a3b8'};">${isOn ? '🟢 В сети' : '⚫ Не в сети'}</div></div>
+        </div>
+        ${isOn ? `<button onclick="window.inviteFriendExact('${nm}')" style="background:#22c55e;color:#020617;border:none;padding:6px 10px;border-radius:6px;font-weight:900;font-size:11px;cursor:pointer;">+ ЗВАТЬ</button>` : ''}
+      </div>`;
+    });
+    box.innerHTML = html || '<div style="color:#94a3b8;font-size:12px;text-align:center;margin-top:16px;">Введите ник друга выше, чтобы добавить в список</div>';
+    document.getElementById('fnOnlineBadge').textContent = onlineCnt;
+  }
+
+  setInterval(() => {
+    if (prof && typeof ws !== 'undefined' && ws && ws.readyState === 1) {
+      ws.send(JSON.stringify({ _chat: true, fnPres: prof }));
+      if (!ws._fnExactHook) {
+        ws._fnExactHook = true;
+        const prev = ws.onmessage;
+        ws.onmessage = (ev) => {
+          try {
+            const m = JSON.parse(ev.data);
+            if (m._chat && m.fnPres) onlineMap[m.fnPres.nick] = { av: m.fnPres.av, ts: Date.now() };
+            if (m._chat && m.fnInv && prof && m.fnInv.to === prof.nick) {
+              if (confirm('📩 ПРИГЛАШЕНИЕ В ОТРЯД от ' + m.fnInv.from + '! Присоединиться?')) {
+                const ri = document.getElementById('fnJoinCode') || document.getElementById('roomInput');
+                if (ri) ri.value = m.fnInv.rm;
+                const jb = document.getElementById('fnJoinBtn') || document.getElementById('btnJoin');
+                if (jb) jb.click();
+              }
+            }
+          } catch(e) {}
+          if (prev) prev(ev);
+        };
+      }
+    }
+    renderCommFriends();
+  }, 3000);
+
+  updateAllProfileViews();
+  if (prof) {
+    document.getElementById('fnAuthScreen').style.display = 'none';
+  }
 })();
 </script>
 
