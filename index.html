@@ -1896,75 +1896,63 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
   }
 
   
-  // --- Босс 5 главы: МЕГА-ИСТОРИЧКА (Точная механика финала Astro Bot — стоит на месте, 3 паттерна + уязвимость) ---
+  
+  if (gameMode === 'story' && state.boss && state.boss.type !== 'ufo' && state.boss.hp > 0) {
+    for (let i = state.bullets.length - 1; i >= 0; i--) {
+      const bl = state.bullets[i];
+      if (!bl.enemy && Math.hypot(bl.x - state.boss.x, bl.z - state.boss.z) < 11) {
+        state.boss.hp = Math.max(0, state.boss.hp - (window.BULLET_DMG || 30));
+        if (window.spawnExplosion3D) window.spawnExplosion3D(bl.x, bl.z, 0xfacc15);
+        state.bullets.splice(i, 1);
+      }
+    }
+  }
+
+  // --- Босс 5 главы: УЧИТЕЛЬНИЦА ИСТОРИИ (Прямой урон от выстрелов + Двойные лазеры из глаз как в Astro Bot) ---
   if (gameMode === 'story' && state.boss && state.boss.type !== 'ufo' && state.boss.hp > 0) {
     const b = state.boss;
     const pIds = Object.keys(state.players);
-    b.x = 0; b.z = -75; // Босс НЕ ходит за игроком, стоит как гигант на троне!
-    b.phase = b.hp > 1200 ? 1 : (b.hp > 600 ? 2 : 3);
-    if (!b.meteors) b.meteors = [];
+    b.x = 0; b.z = -75;
+    if (b.laserState === undefined) { b.laserState = 'idle'; b.laserTimer = 70; b.laserAngle = 0; b.laserDir = 1; }
 
-    // Находим ближайшего игрока только для поворота лицом и прицела луча
-    let nearest = pIds.length ? state.players[pIds] : null;
-    if (nearest) {
+    let nearest = pIds.length ? state.players[pIds[0]] : null;
+    if (nearest && b.laserState === 'idle') {
       b.rotY = Math.atan2(nearest.x - b.x, nearest.z - b.z);
     }
 
-    // Расширяющаяся ударная волна-кольцо по арене
-    if (b.ringActive) {
-      b.ringR += (b.phase === 3 ? 2.1 : 1.55);
+    if (b.laserState === 'idle') {
+      if (--b.laserTimer <= 0 && nearest) {
+        b.laserState = 'warn';
+        b.laserTimer = 45; // 1.5 сек предупреждение прицела из глаз
+        b.laserDir = Math.random() > 0.5 ? 1 : -1;
+        b.laserAngle = Math.atan2(nearest.x - b.x, nearest.z - b.z) - b.laserDir * 0.45;
+        b.rotY = b.laserAngle;
+      }
+    } else if (b.laserState === 'warn') {
+      b.rotY = b.laserAngle;
+      if (--b.laserTimer <= 0) {
+        b.laserState = 'fire';
+        b.laserTimer = 65; // ~2.2 сек непрерывный лазерный луч из глаз!
+      }
+    } else if (b.laserState === 'fire') {
+      // Плавный поворот босса с лазерами из глаз по арене (как в Astro Bot)
+      b.laserAngle += b.laserDir * 0.015;
+      b.rotY = b.laserAngle;
+      const lx = Math.sin(b.laserAngle), lz = Math.cos(b.laserAngle);
       for (const id of pIds) {
         const pl = state.players[id];
-        if (Math.abs(Math.hypot(pl.x - b.x, pl.z - b.z) - b.ringR) < 2.4) {
-          pl.hp = Math.max(0, pl.hp - 15);
-        }
-      }
-      if (b.ringR > 195) { b.ringActive = false; b.ringR = 0; }
-    }
-
-    // Падающие сверху красные зоны ("метеоритный дождь двоек")
-    for (let i = b.meteors.length - 1; i >= 0; i--) {
-      const m = b.meteors[i];
-      m.t--;
-      if (m.t <= 0) {
-        for (const id of pIds) {
-          const pl = state.players[id];
-          if (Math.hypot(pl.x - m.x, pl.z - m.z) < 12) pl.hp = Math.max(0, pl.hp - 25);
-        }
-        b.meteors.splice(i, 1);
-      }
-    }
-
-    if (b.stunTimer > 0) {
-      b.stunTimer--;
-    } else if (nearest && --b.atkTimer <= 0) {
-      b.atkCount = (b.atkCount || 0) + 1;
-      if (b.atkCount % 4 === 0) {
-        // После каждых 3 атак — фаза уязвимости как в Astro Bot!
-        b.stunTimer = 110;
-        b.atkTimer = 60;
-      } else {
-        const pattern = b.atkCount % 3;
-        if (pattern === 1) {
-          // Паттерн 1: Ударная волна-кольцо через весь зал
-          b.ringActive = true; b.ringR = 8;
-          b.atkTimer = b.phase === 3 ? 75 : 95;
-        } else if (pattern === 2) {
-          // Паттерн 2: Метеоритный дождь красных зон по арене
-          const cnt = b.phase === 3 ? 7 : 4;
-          for (let k = 0; k < cnt; k++) {
-            b.meteors.push({ x: (Math.random() - 0.5) * 180, z: -20 + Math.random() * 110, t: 65 });
+        const dx = pl.x - b.x, dz = pl.z - b.z;
+        const proj = dx * lx + dz * lz;
+        if (proj > 0 && proj < 240) {
+          const perp = Math.abs(dx * lz - dz * lx);
+          if (perp < 4.5) {
+            pl.hp = Math.max(0, pl.hp - 1.4); // Непрерывный урон от лазера при попадании в луч
           }
-          b.atkTimer = 85;
-        } else {
-          // Паттерн 3: Веерный лазерный залп с трона
-          const spread = b.phase === 3 ? [-0.5, -0.25, 0, 0.25, 0.5] : [-0.3, 0, 0.3];
-          spread.forEach(off => {
-            const a = b.rotY + off;
-            state.bullets.push({ id: ++bulletCounter, x: b.x + Math.sin(a)*8, z: b.z + Math.cos(a)*8, vx: Math.sin(a)*1.7, vz: Math.cos(a)*1.7, owner: 'BOSS', enemy: true });
-          });
-          b.atkTimer = 70;
         }
+      }
+      if (--b.laserTimer <= 0) {
+        b.laserState = 'idle';
+        b.laserTimer = 65;
       }
     }
   }
@@ -2507,6 +2495,29 @@ function animate() {
       });
     }
   }
+
+  
+  if (!window._eyeLasers) {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: 0xff0033, transparent: true, opacity: 0.9 });
+    const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 240), mat); l1.position.set(-1.1, 11.5, 120);
+    const l2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 240), mat); l2.position.set( 1.1, 11.5, 120);
+    g.add(l1, l2); scene.add(g);
+    window._eyeLasers = { g, mat };
+  }
+  if (gameMode === 'story' && state.boss && state.boss.type !== 'ufo' && state.boss.hp > 0 && (state.boss.laserState === 'warn' || state.boss.laserState === 'fire')) {
+    window._eyeLasers.g.visible = true;
+    window._eyeLasers.g.position.set(state.boss.x, 0, state.boss.z);
+    window._eyeLasers.g.rotation.y = state.boss.rotY;
+    const isFire = state.boss.laserState === 'fire';
+    window._eyeLasers.mat.color.setHex(isFire ? 0xff0033 : 0xfacc15);
+    window._eyeLasers.mat.opacity = isFire ? 0.95 : 0.35;
+    window._eyeLasers.g.scale.set(isFire ? 1.8 : 0.4, isFire ? 1.8 : 0.4, 1);
+  } else {
+    window._eyeLasers.g.visible = false;
+  }
+  const bnEl = document.getElementById('bossName');
+  if (bnEl && state.boss && state.boss.hp > 0) bnEl.textContent = 'БОСС: УЧИТЕЛЬНИЦА ИСТОРИИ — СТРЕЛЯЙ В НЕЁ! (' + Math.ceil(state.boss.hp) + ' HP)';
 
   renderer.render(scene, camera);
 }
