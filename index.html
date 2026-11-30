@@ -2390,7 +2390,7 @@ function syncSceneAndCamera() {
     if (enemyMeshes[e.id] && e.ufo && !enemyMeshes[e.id].userData.isUfo) { scene.remove(enemyMeshes[e.id]); delete enemyMeshes[e.id]; if(enemyNameplates[e.id]){scene.remove(enemyNameplates[e.id]);delete enemyNameplates[e.id];} }
     if (enemyMeshes[e.id] && e.ufo && !enemyMeshes[e.id].userData.isUfo) { scene.remove(enemyMeshes[e.id]); delete enemyMeshes[e.id]; if(enemyNameplates[e.id]){scene.remove(enemyNameplates[e.id]);delete enemyNameplates[e.id];} }
     if (!enemyMeshes[e.id]) {
-      enemyMeshes[e.id] = e.ufo ? createUfo3D() : createNotebook2Mesh();
+      const isBrTank = e.isTank || gameMode === 'br' || window.gameMode === 'br'; enemyMeshes[e.id] = e.ufo ? createUfo3D() : (isBrTank ? createEnemyTank3D(e.col || 0xef4444) : createNotebook2Mesh());
       if (e.ufo) enemyMeshes[e.id].userData.isUfo = true;
       if (!e.ufo) scene.add(enemyMeshes[e.id]);
       if (e.ufo) { enemyMeshes[e.id].scale.setScalar(0.65); enemyMeshes[e.id].userData.isUfo = true; }
@@ -2407,7 +2407,7 @@ function syncSceneAndCamera() {
     enemyMeshes[e.id].rotation.y = e.rotY;
 
     if (!enemyNameplates[e.id]) {
-      enemyNameplates[e.id] = createNameplateSprite(e.ufo ? ('НЛО #' + e.id) : ('Тетрадь «2» #' + e.id), e.ufo ? '#4ade80' : '#fbbf24');
+      enemyNameplates[e.id] = createNameplateSprite(e.ufo ? ('НЛО #' + e.id) : ((e.isTank || gameMode === 'br' || window.gameMode === 'br') ? ('Танк-бот #' + e.id) : ('Тетрадь «2» #' + e.id)), e.ufo ? '#4ade80' : '#fbbf24');
       scene.add(enemyNameplates[e.id]);
     }
     const np = enemyNameplates[e.id];
@@ -2640,7 +2640,7 @@ animate();
     box.innerHTML = entries.map(p => '<div style="display:flex;justify-content:space-between;background:#1e293b;padding:5px 10px;border-radius:6px;"><span>' + p.name + ' (' + (SKINS[p.skin]?.name || '') + ')</span><b>' + (p.ready ? '✅ ГОТОВ' : '⏳ ЖДЁМ') + '</b></div>').join('') || 'Ожидание игроков...';
     if (isHost && entries.length > 0 && entries.every(p => p.ready) && !window._matchStarted) {
       window._matchStarted = true;
-      gameMode = document.getElementById('fnMode').value; const mId = gameMode === 'story' ? 1 : (currentMapId || 1); if(typeof buildMap==='function') buildMap(mId); if(ws&&ws.readyState===1)ws.send(JSON.stringify({ _chat: true, sys: 'start', mode: gameMode, mapId: mId }));
+      gameMode = document.getElementById('fnMode').value; window.gameMode = gameMode; const mId = gameMode === 'story' ? 1 : (currentMapId || 1); if(typeof buildMap==='function') buildMap(mId); if(ws&&ws.readyState===1)ws.send(JSON.stringify({ _chat: true, sys: 'start', mode: gameMode, mapId: mId }));
       startMatchNow(document.getElementById('fnMode').value);
     }
   }
