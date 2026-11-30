@@ -143,6 +143,30 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
 
+<div id="fnSocialBar" style="position:fixed;top:12px;left:14px;z-index:600;display:flex;gap:8px;">
+  <button onclick="window.toggleFnFriends()" style="background:#0f172a;border:2px solid #38bdf8;color:#fff;padding:6px 12px;border-radius:10px;font-weight:900;cursor:pointer;">👥 ДРУЗЬЯ <span id="fnOnlineCount" style="background:#22c55e;color:#000;padding:1px 6px;border-radius:8px;">1</span></button>
+  <button onclick="window.openFnAcc()" style="display:flex;align-items:center;gap:6px;background:#0f172a;border:2px solid #facc15;color:#fff;padding:4px 10px;border-radius:10px;font-weight:800;cursor:pointer;"><img id="fnTopAv" style="width:26px;height:26px;border-radius:6px;object-fit:cover;" /><span id="fnTopNick">Игрок</span></button>
+</div>
+<div id="fnAccModal" style="display:none;position:fixed;inset:0;z-index:800;background:rgba(2,6,23,0.9);justify-content:center;align-items:center;padding:16px;">
+  <div style="background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:20px;width:100%;max-width:340px;color:#fff;text-align:center;">
+    <h3 style="margin:0 0 12px;color:#facc15;">🪪 АККАУНТ FORTNITE</h3>
+    <img id="fnPrevAv" style="width:80px;height:80px;border-radius:12px;border:2px solid #facc15;object-fit:cover;margin-bottom:8px;" /><br>
+    <label style="background:#0284c7;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">📷 ВЫБРАТЬ ФОТО<input type="file" id="fnAvFile" accept="image/*" style="display:none;" /></label>
+    <input id="fnRegNick" maxlength="16" placeholder="Никнейм..." style="width:100%;box-sizing:border-box;margin:12px 0;padding:10px;border-radius:8px;border:1px solid #38bdf8;background:#020617;color:#fff;font-weight:800;" />
+    <div style="display:flex;gap:8px;"><button onclick="window.saveFnAcc()" style="flex:1;padding:10px;background:#22c55e;color:#000;font-weight:900;border-radius:8px;border:none;">СОХРАНИТЬ</button><button onclick="document.getElementById('fnAccModal').style.display='none'" style="padding:10px 14px;background:#334155;color:#fff;border-radius:8px;border:none;">✕</button></div>
+  </div>
+</div>
+<div id="fnFriendsDrawer" style="display:none;position:fixed;top:0;left:0;bottom:0;width:290px;z-index:750;background:#090d16;border-right:2px solid #38bdf8;padding:14px;flex-direction:column;color:#fff;">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><b style="color:#38bdf8;">👥 ДРУЗЬЯ</b><button onclick="window.toggleFnFriends()" style="background:#1e293b;color:#fff;border:none;padding:4px 8px;border-radius:6px;">✕</button></div>
+  <div style="display:flex;gap:6px;margin-bottom:10px;"><input id="fnAddFIn" placeholder="Ник друга..." style="flex:1;padding:7px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;" /><button onclick="window.addFnFriend()" style="background:#0ea5e9;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-weight:800;">+</button></div>
+  <div id="fnFList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+</div>
+<div id="fnInvPop" style="display:none;position:fixed;top:62px;left:14px;z-index:850;background:#1e3a8a;border:2px solid #facc15;border-radius:12px;padding:12px;width:270px;color:#fff;">
+  <div id="fnInvTxt" style="font-size:13px;font-weight:800;margin-bottom:8px;">Приглашение в отряд!</div>
+  <div style="display:flex;gap:6px;"><button id="fnInvAcc" style="flex:1;padding:7px;background:#22c55e;color:#000;font-weight:900;border-radius:8px;border:none;">ПРИНЯТЬ</button><button onclick="document.getElementById('fnInvPop').style.display='none'" style="padding:7px 10px;background:#ef4444;color:#fff;border-radius:8px;border:none;">✕</button></div>
+</div>
+
+
 <canvas id="miniRadar" width="130" height="130" style="position:fixed;top:52px;left:14px;z-index:88;border-radius:50%;background:rgba(2,6,23,0.82);border:2px solid #38bdf8;box-shadow:0 0 15px rgba(56,189,248,0.35);"></canvas>
 <button id="ultBtn" onclick="window.triggerTankUlt&&window.triggerTankUlt()" style="position:fixed;bottom:108px;right:22px;z-index:255;padding:12px 16px;border-radius:50px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:13px;border:2px solid #fef08a;box-shadow:0 0 16px rgba(245,158,11,0.6);cursor:pointer;">⚡ УЛЬТА [E]</button>
 
