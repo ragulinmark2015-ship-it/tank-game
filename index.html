@@ -925,24 +925,16 @@ function buildPerfectCity(theme) {
   addBox(0, 148, 300, 4, 7, 0x27272a); addBox(0, -148, 300, 4, 7, 0x27272a);
   addBox(-148, 0, 4, 300, 7, 0x27272a); addBox(148, 0, 4, 300, 7, 0x27272a);
 
-  // Машины трафика
-  const cols = [0xef4444, 0x38bdf8, 0xfacc15, 0xffffff, 0xa855f7, 0x22c55e];
+  // Боевые патрульные ТАНКИ на проспектах города (вместо гражданских машин)
+  const cols = [0xef4444, 0x38bdf8, 0xfacc15, 0x22c55e, 0xa855f7, 0xf97316];
   for (let i = 0; i < 8; i++) {
-    const cg = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.05, 5.2), new THREE.MeshStandardMaterial({ color: cols[i%cols.length], metalness: 0.65, roughness: 0.2 }));
-    body.position.y = 0.85; body.castShadow = true; cg.add(body);
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.85, 2.7), new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.1 }));
-    cab.position.set(0, 1.72, -0.2); cg.add(cab);
-    const hl = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.28, 0.2), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-    hl.position.set(0, 0.85, 2.65); cg.add(hl);
-    const tl = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.28, 0.2), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-    tl.position.set(0, 0.85, -2.65); cg.add(tl);
+    const cg = createEnemyTank3D(cols[i % cols.length]);
     const horiz = i < 4;
     const lane = (i % 2 === 0 ? 8.5 : -8.5);
     cg.position.set(horiz ? (-125 + i*65) : lane, 0, horiz ? lane : (-125 + (i-4)*65));
     cg.rotation.y = horiz ? (lane > 0 ? Math.PI/2 : -Math.PI/2) : (lane > 0 ? 0 : Math.PI);
-    scene.add(cg); mapMeshes.push(cg);
-    cityCars.push({ mesh: cg, horiz, dir: lane > 0 ? 1 : -1, spd: 0.45 + (i%3)*0.12 });
+    mapMeshes.push(cg);
+    cityCars.push({ mesh: cg, horiz, dir: lane > 0 ? 1 : -1, spd: 0.42 + (i%3)*0.1 });
   }
 }
 
@@ -3386,7 +3378,7 @@ window.addEventListener('keydown', (e) => {
   }
 
   window.initBattleRoyale = function() {
-    clearBrObjects();
+    clearBrObjects(); if(typeof enemyMeshes!=='undefined'){for(const id in enemyMeshes){scene.remove(enemyMeshes[id]);delete enemyMeshes[id];}}
     brWon = false;
     stormRadius = 290;
     stormTimer = 600;
@@ -3440,7 +3432,7 @@ window.addEventListener('keydown', (e) => {
       window.gameMode = 'br';
       setTimeout(() => { if (typeof window.initBattleRoyale === 'function') window.initBattleRoyale(); }, 150);
     } else {
-      clearBrObjects();
+      clearBrObjects(); if(typeof enemyMeshes!=='undefined'){for(const id in enemyMeshes){scene.remove(enemyMeshes[id]);delete enemyMeshes[id];}}
     }
   });
 
@@ -3557,7 +3549,7 @@ window.addEventListener('keydown', (e) => {
       brWon = true;
       if (window.addCoins) window.addCoins(100);
       alert('🏆 КОРОЛЕВСКАЯ ПОБЕДА (#1)! Вы последний выживший в городе! Награда: +100🪙');
-      clearBrObjects();
+      clearBrObjects(); if(typeof enemyMeshes!=='undefined'){for(const id in enemyMeshes){scene.remove(enemyMeshes[id]);delete enemyMeshes[id];}}
     }
   }, 33);
 })();
