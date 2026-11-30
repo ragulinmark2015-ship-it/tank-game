@@ -3377,6 +3377,29 @@ window.addEventListener('keydown', (e) => {
     rebootVans.push({ x, z, mesh: g, prog: 0 });
   }
 
+  
+  setInterval(() => {
+    if (typeof ws !== 'undefined' && ws && !ws._brNetHooked) {
+      ws._brNetHooked = true;
+      const oldMsg = ws.onmessage;
+      ws.onmessage = (ev) => {
+        try {
+          const m = JSON.parse(ev.data);
+          if (m && m._chat && m.sys === 'startBr') {
+            window.gameMode = 'br'; gameMode = 'br';
+            if (typeof window.initBattleRoyale === 'function') window.initBattleRoyale();
+          }
+          if (m && m._chat && m.sys === 'brSync' && typeof m.r === 'number') {
+            window.gameMode = 'br'; gameMode = 'br';
+            stormRadius = m.r;
+            window._brStormRadius = m.r;
+          }
+        } catch(e) {}
+        if (oldMsg) oldMsg(ev);
+      };
+    }
+  }, 400);
+
   window.initBattleRoyale = function() {
     clearBrObjects(); if(typeof enemyMeshes!=='undefined'){for(const id in enemyMeshes){scene.remove(enemyMeshes[id]);delete enemyMeshes[id];}}
     brWon = false;
@@ -3429,8 +3452,7 @@ window.addEventListener('keydown', (e) => {
     if (!btn) return;
     const mode = document.getElementById('fnMode') && document.getElementById('fnMode').value;
     if (mode === 'br') {
-      window.gameMode = 'br';
-      setTimeout(() => { if (typeof window.initBattleRoyale === 'function') window.initBattleRoyale(); }, 150);
+      window.gameMode = 'br'; gameMode = 'br'; if (typeof ws !== 'undefined' && ws && ws.readyState === 1) ws.send(JSON.stringify({ _chat: true, sys: 'startBr' })); setTimeout(() => { if (typeof window.initBattleRoyale === 'function') window.initBattleRoyale(); }, 150);
     } else {
       clearBrObjects(); if(typeof enemyMeshes!=='undefined'){for(const id in enemyMeshes){scene.remove(enemyMeshes[id]);delete enemyMeshes[id];}}
     }
@@ -3441,6 +3463,14 @@ window.addEventListener('keydown', (e) => {
     if (window.gameMode !== 'br' || typeof state === 'undefined' || brWon) return;
     const hud = document.getElementById('brHud');
     if (hud && hud.style.display === 'none') window.initBattleRoyale();
+
+    
+    if (typeof isHost !== 'undefined' && isHost && typeof ws !== 'undefined' && ws && ws.readyState === 1) {
+      if (!window._brSyncTick) window._brSyncTick = 0;
+      if (++window._brSyncTick % 15 === 0) {
+        ws.send(JSON.stringify({ _chat: true, sys: 'brSync', r: stormRadius }));
+      }
+    }
 
     // 1. Сужение бури каждые 20 секунд
     if (--stormTimer <= 0) {
