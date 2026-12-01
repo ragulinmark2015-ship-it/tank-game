@@ -3401,7 +3401,7 @@ window.addEventListener('keydown', (e) => {
     clearBrObjects(); if(typeof enemyMeshes!=='undefined'){for(const id in enemyMeshes){scene.remove(enemyMeshes[id]);delete enemyMeshes[id];}}
     brWon = false;
     stormRadius = 560;
-    stormTimer = 360;
+    stormTimer = 750;
     if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
 
     const dropSpots = [{x:-150,z:0},{x:150,z:0},{x:0,z:-150},{x:0,z:150},{x:-150,z:-150},{x:150,z:150}];
@@ -3474,7 +3474,7 @@ window.addEventListener('keydown', (e) => {
 
     // 1. Сужение бури каждые 20 секунд
     if (--stormTimer <= 0) {
-      stormTimer = 360;
+      stormTimer = 750;
       stormRadius = Math.max(30, stormRadius - 65); window._brStormRadius = stormRadius;
     }
     window._brStormRadius = stormRadius; if (stormMesh) {
