@@ -2360,7 +2360,20 @@ function syncSceneAndCamera() {
     const p = state.players[id];
     if (!tankMeshes[id]) {
       tankMeshes[id] = createTank3D(COLORS[p.colorIdx]);
-      tankMeshes[id].position.set(p.x, 0, p.z);
+      let pTargetY = (id === myId && window._skyAlt > 0) ? window._skyAlt : 0;
+    if (pTargetY === 0 && typeof obstacles !== 'undefined') {
+      for (const ob of obstacles) {
+        if (ob.roofY && Math.abs(p.x - ob.x) <= ob.hw + 2.0 && Math.abs(p.z - ob.z) <= ob.hd + 2.0) {
+          if ((p._curY || 0) >= ob.roofY - 4.5 || (id === myId && window._justLandedRoof)) {
+            pTargetY = Math.max(pTargetY, ob.roofY);
+          }
+        }
+      }
+    }
+    if (pTargetY > (p._curY || 0)) p._curY = pTargetY;
+    else p._curY = Math.max(pTargetY, (p._curY || 0) - 0.85);
+    if (id === myId) window._myTankY = p._curY;
+    tankMeshes[id].position.set(p.x, p._curY, p.z);
     }
     const mesh = tankMeshes[id];
     mesh.position.set(p.x, 0, p.z);
@@ -2416,7 +2429,18 @@ function syncSceneAndCamera() {
       if (!e.ufo) scene.add(enemyMeshes[e.id]);
       if (e.ufo) { enemyMeshes[e.id].scale.setScalar(0.65); enemyMeshes[e.id].userData.isUfo = true; }
     }
-    enemyMeshes[e.id].position.set(e.x, e.ufo ? (e.y || 12) : (e.alt || 0), e.z);
+    let eY = e.ufo ? (e.y || 12) : (e.alt || 0);
+    if (!e.ufo && eY <= 1.2) {
+      e.alt = 0;
+      eY = 0;
+      const em = enemyMeshes[e.id];
+      if (em) {
+        for (let ci = em.children.length - 1; ci >= 0; ci--) {
+          if (em.children[ci].userData && em.children[ci].userData.isGlider) em.remove(em.children[ci]);
+        }
+      }
+    }
+    enemyMeshes[e.id].position.set(e.x, eY, e.z);
     if (e.ufo) {
       if (!ufoZones[e.id]) {
         const zm = new THREE.Mesh(new THREE.CircleGeometry(10, 28), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
@@ -3830,7 +3854,24 @@ setInterval(()=>{
       if (!window._skyGliding) {
         if (typeof playerNameplates !== 'undefined' && playerNameplates[myId]) playerNameplates[myId].position.y = window._skyAlt + 3.5;
       } else {
-        window._skyAlt = Math.max(0, window._skyAlt - 0.65);
+        let landH = 0;
+        if (typeof obstacles !== 'undefined') {
+          for (const ob of obstacles) {
+            if (ob.roofY && Math.abs(me.x - ob.x) <= ob.hw + 2.0 && Math.abs(me.z - ob.z) <= ob.hd + 2.0) {
+              landH = Math.max(landH, ob.roofY);
+            }
+          }
+        }
+        window._skyAlt = Math.max(landH, window._skyAlt - 0.65);
+        if (window._skyAlt <= landH) {
+          window._skyAlt = 0;
+          window._skyGliding = false;
+          me._curY = landH;
+          window._myTankY = landH;
+          window._justLandedRoof = true;
+          setTimeout(() => { window._justLandedRoof = false; }, 1000);
+          if (gliderObj) { pm.remove(gliderObj); gliderObj = null; }
+        }
         if (!gliderObj) { gliderObj = buildGlider(); pm.add(gliderObj); }
       }
       pm.visible = true;
@@ -4022,7 +4063,7 @@ setInterval(()=>{
             em.visible = true;
             em.position.set(en.x, en.alt, en.z);
             if (!botGliders[en.id]) {
-              const gl = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 4), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })); gl.userData.isGlider = true;
+              const gl = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 4), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })); gl.userData.isGlider = true; gl.userData.isGlider = true;
               gl.position.y = 5.0; em.add(gl); botGliders[en.id] = gl;
             }
           }
