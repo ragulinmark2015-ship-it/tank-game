@@ -2404,13 +2404,12 @@ function syncSceneAndCamera() {
     }
     enemyMeshes[e.id].rotation.y = e.rotY;
 
-    if (!enemyNameplates[e.id]) {
+    if (!enemyNameplates[e.id] && !(e.isTank || gameMode === 'br' || window.gameMode === 'br')) {
       enemyNameplates[e.id] = createNameplateSprite(e.ufo ? ('НЛО #' + e.id) : ((e.isTank || gameMode === 'br' || window.gameMode === 'br') ? ('Танк-бот #' + e.id) : ('Тетрадь «2» #' + e.id)), e.ufo ? '#4ade80' : '#fbbf24');
       scene.add(enemyNameplates[e.id]);
     }
-    const np = enemyNameplates[e.id];
-    np.position.set(e.x, (e.ufo ? (e.y || 12) + 3.2 : 3.5), e.z);
-    updateNameplate(np, e.hp, e.maxHp);
+    const np = enemyNameplates[e.id]; if (np) np.position.set(e.x, (e.ufo ? (e.y || 12) + 3.2 : 3.5), e.z);
+    if (np) updateNameplate(np, e.hp, e.maxHp);
   }
 
   /* --- Босс --- */
@@ -3650,13 +3649,13 @@ window.addEventListener('keydown', (e) => {
           const roll = Math.floor(Math.random() * 3);
           if (roll === 0) {
             pl.hp = Math.min(pl.maxHp + 50, pl.hp + 80);
-            if (id === myId) alert('🧰 СУНДУК: +80 БРОНИ И ЗДОРОВЬЯ!');
+            if (id === myId && window.showToast) window.showToast('🧰 +80 БРОНИ');
           } else if (roll === 1) {
             window.BULLET_DMG = (window.BULLET_DMG || 30) + 15;
-            if (id === myId) alert('🧰 СУНДУК: ЗОЛОТАЯ ПУШКА (+15 УРОНА)!');
+            if (id === myId && window.showToast) window.showToast('🧰 +15 УРОНА');
           } else {
             pl.bst = 450;
-            if (id === myId) alert('🧰 СУНДУК: НИТРО-ТУРБИНА АКТИВИРОВАНА!');
+            if (id === myId && window.showToast) window.showToast('🧰 НИТРО!');
           }
         }
       });
@@ -3665,5 +3664,16 @@ window.addEventListener('keydown', (e) => {
 })();
 </script>
 
+<div id="inGameToast" style="display:none;position:fixed;top:90px;left:50%;transform:translateX(-50%);z-index:900;background:rgba(15,23,42,0.92);border:2px solid #facc15;color:#fef08a;padding:7px 18px;border-radius:12px;font-weight:900;pointer-events:none;"></div>
+<script>(function(){
+let tm=null;window.showToast=m=>{const e=document.getElementById('inGameToast');if(!e)return;e.textContent=m;e.style.display='block';clearTimeout(tm);tm=setTimeout(()=>e.style.display='none',2200);};
+const oldC=window.buildGiantBrCity;
+window.buildGiantBrCity=function(){if(oldC)oldC();floorMat.color.setHex(0x3f6212);[-380,380].forEach(vz=>{[-180,-60,60,180].forEach(vx=>{addBox(vx,vz-50,26,22,14,0xfef3c7);const r=new THREE.Mesh(new THREE.ConeGeometry(20,10,4),new THREE.MeshStandardMaterial({color:0xb91c1c}));r.position.set(vx,19,vz-50);r.rotation.y=Math.PI/4;scene.add(r);mapMeshes.push(r);});});addCyl(-360,0,9,32,0xd6d3d1);};
+const oldI=window.initBattleRoyale;
+window.initBattleRoyale=function(){if(oldI)oldI();if(typeof state!=='undefined'){Object.values(state.players).forEach((p,i)=>{p.inPlane=true;p.x=-520;p.z=(i-0.5)*40;p.dropY=110;p.rotY=-Math.PI/2;});if(window.showToast)window.showToast('✈️ ЖМИ [ПРОБЕЛ] ИЛИ [ОГОНЬ] ЧТОБЫ ВЫПРЫГНУТЬ!');}};
+const jmp=()=>{if(window.gameMode==='br'&&typeof state!=='undefined'&&state.players[myId]&&state.players[myId].inPlane){state.players[myId].inPlane=false;if(window.showToast)window.showToast('🪂 ПАРАШЮТ РАСКРЫТ!');}};
+window.addEventListener('keydown',e=>{if(e.code==='Space')jmp();});document.addEventListener('pointerdown',e=>{if(e.target.closest('#mFire'))jmp();});
+setInterval(()=>{if(window.gameMode!=='br'||typeof state==='undefined')return;for(const id in state.players){const p=state.players[id];if(p.inPlane){p.x+=2.6;p.dropY=110;if(p.x>=520)p.inPlane=false;if(playerMeshes[id])playerMeshes[id].position.set(p.x,110,p.z);}else if(p.dropY>0){p.dropY=Math.max(0,p.dropY-1.4);if(playerMeshes[id])playerMeshes[id].position.y=p.dropY;}}},33);
+})();</script>
 </body>
 </html>
