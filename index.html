@@ -3830,7 +3830,15 @@ setInterval(()=>{
       if (!window._skyGliding) {
         if (typeof playerNameplates !== 'undefined' && playerNameplates[myId]) playerNameplates[myId].position.y = window._skyAlt + 3.5;
       } else {
-        window._skyAlt = Math.max(0, window._skyAlt - 0.65);
+        let groundLimit = 0;
+        if (typeof obstacles !== 'undefined') {
+          for (const ob of obstacles) {
+            if (ob.roofY && Math.abs(me.x - ob.x) < ob.hw + 1.5 && Math.abs(me.z - ob.z) < ob.hd + 1.5) {
+              groundLimit = Math.max(groundLimit, ob.roofY);
+            }
+          }
+        }
+        window._skyAlt = Math.max(groundLimit, window._skyAlt - 0.65);
         if (!gliderObj) { gliderObj = buildGlider(); pm.add(gliderObj); }
       }
       pm.visible = true;
@@ -3839,7 +3847,7 @@ setInterval(()=>{
         camera.position.set(me.x, window._skyAlt + 18, me.z + 26);
         camera.lookAt(me.x, window._skyAlt, me.z);
       }
-      if (window._skyAlt === 0) {
+      if (window._skyAlt <= groundLimit) { window._skyAlt = 0; window._myTankY = groundLimit;
         window._skyGliding = false;
         if (gliderObj) { pm.remove(gliderObj); gliderObj = null; }
         if (window.showToast) window.showToast('💥 ПРИЗЕМЛЕНИЕ! В БОЙ!');
@@ -4223,7 +4231,7 @@ setInterval(()=>{
         const ox = (ob.hw + 2.3) - Math.abs(dx);
         const oz = (ob.hd + 2.3) - Math.abs(dz);
         if (ox > 0 && oz > 0) {
-          if (ob.roofY && (window._myTankY || 0) >= ob.roofY - 2.2) {
+          if (ob.roofY && (window._myTankY || 0) >= ob.roofY - 3.5) {
             supportY = Math.max(supportY, ob.roofY);
           } else {
             // Твёрдое столкновение со стеной дома сбоку!
