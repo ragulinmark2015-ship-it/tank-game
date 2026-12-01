@@ -142,6 +142,7 @@
   </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
+<button id="sniperBtn" onclick="window.toggleSniper()" style="position:fixed;bottom:164px;right:22px;z-index:260;padding:10px 14px;border-radius:50px;background:#0f172a;color:#38bdf8;font-weight:900;border:2px solid #38bdf8;">🎯 СНАЙПЕР [V]</button><div id="sniperOv" style="display:none;position:fixed;inset:0;z-index:240;pointer-events:none;background:radial-gradient(circle,transparent 32%,rgba(2,6,23,0.88) 72%);"><div style="position:absolute;top:50%;left:0;right:0;height:2px;background:#ef4444;"></div><div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ef4444;"></div></div>
 
 <div id="fnBuildBar" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:260;display:flex;align-items:center;gap:6px;background:rgba(15,23,42,0.88);padding:6px 12px;border-radius:14px;border:2px solid #d97706;box-shadow:0 4px 16px rgba(0,0,0,0.6);">
   <span style="color:#fde047;font-weight:900;font-size:12px;margin-right:4px;">🪵 <b id="woodCount">300</b></span>
@@ -843,7 +844,7 @@ function buildGiantBrCity() {
       const h = 34 + (idx % 5) * 11;
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(74, h, 74), new THREE.MeshStandardMaterial({ map: texList[idx % 3], roughness: 0.55 }));
       mesh.position.set(bx, h / 2 + 2, bz); mesh.castShadow = true; mesh.receiveShadow = true;
-      scene.add(mesh); mapMeshes.push(mesh); obstacles.push({ x: bx, z: bz, hw: 38, hd: 38 });
+      scene.add(mesh); mapMeshes.push(mesh); obstacles.push({ x: bx, z: bz, hw: 38, hd: 38, roofY: h + 4.2 });
       const roof = new THREE.Mesh(new THREE.BoxGeometry(76, 2.2, 76), new THREE.MeshStandardMaterial({ color: roofList[idx % 4] }));
       roof.position.set(bx, h + 3.1, bz); scene.add(roof); mapMeshes.push(roof);
       addPalmTree(bx + 44, bz + 44);
