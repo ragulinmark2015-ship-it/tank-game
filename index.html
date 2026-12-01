@@ -3775,7 +3775,7 @@ setInterval(()=>{
 
   // Жёстко удерживаем танк и камеру на высоте window._skyAlt перед каждым рендером кадра
   window._applySkyRender = function() {
-    if (window.gameMode !== 'br' || typeof myId === 'undefined' || typeof state === 'undefined') return;
+    const isBrNow = (window.gameMode === 'br' || (typeof gameMode !== 'undefined' && gameMode === 'br')); if (!isBrNow || typeof myId === 'undefined' || typeof state === 'undefined') return;
     const me = state.players[myId];
     const pm = typeof playerMeshes !== 'undefined' ? playerMeshes[myId] : null;
     if (!me || !pm) return;
