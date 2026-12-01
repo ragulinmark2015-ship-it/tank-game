@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>3D Танки — Сюжет: 5 глав (P2P)</title>
+  <title>[SKY-400M] 3D Танки — Сюжет: 5 глав (P2P)</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     body { margin:0; overflow:hidden; background:#0f172a; font-family:sans-serif; color:#fff; }
@@ -3778,7 +3778,7 @@ setInterval(()=>{
     renderer._skyWrapped = true;
     const _origRender = renderer.render.bind(renderer);
     renderer.render = function(sc, cam) {
-      if (sc === scene && typeof window._applySkyRender === 'function') {
+      if (cam && cam.far > 500 && typeof window._applySkyRender === 'function') {
         window._applySkyRender();
       }
       return _origRender(sc, cam);
