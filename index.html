@@ -4613,4 +4613,134 @@ window.addEventListener('keydown',e=>{if(document.activeElement.tagName==='INPUT
 setInterval(()=>{if(typeof state==='undefined'||!state.bullets)return;for(let i=state.bullets.length-1;i>=0;i--){const b=state.bullets[i];for(let j=walls.length-1;j>=0;j--){const w=walls[j];if(Math.abs(b.x-w.x)<w.hw&&Math.abs(b.z-w.z)<w.hd){w.hp-=35;state.bullets.splice(i,1);if(w.hp<=0){scene.remove(w.m);if(w.ob)obstacles.splice(obstacles.indexOf(w.ob),1);walls.splice(j,1);}break;}}}},16);
 window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250;localStorage.setItem('fn_xp',xp);};
 })();</script>
+
+<script>
+(function(){
+  const XP_PER_LVL = 20000;
+  let totalXp = Number(localStorage.getItem('fn_xp_20k') || 0);
+  let claimedTiers = JSON.parse(localStorage.getItem('fn_claimed_tiers') || '[1]');
+
+  const PASS_TIERS = [
+    { lvl: 1, name: 'Базовый Новобранец', type: 'skin', skinIdx: 0, icon: '🪖', coins: 0 },
+    { lvl: 2, name: '+150 Монет', type: 'coins', icon: '🪙', coins: 150 },
+    { lvl: 3, name: 'Скин «Кибер-Неон»', type: 'skin', skinIdx: 1, icon: '💠', coins: 0 },
+    { lvl: 4, name: '+250 Монет', type: 'coins', icon: '💰', coins: 250 },
+    { lvl: 5, name: 'Скин «Лавовый Титан»', type: 'skin', skinIdx: 2, icon: '🔥', coins: 0 },
+    { lvl: 6, name: 'Скин «Токсик-Мутант»', type: 'skin', skinIdx: 3, icon: '☢️', coins: 0 },
+    { lvl: 7, name: '+400 Монет', type: 'coins', icon: '💎', coins: 400 },
+    { lvl: 8, name: 'Скин «Призрак Ночи»', type: 'skin', skinIdx: 4, icon: '🥷', coins: 0 },
+    { lvl: 9, name: 'Скин «Ледяной Кристалл»', type: 'skin', skinIdx: 5, icon: '❄️', coins: 0 },
+    { lvl: 10, name: 'ЗОЛОТОЙ КОРОЛЬ + 1000🪙', type: 'skin', skinIdx: 6, icon: '👑', coins: 1000 }
+  ];
+
+  function getCurLevel() {
+    return Math.min(10, Math.floor(totalXp / XP_PER_LVL) + 1);
+  }
+
+  window.grantMatchXp = function(amount, reason) {
+    const oldLvl = getCurLevel();
+    totalXp += amount;
+    localStorage.setItem('fn_xp_20k', totalXp);
+    const newLvl = getCurLevel();
+
+    // Автоматическая выдача монет за новые открытые уровни
+    PASS_TIERS.forEach(t => {
+      if (newLvl >= t.lvl && !claimedTiers.includes(t.lvl)) {
+        claimedTiers.push(t.lvl);
+        localStorage.setItem('fn_claimed_tiers', JSON.stringify(claimedTiers));
+        if (t.coins > 0 && window.addCoins) window.addCoins(t.coins);
+      }
+    });
+
+    const badge = document.getElementById('bpL');
+    if (badge) badge.textContent = newLvl;
+    if (window.showToast) {
+      window.showToast(newLvl > oldLvl
+        ? ('🎉 НОВЫЙ УРОВЕНЬ БОЕВОГО ПРОПУСКА: УР. ' + newLvl + '!')
+        : ('⭐ +' + amount.toLocaleString('ru-RU') + ' XP (' + reason + ')'));
+    }
+    lockSkinsByLevel();
+  };
+
+  // Блокируем все закрытые скины в Шкафчике лобби (доступен только Уровень 1 и открытые по Боевому Пропуску!)
+  function lockSkinsByLevel() {
+    const curLvl = getCurLevel();
+    const badge = document.getElementById('bpL');
+    if (badge) badge.textContent = curLvl;
+    const unlockedSkinMax = PASS_TIERS.filter(t => curLvl >= t.lvl && t.type === 'skin').length;
+    const sel = document.getElementById('fnSkinSel') || document.querySelector('select[id*="Skin"]');
+    if (sel) {
+      Array.from(sel.options).forEach((opt, idx) => {
+        const reqTier = PASS_TIERS.find(t => t.type === 'skin' && t.skinIdx === idx);
+        const reqLvl = reqTier ? reqTier.lvl : (idx + 1);
+        const isOpen = curLvl >= reqLvl;
+        opt.disabled = !isOpen;
+        const baseLabel = reqTier ? reqTier.name : ('Скин #' + (idx + 1));
+        opt.textContent = isOpen ? ('✔ ' + baseLabel) : ('🔒 ' + baseLabel + ' [Нужен Ур. ' + reqLvl + ']');
+      });
+      if (sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].disabled) {
+        sel.selectedIndex = 0;
+      }
+    }
+  }
+
+  // Переопределяем окно Боевого Пропуска: показываем прогресс 0 / 20 000 XP и все 10 уровней с наградами
+  window.openBp = function() {
+    const curLvl = getCurLevel();
+    const curLevelXp = totalXp % XP_PER_LVL;
+    const pct = curLvl >= 10 ? 100 : Math.round((curLevelXp / XP_PER_LVL) * 100);
+    const modal = document.getElementById('fnBp');
+    const grid = document.getElementById('bpGrid');
+    if (!modal || !grid) return;
+
+    grid.innerHTML = `
+      <div style="grid-column:1/-1;background:#020617;padding:12px;border-radius:10px;border:1px solid #38bdf8;margin-bottom:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:900;margin-bottom:6px;">
+          <span style="color:#facc15;">ТЕКУЩИЙ УРОВЕНЬ: ${curLvl} / 10</span>
+          <span style="color:#38bdf8;">${curLevelXp.toLocaleString('ru-RU')} / 20 000 XP</span>
+        </div>
+        <div style="height:14px;background:#1e293b;border-radius:8px;overflow:hidden;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#38bdf8,#facc15);"></div>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:6px;">+2 500 XP за уничтожение танка | +15 000 XP за матч | +20 000 XP за победу</div>
+      </div>
+    ` + PASS_TIERS.map(t => {
+      const open = curLvl >= t.lvl;
+      return `<div style="background:${open ? 'linear-gradient(180deg,#1e3a8a,#0f172a)' : '#090d16'};border:2px solid ${open ? '#facc15' : '#334155'};padding:10px;border-radius:10px;text-align:center;opacity:${open ? '1' : '0.65'};">
+        <div style="font-size:11px;font-weight:900;color:${open ? '#facc15' : '#94a3b8'};">УРОВЕНЬ ${t.lvl}</div>
+        <div style="font-size:28px;margin:6px 0;">${t.icon}</div>
+        <div style="font-size:11px;font-weight:800;min-height:28px;">${t.name}</div>
+        <div style="margin-top:6px;font-size:11px;font-weight:900;color:${open ? '#4ade80' : '#ef4444'};">${open ? '✔ ОТКРЫТО' : ('🔒 Ур. ' + t.lvl)}</div>
+      </div>`;
+    }).join('');
+    modal.style.display = 'flex';
+  };
+
+  // Начисляем +2 500 XP за каждый уничтоженный вражеский танк в бою и +15 000 XP при завершении матча
+  let prevEnemyCount = 0;
+  setInterval(() => {
+    lockSkinsByLevel();
+    if (typeof state !== 'undefined' && state.enemies) {
+      if (prevEnemyCount > 0 && state.enemies.length < prevEnemyCount && window.gameMode === 'br') {
+        const kills = prevEnemyCount - state.enemies.length;
+        window.grantMatchXp(kills * 2500, 'Уничтожен враг');
+      }
+      prevEnemyCount = state.enemies.length;
+    }
+  }, 500);
+
+  // Переопределяем экран Победы: даём целый уровень (+20 000 XP) и +150 монет
+  window.showVR = function() {
+    const scr = document.getElementById('vrScr');
+    if (scr && scr.style.display !== 'flex') {
+      scr.style.display = 'flex';
+      window.grantMatchXp(20000, 'Королевская Победа');
+      if (window.addCoins) window.addCoins(150);
+    }
+  };
+
+  setTimeout(lockSkinsByLevel, 600);
+})();
+</script>
+
 </body></html>
