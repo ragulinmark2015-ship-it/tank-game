@@ -143,6 +143,14 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
 
+<div id="fnBuildBar" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:260;display:flex;align-items:center;gap:6px;background:rgba(15,23,42,0.88);padding:6px 12px;border-radius:14px;border:2px solid #d97706;box-shadow:0 4px 16px rgba(0,0,0,0.6);">
+  <span style="color:#fde047;font-weight:900;font-size:12px;margin-right:4px;">🪵 <b id="woodCount">300</b></span>
+  <button onclick="window.buildWoodPiece('wall')" style="background:#92400e;color:#fff;border:1px solid #fbbf24;padding:7px 10px;border-radius:8px;font-weight:900;font-size:12px;cursor:pointer;">🧱 Стена [Z]</button>
+  <button onclick="window.buildWoodPiece('floor')" style="background:#92400e;color:#fff;border:1px solid #fbbf24;padding:7px 10px;border-radius:8px;font-weight:900;font-size:12px;cursor:pointer;">🟫 Пол [X]</button>
+  <button onclick="window.buildWoodPiece('ramp')" style="background:#92400e;color:#fff;border:1px solid #fbbf24;padding:7px 10px;border-radius:8px;font-weight:900;font-size:12px;cursor:pointer;">📐 Рампа [C]</button>
+</div>
+
+
 <div id="brHud" style="display:none;position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:110;background:rgba(88,28,135,0.9);border:2px solid #c084fc;color:#fff;padding:6px 18px;border-radius:20px;font-weight:900;font-size:13px;box-shadow:0 0 18px rgba(168,85,247,0.7);">
   🌀 БУРЯ: <span id="brRadiusTxt">145</span>м | 🚐 Фургон возрождения активен
 </div>
@@ -3806,8 +3814,7 @@ setInterval(()=>{
 
     if (window._skyAlt > 0) {
       if (!window._skyGliding) {
-        me.z -= 1.1; if (typeof playerNameplates !== 'undefined' && playerNameplates[myId]) playerNameplates[myId].position.y = window._skyAlt + 3.5; // Летим над островом на высоте 400м, выбирая место
-        if (me.z < -520) window._skyGliding = true;
+        if (typeof playerNameplates !== 'undefined' && playerNameplates[myId]) playerNameplates[myId].position.y = window._skyAlt + 3.5;
       } else {
         window._skyAlt = Math.max(0, window._skyAlt - 2.0);
         if (!gliderObj) { gliderObj = buildGlider(); pm.add(gliderObj); }
