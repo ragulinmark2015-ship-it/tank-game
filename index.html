@@ -3586,5 +3586,84 @@ window.addEventListener('keydown', (e) => {
 })();
 </script>
 
+
+<script>
+(function(){
+  let lootChests = [], chestMeshes = {};
+
+  function clearLootChests() {
+    Object.values(chestMeshes).forEach(m => scene.remove(m));
+    chestMeshes = {};
+    lootChests = [];
+  }
+
+  window.spawnBrChests = function() {
+    clearLootChests();
+    const spots = [
+      [-200,-100],[-200,100],[200,-100],[200,100],
+      [-100,-200],[100,-200],[-100,200],[100,200],
+      [-400,-200],[400,-200],[-400,200],[400,200],
+      [0,-100],[0,100],[-100,0],[100,0]
+    ];
+    spots.forEach((pt, idx) => {
+      const g = new THREE.Group();
+      const box = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 2.4), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.7, roughness: 0.25 }));
+      box.position.y = 1.1; box.castShadow = true; g.add(box);
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.7, 2.5), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      lid.position.y = 2.4; g.add(lid);
+      const glow = new THREE.Mesh(new THREE.RingGeometry(2.8, 3.6, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+      glow.rotation.x = -Math.PI / 2; glow.position.y = 0.08; g.add(glow);
+      g.position.set(pt[0], 0, pt[1]);
+      scene.add(g);
+      chestMeshes[idx] = g;
+      lootChests.push({ id: idx, x: pt[0], z: pt[1], opened: false });
+    });
+  };
+
+  // Расширяем initBattleRoyale: спавн 16 сундуков с добычей + парашютный десант
+  const origInit = window.initBattleRoyale;
+  window.initBattleRoyale = function() {
+    if (origInit) origInit();
+    window.spawnBrChests();
+    if (typeof state !== 'undefined') {
+      Object.values(state.players).forEach(pl => { pl.dropY = 55; });
+    }
+  };
+
+  // Проверка подбора сундуков и плавный спуск на парашюте
+  setInterval(() => {
+    if (window.gameMode !== 'br' || typeof state === 'undefined') return;
+    for (const id in state.players) {
+      const pl = state.players[id];
+      if (pl.dropY && pl.dropY > 0) {
+        pl.dropY = Math.max(0, pl.dropY - 1.1);
+        if (typeof playerMeshes !== 'undefined' && playerMeshes[id]) {
+          playerMeshes[id].position.y = pl.dropY;
+        }
+      }
+      lootChests.forEach(c => {
+        if (c.opened) return;
+        if (chestMeshes[c.id]) chestMeshes[c.id].children[1].rotation.y += 0.05;
+        if (Math.hypot(pl.x - c.x, pl.z - c.z) < 6.5) {
+          c.opened = true;
+          if (chestMeshes[c.id]) { scene.remove(chestMeshes[c.id]); delete chestMeshes[c.id]; }
+          const roll = Math.floor(Math.random() * 3);
+          if (roll === 0) {
+            pl.hp = Math.min(pl.maxHp + 50, pl.hp + 80);
+            if (id === myId) alert('🧰 СУНДУК: +80 БРОНИ И ЗДОРОВЬЯ!');
+          } else if (roll === 1) {
+            window.BULLET_DMG = (window.BULLET_DMG || 30) + 15;
+            if (id === myId) alert('🧰 СУНДУК: ЗОЛОТАЯ ПУШКА (+15 УРОНА)!');
+          } else {
+            pl.bst = 450;
+            if (id === myId) alert('🧰 СУНДУК: НИТРО-ТУРБИНА АКТИВИРОВАНА!');
+          }
+        }
+      });
+    }
+  }, 33);
+})();
+</script>
+
 </body>
 </html>
