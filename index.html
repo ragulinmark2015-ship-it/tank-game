@@ -3688,30 +3688,44 @@ const oldI=window.initBattleRoyale;
 window.initBattleRoyale=function(){
   if(oldI)oldI();
   if(typeof state!=='undefined'){
-    Object.values(state.players).forEach(p=>{ p.inBus=false; p.dropY=400; });
-    window.showToast('🪂 ВЫСОТА 400 М! УПРАВЛЯЙ ДЕЛЬТАПЛАНОМ ДО ПОСАДКИ!');
+    Object.values(state.players).forEach(p=>{ p.inBus=false; p.dropY=400; p.gliding=false; });
+    window.showToast('✈️ ВЫСОТА 400 М! ВЫБЕРИ МЕСТО И НАЖМИ [ПРОБЕЛ] ИЛИ [ОГОНЬ]!');
   }
 };
 
-// Плавное снижение с 400 метров до земли и привязка камеры на высоту полёта
+function startGlidingNow(){
+  if(window.gameMode!=='br'||typeof state==='undefined'||typeof myId==='undefined')return;
+  const p=state.players[myId];
+  if(p && p.dropY>0 && !p.gliding){
+    p.gliding=true;
+    window.showToast('🪂 ДЕЛЬТАПЛАН РАСКРЫТ! ПЛАВНО СПУСКАЕМСЯ!');
+  }
+}
+window.addEventListener('keydown',e=>{if(e.code==='Space')startGlidingNow();});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#mFire'))startGlidingNow();});
+
 setInterval(()=>{
   if(window.gameMode!=='br'||typeof state==='undefined')return;
   for(const id in state.players){
     const p=state.players[id];
     const pm=typeof playerMeshes!=='undefined'?playerMeshes[id]:null;
     if(p.dropY>0){
-      p.dropY=Math.max(0,p.dropY-1.65);
-      if(pm){
-        pm.visible=true;
-        pm.position.set(p.x,p.dropY,p.z);
-        if(!gliderMeshes[id]){ const gl=makeGlider3D(); pm.add(gl); gliderMeshes[id]=gl; }
+      // Пока не нажали Пробел — летим вперёд на высоте 400м и выбираем точку высадки!
+      if(!p.gliding){
+        p.z -= 1.2;
+        if(p.z < -520) p.gliding = true;
+      } else {
+        p.dropY = Math.max(0, p.dropY - 2.2);
       }
-      if(id===myId && typeof camera!=='undefined'){
-        camera.position.set(p.x, p.dropY + 34, p.z + 44);
-        camera.lookAt(p.x, p.dropY, p.z);
+      if(pm){
+        pm.visible = true;
+        pm.position.set(p.x, p.dropY, p.z);
+        if(p.gliding && !gliderMeshes[id]){
+          const gl=makeGlider3D(); pm.add(gl); gliderMeshes[id]=gl;
+        }
       }
       if(p.dropY===0 && gliderMeshes[id] && pm){
-        pm.remove(gliderMeshes[id]); delete gliderMeshes[id];
+        pm.remove(gliderMeshes[id]); delete gliderMeshes[id]; p.gliding=false;
         if(id===myId) window.showToast('💥 ПРИЗЕМЛЕНИЕ! В БОЙ!');
       }
     }
