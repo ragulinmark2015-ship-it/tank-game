@@ -2393,15 +2393,16 @@ function syncSceneAndCamera() {
       let pTargetY = (id === myId && window._skyAlt > 0) ? window._skyAlt : 0;
     if (pTargetY === 0 && typeof obstacles !== 'undefined') {
       for (const ob of obstacles) {
-        if (ob.roofY && Math.abs(p.x - ob.x) < ob.hw + 1.5 && Math.abs(p.z - ob.z) < ob.hd + 1.5) {
-          if ((p._curY || 0) >= ob.roofY - 4.5 || (id === myId && window._justLandedRoof)) {
+        if (ob.roofY && Math.abs(p.x - ob.x) <= ob.hw + 2.2 && Math.abs(p.z - ob.z) <= ob.hd + 2.2) {
+          if ((p._onRoofY && p._onRoofY >= ob.roofY - 3) || (p._curY && p._curY >= ob.roofY - 3)) {
             pTargetY = Math.max(pTargetY, ob.roofY);
           }
         }
       }
     }
+    if (pTargetY === 0) p._onRoofY = 0;
     if (pTargetY > (p._curY || 0)) p._curY = pTargetY;
-    else p._curY = Math.max(pTargetY, (p._curY || 0) - 0.85);
+    else p._curY = Math.max(pTargetY, (p._curY || 0) - 1.1);
     if (id === myId) window._myTankY = p._curY;
     tankMeshes[id].position.set(p.x, p._curY, p.z);
     }
@@ -3887,20 +3888,20 @@ setInterval(()=>{
         let landH = 0;
         if (typeof obstacles !== 'undefined') {
           for (const ob of obstacles) {
-            if (ob.roofY && Math.abs(me.x - ob.x) <= ob.hw + 2.0 && Math.abs(me.z - ob.z) <= ob.hd + 2.0) {
+            if (ob.roofY && Math.abs(me.x - ob.x) <= ob.hw + 2.2 && Math.abs(me.z - ob.z) <= ob.hd + 2.2) {
               landH = Math.max(landH, ob.roofY);
             }
           }
         }
-        window._skyAlt = Math.max(landH, window._skyAlt - 0.65);
-        if (window._skyAlt <= landH) {
+        window._skyAlt = Math.max(landH, window._skyAlt - 0.7);
+        if (window._skyAlt <= landH + 0.5) {
           window._skyAlt = 0;
           window._skyGliding = false;
+          me._onRoofY = landH;
           me._curY = landH;
           window._myTankY = landH;
-          window._justLandedRoof = true;
-          setTimeout(() => { window._justLandedRoof = false; }, 1000);
           if (gliderObj) { pm.remove(gliderObj); gliderObj = null; }
+          if (window.showToast) window.showToast(landH > 0 ? '🏢 ПОСАДКА НА КРЫШУ (' + Math.round(landH) + 'м)!' : '💥 ПРИЗЕМЛЕНИЕ!');
         }
         if (!gliderObj) { gliderObj = buildGlider(); pm.add(gliderObj); }
       }
@@ -4387,6 +4388,48 @@ setInterval(()=>{
       return _origR(sc, cam);
     };
   }
+})();
+</script>
+
+
+<script>
+(function(){
+  const pads = [
+    { x: -100, z: -55, tx: -100, tz: -100, th: 42 },
+    { x:  100, z: -55, tx:  100, tz: -100, th: 50 },
+    { x: -100, z:  55, tx: -100, tz:  100, th: 58 },
+    { x:  100, z:  55, tx:  100, tz:  100, th: 66 }
+  ];
+  let padMeshes = [];
+
+  const prevInit = window.initBattleRoyale;
+  window.initBattleRoyale = function() {
+    if (prevInit) prevInit();
+    padMeshes.forEach(m => scene.remove(m));
+    padMeshes = [];
+    pads.forEach(pd => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.8, 0.5, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      m.position.set(pd.x, 0.25, pd.z);
+      scene.add(m);
+      padMeshes.push(m);
+    });
+  };
+
+  setInterval(() => {
+    if (window.gameMode !== 'br' || typeof state === 'undefined' || typeof myId === 'undefined') return;
+    const me = state.players[myId];
+    if (!me || window._skyAlt > 0) return;
+    pads.forEach(pd => {
+      if (Math.hypot(me.x - pd.x, me.z - pd.z) < 5.2 && (window._myTankY || 0) < 5) {
+        me.x = pd.tx;
+        me.z = pd.tz;
+        me._onRoofY = pd.th;
+        me._curY = pd.th;
+        window._myTankY = pd.th;
+        if (window.showToast) window.showToast('🚀 ПУСКОВАЯ ПЛОЩАДКА: ВЫ НА КРЫШЕ! [V] — СНАЙПЕР!');
+      }
+    });
+  }, 50);
 })();
 </script>
 
