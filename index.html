@@ -160,6 +160,18 @@
       gliderObj = null;
     }
 
+    
+    if (!window._skyAlt || window._skyAlt <= 0) {
+      if (window._soloGlider) { scene.remove(window._soloGlider); window._soloGlider = null; }
+      if (pm) {
+        for (let ci = pm.children.length - 1; ci >= 0; ci--) {
+          if (pm.children[ci].type === 'Group' || (pm.children[ci].userData && pm.children[ci].userData.isPlayerGlider)) {
+            pm.remove(pm.children[ci]);
+          }
+        }
+      }
+    }
+
     if (window._skyAlt > 0) { drag = true; lx = e.clientX; ly = e.clientY; }
   });
   window.addEventListener('pointerup', () => { drag = false; });
@@ -3913,7 +3925,10 @@ setInterval(()=>{
           if (gliderObj) { pm.remove(gliderObj); gliderObj = null; }
           if (window.showToast) window.showToast(landH > 0 ? '🏢 ПОСАДКА НА КРЫШУ (' + Math.round(landH) + 'м)!' : '💥 ПРИЗЕМЛЕНИЕ!');
         }
-        if (!gliderObj) { gliderObj = buildGlider(); gliderObj.userData.isPlayerGlider = true; pm.add(gliderObj); }
+        if (!window._soloGlider) { window._soloGlider = buildGlider(); scene.add(window._soloGlider); }
+        window._soloGlider.visible = true;
+        window._soloGlider.position.set(me.x, window._skyAlt, me.z);
+        window._soloGlider.rotation.y = me.rotY;
       }
       pm.visible = true;
       pm.position.set(me.x, window._skyAlt, me.z);
