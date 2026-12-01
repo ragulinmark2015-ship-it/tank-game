@@ -172,6 +172,18 @@
       }
     }
 
+    
+    if (!window._skyAlt || window._skyAlt <= 0) {
+      if (window._soloGlider) { scene.remove(window._soloGlider); window._soloGlider = null; }
+      if (pm) {
+        for (let ci = pm.children.length - 1; ci >= 0; ci--) {
+          if (pm.children[ci].type === 'Group' || (pm.children[ci].userData && pm.children[ci].userData.isPlayerGlider)) {
+            pm.remove(pm.children[ci]);
+          }
+        }
+      }
+    }
+
     if (window._skyAlt > 0) { drag = true; lx = e.clientX; ly = e.clientY; }
   });
   window.addEventListener('pointerup', () => { drag = false; });
