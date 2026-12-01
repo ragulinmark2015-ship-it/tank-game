@@ -4154,4 +4154,94 @@ setInterval(()=>{
 })();
 </script>
 
+
+<script>
+(function(){
+  const streetRamps = [];
+
+  function spawnStreetRoofRamps() {
+    streetRamps.forEach(r => { if (r.mesh) scene.remove(r.mesh); });
+    streetRamps.length = 0;
+    const rampMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.6, roughness: 0.35 });
+    // Ставим 8 длинных пандусов заезда возле зданий города и европейской деревни
+    const spots = [
+      { x: -100, z: -48, rot: 0, h: 42 },
+      { x:  100, z: -48, rot: 0, h: 50 },
+      { x: -100, z:  48, rot: Math.PI, h: 58 },
+      { x:  100, z:  48, rot: Math.PI, h: 66 },
+      { x: -180, z: -405, rot: 0, h: 15 },
+      { x:   60, z: -405, rot: 0, h: 15 },
+      { x: -180, z:  405, rot: Math.PI, h: 15 },
+      { x:   60, z:  405, rot: Math.PI, h: 15 }
+    ];
+    spots.forEach(sp => {
+      const len = sp.h * 1.45;
+      const hyp = Math.hypot(len, sp.h);
+      const ang = Math.atan2(sp.h, len);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(10, 0.8, hyp), rampMat);
+      m.position.set(sp.x, sp.h / 2, sp.z);
+      m.rotation.y = sp.rot;
+      m.rotateX(ang);
+      m.castShadow = true; m.receiveShadow = true;
+      scene.add(m);
+      streetRamps.push({ x: sp.x, z: sp.z, rot: sp.rot, len, h: sp.h, mesh: m });
+    });
+  }
+
+  const prevBr = window.initBattleRoyale;
+  window.initBattleRoyale = function() {
+    if (prevBr) prevBr();
+    spawnStreetRoofRamps();
+  };
+
+  // Физика твёрдых стен сбоку + заезд по пандусам на крыши + удержание танка на крышах домов
+  setInterval(() => {
+    if (typeof state === 'undefined' || typeof myId === 'undefined') return;
+    const p = state.players[myId];
+    const tm = typeof tankMeshes !== 'undefined' ? tankMeshes[myId] : null;
+    if (!p || !tm || (window._skyAlt && window._skyAlt > 0)) return;
+
+    let supportY = 0;
+
+    // 1. Проверяем уличные пандусы заезда на крыши
+    for (const r of streetRamps) {
+      const dx = p.x - r.x, dz = p.z - r.z;
+      const dirX = -Math.sin(r.rot), dirZ = -Math.cos(r.rot);
+      const along = dx * dirX + dz * dirZ;
+      const side = Math.abs(dx * dirZ - dz * dirX);
+      if (side < 5.2 && Math.abs(along) < r.len / 2 + 2) {
+        const t = Math.max(0, Math.min(1, (along + r.len / 2) / r.len));
+        supportY = Math.max(supportY, t * r.h);
+      }
+    }
+
+    // 2. Проверяем твёрдые дома: если мы на уровне крыши -> стоим сверху; если ниже крыши -> твёрдая стена выталкивает танк!
+    if (typeof obstacles !== 'undefined') {
+      for (const ob of obstacles) {
+        const dx = p.x - ob.x;
+        const dz = p.z - ob.z;
+        const ox = (ob.hw + 2.3) - Math.abs(dx);
+        const oz = (ob.hd + 2.3) - Math.abs(dz);
+        if (ox > 0 && oz > 0) {
+          if (ob.roofY && (window._myTankY || 0) >= ob.roofY - 2.2) {
+            supportY = Math.max(supportY, ob.roofY);
+          } else {
+            // Твёрдое столкновение со стеной дома сбоку!
+            if (ox < oz) p.x += dx > 0 ? ox : -ox;
+            else p.z += dz > 0 ? oz : -oz;
+          }
+        }
+      }
+    }
+
+    const curY = window._myTankY || 0;
+    window._myTankY = supportY > curY ? Math.min(supportY, curY + 1.1) : Math.max(supportY, curY - 1.1);
+    tm.position.y = window._myTankY;
+    if (typeof playerNameplates !== 'undefined' && playerNameplates[myId]) {
+      playerNameplates[myId].position.y = window._myTankY + 3.5;
+    }
+  }, 16);
+})();
+</script>
+
 </body></html>
