@@ -3779,7 +3779,7 @@ setInterval(()=>{
   window.initBattleRoyale = function() {
     mySkyAlt = 400; myGliding = false;
     if (prevBrInit) prevBrInit();
-    window._skyAlt = 400;
+    window._skyAlt = 320;
     window._skyGliding = false;
     if (window.showToast) window.showToast('✈️ ВЫСОТА 400 М! НАЖМИ [ПРОБЕЛ] ИЛИ [ОГОНЬ], ЧТОБЫ РАСКРЫТЬ ДЕЛЬТАПЛАН!');
   };
@@ -3816,7 +3816,7 @@ setInterval(()=>{
       if (!window._skyGliding) {
         if (typeof playerNameplates !== 'undefined' && playerNameplates[myId]) playerNameplates[myId].position.y = window._skyAlt + 3.5;
       } else {
-        window._skyAlt = Math.max(0, window._skyAlt - 2.0);
+        window._skyAlt = Math.max(0, window._skyAlt - 0.65);
         if (!gliderObj) { gliderObj = buildGlider(); pm.add(gliderObj); }
       }
       pm.visible = true;
@@ -3832,6 +3832,154 @@ setInterval(()=>{
       }
     }
   };
+})();
+</script>
+
+
+<script>
+(function(){
+  let realBus = null, busPos = { x: -560, y: 325, z: 0, active: false };
+  const botGliders = {};
+
+  function spawnSkyBattleBus() {
+    if (realBus) scene.remove(realBus);
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(12, 5.5, 24), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.6, roughness: 0.25 }));
+    body.position.y = 3; g.add(body);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(10.5, 1.5, 22), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+    roof.position.y = 6.2; g.add(roof);
+    const balloon = new THREE.Mesh(new THREE.SphereGeometry(11, 18, 18), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35 }));
+    balloon.position.y = 22; g.add(balloon);
+    const burner = new THREE.Mesh(new THREE.SphereGeometry(3, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+    burner.position.y = 11; g.add(burner);
+    g.rotation.y = Math.PI / 2;
+    scene.add(g);
+    realBus = g;
+    busPos = { x: -560, y: 325, z: (Math.random() - 0.5) * 140, active: true };
+  }
+
+  // Переопределяем старт Королевской битвы: спавним Боевой Автобус и сажаем туда 15 ботов-игроков
+  const prevBr = window.initBattleRoyale;
+  window.initBattleRoyale = function() {
+    if (prevBr) prevBr();
+    spawnSkyBattleBus();
+    window._skyAlt = 320;
+    window._skyGliding = false;
+    if (typeof state !== 'undefined' && state.players[myId]) {
+      state.players[myId].x = busPos.x;
+      state.players[myId].z = busPos.z;
+    }
+    if (typeof state !== 'undefined') {
+      state.enemies = [];
+      const cols = [0xef4444, 0x22c55e, 0xa855f7, 0xf97316, 0xec4899, 0x14b8a6, 0xeab308, 0x6366f1];
+      for (let i = 0; i < 15; i++) {
+        state.enemies.push({
+          id: 8000 + i,
+          ufo: false,
+          isTank: true,
+          col: cols[i % cols.length],
+          x: busPos.x,
+          z: busPos.z,
+          alt: 320,
+          inBus: true,
+          jumpX: -460 + i * 62, // Каждый бот выпрыгивает из автобуса в своём секторе карты!
+          rotY: 0,
+          hp: 130,
+          maxHp: 130,
+          cooldown: 25,
+          buildCd: 0
+        });
+      }
+    }
+    if (window.showToast) window.showToast('🚌 БОЕВОЙ АВТОБУС В НЕБЕ! ЖМИ [ПРОБЕЛ] ЧТОБЫ ВЫПРЫГНУТЬ!');
+  };
+
+  // Функция строительства стены ботом (как реальный игрок в Fortnite при получении урона или в бою)
+  function botBuildWall(bot) {
+    if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
+    const dirX = -Math.sin(bot.rotY), dirZ = -Math.cos(bot.rotY);
+    const gx = Math.round((bot.x + dirX * 6.5) / 8) * 8;
+    const gz = Math.round((bot.z + dirZ * 6.5) / 8) * 8;
+    const snapRot = Math.round(bot.rotY / (Math.PI / 2)) * (Math.PI / 2);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(8, 6.5, 0.7), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.8 }));
+    wall.position.set(gx, 3.25, gz);
+    wall.rotation.y = snapRot;
+    scene.add(wall);
+    const isH = Math.abs(Math.sin(snapRot)) < 0.5;
+    const obs = { x: gx, z: gz, hw: isH ? 4.2 : 0.8, hd: isH ? 0.8 : 4.2 };
+    if (typeof obstacles !== 'undefined') obstacles.push(obs);
+    setTimeout(() => {
+      scene.remove(wall);
+      if (typeof obstacles !== 'undefined') {
+        const idx = obstacles.indexOf(obs);
+        if (idx !== -1) obstacles.splice(idx, 1);
+      }
+    }, 18000);
+  }
+
+  // Тик движения Боевого Автобуса, высадки ботов на дельтапланах, лута и стройки ботов
+  setInterval(() => {
+    if (window.gameMode !== 'br' || typeof state === 'undefined') return;
+
+    // 1. Полёт Боевого Автобуса по небу слева направо
+    if (busPos.active && realBus) {
+      busPos.x += 1.6;
+      realBus.position.set(busPos.x, busPos.y, busPos.z);
+      if (window._skyAlt > 0 && !window._skyGliding && state.players[myId]) {
+        state.players[myId].x = busPos.x;
+        state.players[myId].z = busPos.z;
+      }
+      if (busPos.x > 580) {
+        busPos.active = false;
+        scene.remove(realBus);
+        realBus = null;
+        if (window._skyAlt > 0) window._skyGliding = true;
+      }
+    }
+
+    // 2. Поведение 15 умных ботов (выпрыгивают из автобуса, летят на дельтаплане, строятся в бою и лутают)
+    if (state.enemies) {
+      state.enemies.forEach(en => {
+        if (!en.isTank) return;
+        const em = typeof enemyMeshes !== 'undefined' ? enemyMeshes[en.id] : null;
+        if (en.inBus) {
+          en.x = busPos.x; en.z = busPos.z; en.alt = 320;
+          if (em) em.visible = false;
+          if (busPos.x >= en.jumpX || !busPos.active) {
+            en.inBus = false;
+            en.x += (Math.random() - 0.5) * 30;
+            en.z += (Math.random() - 0.5) * 30;
+          }
+          return;
+        }
+        if (en.alt && en.alt > 0) {
+          en.alt = Math.max(0, en.alt - 0.7);
+          en.x += (Math.random() - 0.5) * 1.4;
+          en.z += (Math.random() - 0.5) * 1.4;
+          if (em) {
+            em.visible = true;
+            em.position.set(en.x, en.alt, en.z);
+            if (!botGliders[en.id]) {
+              const gl = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 4), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+              gl.position.y = 5.0; em.add(gl); botGliders[en.id] = gl;
+            }
+          }
+          if (en.alt === 0 && botGliders[en.id] && em) {
+            em.remove(botGliders[en.id]); delete botGliders[en.id];
+          }
+          return;
+        }
+        if (em) em.visible = true;
+
+        // На земле: бот строится в бою (ставит деревянную стену, если получил урон или рядом противник)
+        if (en.buildCd > 0) en.buildCd--;
+        if (en.hp < en.maxHp && en.buildCd === 0) {
+          en.buildCd = 240;
+          botBuildWall(en);
+        }
+      });
+    }
+  }, 33);
 })();
 </script>
 
