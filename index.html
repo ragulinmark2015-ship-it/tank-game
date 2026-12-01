@@ -2428,7 +2428,7 @@ function syncSceneAndCamera() {
     if (pTargetY === 0 && typeof obstacles !== 'undefined') {
       for (const ob of obstacles) {
         if (ob.roofY && Math.abs(p.x - ob.x) <= ob.hw + 2.2 && Math.abs(p.z - ob.z) <= ob.hd + 2.2) {
-          if ((p._onRoofY && p._onRoofY >= ob.roofY - 3) || (p._curY && p._curY >= ob.roofY - 3)) {
+          if ((p._onRoofY && p._onRoofY >= ob.roofY - 8) || (p._curY && p._curY >= ob.roofY - 8)) {
             pTargetY = Math.max(pTargetY, ob.roofY);
           }
         }
@@ -4474,10 +4474,10 @@ setInterval(()=>{
 <script>
 (function(){
   const pads = [
-    { x: -100, z: -55, tx: -100, tz: -100, th: 42 },
-    { x:  100, z: -55, tx:  100, tz: -100, th: 50 },
-    { x: -100, z:  55, tx: -100, tz:  100, th: 58 },
-    { x:  100, z:  55, tx:  100, tz:  100, th: 66 }
+    { x: -100, z: -60, tx: -100, tz: -100, th: 42 },
+    { x:  100, z: -60, tx:  100, tz: -100, th: 50 },
+    { x: -100, z:  60, tx: -100, tz:  100, th: 58 },
+    { x:  100, z:  60, tx:  100, tz:  100, th: 66 }
   ];
   let padMeshes = [];
 
@@ -4487,10 +4487,16 @@ setInterval(()=>{
     padMeshes.forEach(m => scene.remove(m));
     padMeshes = [];
     pads.forEach(pd => {
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.8, 0.5, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-      m.position.set(pd.x, 0.25, pd.z);
-      scene.add(m);
-      padMeshes.push(m);
+      if (Math.hypot(me.x - pd.x, me.z - pd.z) < 6.5 && (!window._skyAlt || window._skyAlt <= 0) && (window._myTankY || 0) < 6) {
+        me.x = pd.tx;
+        me.z = pd.tz;
+        me._onRoofY = pd.th;
+        me._curY = pd.th + 8;
+        window._myTankY = pd.th + 8;
+        window._skyAlt = pd.th + 8;
+        window._skyGliding = true;
+        if (window.showToast) window.showToast('🚀 ПРЫЖОК НА КРЫШУ (' + pd.th + 'м)! [V] — СНАЙПЕР!');
+      }
     });
   };
 
