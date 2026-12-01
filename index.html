@@ -142,6 +142,10 @@
   </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
+
+<canvas id="miniRadar" width="130" height="130" style="position:fixed;top:52px;left:14px;z-index:88;border-radius:50%;background:rgba(2,6,23,0.82);border:2px solid #38bdf8;box-shadow:0 0 15px rgba(56,189,248,0.35);"></canvas>
+<button id="ultBtn" onclick="window.triggerTankUlt&&window.triggerTankUlt()" style="position:fixed;bottom:108px;right:22px;z-index:255;padding:12px 16px;border-radius:50px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:13px;border:2px solid #fef08a;box-shadow:0 0 16px rgba(245,158,11,0.6);cursor:pointer;">⚡ УЛЬТА [E]</button>
+
 <div id="fnTabs" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1300;display:flex;gap:6px;background:#0c1938;padding:5px;border-radius:10px;border:2px solid #38bdf8;"><button onclick="document.getElementById('fnBp').style.display='none'" style="background:#facc15;color:#000;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">🎮 ИГРАТЬ</button><button onclick="window.openBp()" style="background:#1e3a8a;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">⭐ БОЕВОЙ ПРОПУСК (<span id="bpL">1</span>)</button></div>
 <div id="fnBp" style="display:none;position:fixed;inset:0;z-index:1600;background:#020617;padding:60px 16px;flex-direction:column;align-items:center;color:#fff;overflow-y:auto;"><div style="max-width:600px;width:100%;background:#0f172a;border:2px solid #facc15;border-radius:14px;padding:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:10px;"><b style="color:#facc15;">⭐ БОЕВОЙ ПРОПУСК (10 УРОВНЕЙ)</b><button onclick="document.getElementById('fnBp').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:4px 10px;border-radius:6px;">✕</button></div><div id="bpGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;"></div></div></div>
 <div style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:265;display:flex;gap:8px;"><button onclick="window.mkBox()" style="background:#b45309;color:#fff;border:1px solid #fde047;padding:7px 12px;border-radius:8px;font-weight:900;">📦 БОКС [G]</button><button onclick="window.mkFloorUp()" style="background:#92400e;color:#fff;border:1px solid #fde047;padding:7px 12px;border-radius:8px;font-weight:900;">🟫 ПОЛ+ВВЕРХ [X]</button></div>
@@ -406,6 +410,12 @@
         <button id="fnCreateBtn" style="padding:12px;background:#0ea5e9;font-size:15px;">СОЗДАТЬ ЛОББИ (ХОСТ)</button>
         <button id="fnJoinBtn" style="padding:12px;background:#6366f1;font-size:15px;">ВОЙТИ В ЛОББИ (ИГРОК)</button>
         <button 
+      <div style="margin-top:8px;padding:8px;background:rgba(245,158,11,0.12);border:1px solid #f59e0b;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;color:#fde047;font-weight:800;">🪙 Монеты: <b id="coinVal">0</b></span>
+        <button id="upgDmgBtn" onclick="window.buyDmgUpgrade&&window.buyDmgUpgrade()" style="padding:5px 10px;font-size:11px;background:#f59e0b;color:#0f172a;border-radius:6px;font-weight:800;">+Урон (50🪙)</button>
+      </div>
+
+      <button 
       <div style="margin-top:8px;padding:8px;background:rgba(245,158,11,0.12);border:1px solid #f59e0b;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
         <span style="font-size:12px;color:#fde047;font-weight:800;">🪙 Монеты: <b id="coinVal">0</b></span>
         <button id="upgDmgBtn" onclick="window.buyDmgUpgrade&&window.buyDmgUpgrade()" style="padding:5px 10px;font-size:11px;background:#f59e0b;color:#0f172a;border-radius:6px;font-weight:800;">+Урон (50🪙)</button>
@@ -2205,7 +2215,7 @@ if(!state.powerups)state.powerups=[];if(state.powerups.length<8&&Math.random()<0
         if (Math.hypot(b.x - e.x, b.z - e.z) < 1.5) {
           e.hp -= BULLET_DMG;
           if (e.hp <= 0) {
-            if(window.spawnExplosion3D)window.spawnExplosion3D(e.x,e.z,0xf97316);if(window.addCoins)window.addCoins(15);state.enemies.splice(j, 1);
+            if(window.spawnExplosion3D)window.spawnExplosion3D(e.x,e.z,0xf97316);if(window.addCoins)window.addCoins(15);if(window.spawnExplosion3D)window.spawnExplosion3D(e.x,e.z,0xf97316);if(window.addCoins)window.addCoins(15);state.enemies.splice(j, 1);
             if (state.players[b.owner]) state.players[b.owner].score += 10;
           }
           state.bullets.splice(i, 1);
@@ -4740,6 +4750,120 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
   };
 
   setTimeout(lockSkinsByLevel, 600);
+})();
+</script>
+
+
+<script>
+(function(){
+  let coins = Number(localStorage.getItem('tank_coins') || 0);
+  let dmgBonus = Number(localStorage.getItem('tank_dmg_lvl') || 0) * 8;
+  let ultCd = 0;
+
+  function syncCoinsUI() {
+    const el = document.getElementById('coinVal');
+    if (el) el.textContent = coins;
+    const btn = document.getElementById('upgDmgBtn');
+    if (btn) btn.textContent = '+Урон [' + (25 + dmgBonus) + '] (50🪙)';
+  }
+  syncCoinsUI();
+
+  window.addCoins = function(amt) {
+    coins += amt;
+    localStorage.setItem('tank_coins', coins);
+    syncCoinsUI();
+  };
+
+  window.buyDmgUpgrade = function() {
+    if (coins < 50) { alert('Недостаточно монет! Уничтожайте врагов и побеждайте в боях.'); return; }
+    coins -= 50;
+    const lvl = Number(localStorage.getItem('tank_dmg_lvl') || 0) + 1;
+    localStorage.setItem('tank_coins', coins);
+    localStorage.setItem('tank_dmg_lvl', lvl);
+    dmgBonus = lvl * 8;
+    if (typeof BULLET_DMG !== 'undefined') window.BULLET_DMG = 25 + dmgBonus;
+    syncCoinsUI();
+  };
+
+  // Супер-ульта по клавише E или нажатию кнопки ⚡ УЛЬТА [E]
+  window.triggerTankUlt = function() {
+    if (ultCd > 0 || typeof state === 'undefined' || typeof myId === 'undefined') return;
+    const p = state.players[myId];
+    if (!p) return;
+    ultCd = 180; // 6 секунд перезарядки
+    const dirX = -Math.sin(p.rotY), dirZ = -Math.cos(p.rotY);
+    if (p.cls === 'sct') {
+      // Разведчик: рывок вперёд + ускорение
+      p.x += dirX * 22; p.z += dirZ * 22; p.bst = 300;
+    } else if (p.cls === 'hvy') {
+      // Тяжёлый танк: щит-лечение + круговой залп
+      p.hp = Math.min(p.maxHp, p.hp + 60);
+      for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+        state.bullets.push({ id: Math.random(), x: p.x + Math.sin(a)*3, z: p.z + Math.cos(a)*3, vx: Math.sin(a)*1.6, vz: Math.cos(a)*1.6, owner: myId, enemy: false });
+      }
+    } else {
+      // Универсальный: веерный тройной залп
+      [-0.22, 0, 0.22].forEach(off => {
+        const a = p.rotY + off;
+        state.bullets.push({ id: Math.random(), x: p.x - Math.sin(a)*3, z: p.z - Math.cos(a)*3, vx: -Math.sin(a)*1.8, vz: -Math.cos(a)*1.8, owner: myId, enemy: false });
+      });
+    }
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyE') window.triggerTankUlt();
+  });
+
+  // 3D-вспышки взрывов и отрисовка Мини-радара 300x300
+  const explosions = [];
+  window.spawnExplosion3D = function(x, z, col) {
+    if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1.2, 10, 10), new THREE.MeshBasicMaterial({ color: col || 0xf97316, transparent: true, opacity: 0.9 }));
+    m.position.set(x, 1.5, z);
+    scene.add(m);
+    explosions.push({ m, life: 18 });
+  };
+
+  const rCanvas = document.getElementById('miniRadar');
+  const rCtx = rCanvas ? rCanvas.getContext('2d') : null;
+
+  setInterval(() => {
+    if (ultCd > 0) {
+      ultCd--;
+      const ub = document.getElementById('ultBtn');
+      if (ub) ub.textContent = ultCd > 0 ? ('⏳ ' + Math.ceil(ultCd / 30) + 'с') : '⚡ УЛЬТА [E]';
+    }
+    for (let i = explosions.length - 1; i >= 0; i--) {
+      const ex = explosions[i];
+      ex.life--;
+      ex.m.scale.addScalar(0.28);
+      ex.m.material.opacity = ex.life / 18;
+      if (ex.life <= 0) { scene.remove(ex.m); explosions.splice(i, 1); }
+    }
+    if (rCtx && typeof state !== 'undefined') {
+      rCtx.clearRect(0, 0, 130, 130);
+      rCtx.strokeStyle = 'rgba(56,189,248,0.25)'; rCtx.lineWidth = 1;
+      rCtx.beginPath(); rCtx.arc(65, 65, 32, 0, Math.PI*2); rCtx.stroke();
+      const toR = (v) => 65 + (v / 150) * 60;
+      for (const id in state.players) {
+        const pl = state.players[id];
+        rCtx.fillStyle = id === myId ? '#38bdf8' : '#22c55e';
+        rCtx.beginPath(); rCtx.arc(toR(pl.x), toR(pl.z), 4, 0, Math.PI*2); rCtx.fill();
+      }
+      if (state.enemies) {
+        rCtx.fillStyle = '#ef4444';
+        state.enemies.forEach(en => { rCtx.beginPath(); rCtx.arc(toR(en.x), toR(en.z), 3.5, 0, Math.PI*2); rCtx.fill(); });
+      }
+      if (state.boss && state.boss.hp > 0) {
+        rCtx.fillStyle = '#facc15';
+        rCtx.beginPath(); rCtx.arc(toR(state.boss.x), toR(state.boss.z), 6, 0, Math.PI*2); rCtx.fill();
+      }
+      if (state.powerups) {
+        rCtx.fillStyle = '#a855f7';
+        state.powerups.forEach(pu => { rCtx.fillRect(toR(pu.x)-2, toR(pu.z)-2, 4, 4); });
+      }
+    }
+  }, 33);
 })();
 </script>
 
