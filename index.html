@@ -2514,7 +2514,7 @@ function syncSceneAndCamera() {
       ufoZones[e.id].visible = (e.phase === 'warn');
       if (e.phase === 'warn') ufoZones[e.id].position.set(e.tx, 0.08, e.tz);
     }
-    enemyMeshes[e.id].rotation.y = e.rotY;
+    enemyMeshes[e.id].rotation.y = e.rotY + ((e.isTank || gameMode === 'br' || window.gameMode === 'br') ? Math.PI : 0);
 
     if (!enemyNameplates[e.id] && !(e.isTank || gameMode === 'br' || window.gameMode === 'br')) {
       enemyNameplates[e.id] = createNameplateSprite(e.ufo ? ('НЛО #' + e.id) : ((e.isTank || gameMode === 'br' || window.gameMode === 'br') ? ('Танк-бот #' + e.id) : ('Тетрадь «2» #' + e.id)), e.ufo ? '#4ade80' : '#fbbf24');
