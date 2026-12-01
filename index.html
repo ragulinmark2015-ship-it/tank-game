@@ -2499,7 +2499,6 @@ function animate() {
   if (isHost) updateHost();
   else if (clientDc && clientDc.readyState === 'open') { const ks = JSON.stringify(keys); if (window._lastKs !== ks) { window._lastKs = ks; send(clientDc, { type: 'input', keys }); } }
   syncSceneAndCamera();
-  if (typeof window._applySkyRender === 'function') window._applySkyRender();
   
   if (typeof cityCars !== 'undefined') {
     for (const c of cityCars) {
@@ -2588,7 +2587,6 @@ function animate() {
   const bnEl = document.getElementById('bossName');
   if (bnEl && state.boss && state.boss.hp > 0) bnEl.textContent = 'БОСС: УЧИТЕЛЬНИЦА ИСТОРИИ — СТРЕЛЯЙ В НЕЁ! (' + Math.ceil(state.boss.hp) + ' HP)';
 
-  if(window._applySkyRender)window._applySkyRender();
   renderer.render(scene, camera);
 }
 
@@ -3775,6 +3773,18 @@ setInterval(()=>{
   document.addEventListener('pointerdown', e => { if (e.target.closest('#mFire')) deployGlider(); });
 
   // Жёстко удерживаем танк и камеру на высоте window._skyAlt перед каждым рендером кадра
+  
+  if (typeof renderer !== 'undefined' && !renderer._skyWrapped) {
+    renderer._skyWrapped = true;
+    const _origRender = renderer.render.bind(renderer);
+    renderer.render = function(sc, cam) {
+      if (sc === scene && typeof window._applySkyRender === 'function') {
+        window._applySkyRender();
+      }
+      return _origRender(sc, cam);
+    };
+  }
+
   window._applySkyRender = function() {
     const isBrNow = (window.gameMode === 'br' || (typeof gameMode !== 'undefined' && gameMode === 'br')); if (!isBrNow || typeof myId === 'undefined' || typeof state === 'undefined') return;
     const me = state.players[myId];
@@ -3792,7 +3802,7 @@ setInterval(()=>{
       pm.visible = true;
       pm.position.set(me.x, window._skyAlt, me.z);
       if (typeof camera !== 'undefined') {
-        camera.position.set(me.x, window._skyAlt + 22, me.z + 28);
+        camera.position.set(me.x, window._skyAlt + 18, me.z + 26);
         camera.lookAt(me.x, window._skyAlt, me.z);
       }
       if (window._skyAlt === 0) {
