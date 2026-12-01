@@ -143,7 +143,13 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
 
-<div id="fnShieldBar" style="position:fixed;bottom:56px;left:50%;transform:translateX(-50%);z-index:260;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.9);padding:5px 14px;border-radius:12px;border:2px solid #38bdf8;">
+<div id="zbHud" style="position:fixed;bottom:56px;left:50%;transform:translateX(-50%);z-index:260;display:flex;align-items:center;gap:12px;background:rgba(15,23,42,0.9);padding:5px 16px;border-radius:12px;border:2px solid #38bdf8;pointer-events:none;">
+  <span style="color:#38bdf8;font-weight:900;font-size:12px;">🧪 ЩИТ: <b id="zbShield">0</b>/100</span>
+  <span style="color:#facc15;font-weight:900;font-size:12px;">🔫 <b id="zbWeapon">АВТОМАТ</b></span>
+</div>
+
+
+<div id="fnShieldBar" style="display:none !important;position:fixed;bottom:56px;left:50%;transform:translateX(-50%);z-index:260;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.9);padding:5px 14px;border-radius:12px;border:2px solid #38bdf8;">
   <span style="color:#38bdf8;font-weight:900;font-size:12px;">🧪 ЩИТ: <b id="shieldVal">0</b>/100</span>
   <span style="color:#facc15;font-weight:900;font-size:12px;">🔫 <b id="weaponName">АВТОМАТ</b></span>
   <button onclick="window.buildFullBox()" style="background:#0284c7;color:#fff;border:1px solid #7dd3fc;padding:4px 9px;border-radius:6px;font-weight:900;font-size:11px;cursor:pointer;">📦 КОРОБКА [G]</button>
@@ -152,7 +158,7 @@
 
 <button id="sniperBtn" onclick="window.toggleSniper()" style="position:fixed;bottom:164px;right:22px;z-index:260;padding:10px 14px;border-radius:50px;background:#0f172a;color:#38bdf8;font-weight:900;border:2px solid #38bdf8;">🎯 СНАЙПЕР [V]</button><div id="sniperOv" style="display:none;position:fixed;inset:0;z-index:240;pointer-events:none;background:radial-gradient(circle,transparent 32%,rgba(2,6,23,0.88) 72%);"><div style="position:absolute;top:50%;left:0;right:0;height:2px;background:#ef4444;"></div><div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ef4444;"></div></div>
 
-<div id="fnBuildBar" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:260;display:flex;align-items:center;gap:6px;background:rgba(15,23,42,0.88);padding:6px 12px;border-radius:14px;border:2px solid #d97706;box-shadow:0 4px 16px rgba(0,0,0,0.6);">
+<div id="fnBuildBar" style="display:none !important;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:260;display:flex;align-items:center;gap:6px;background:rgba(15,23,42,0.88);padding:6px 12px;border-radius:14px;border:2px solid #d97706;box-shadow:0 4px 16px rgba(0,0,0,0.6);">
   <span style="color:#fde047;font-weight:900;font-size:12px;margin-right:4px;">🪵 <b id="woodCount">300</b></span>
   <button onclick="window.buildWoodPiece('wall')" style="background:#92400e;color:#fff;border:1px solid #fbbf24;padding:7px 10px;border-radius:8px;font-weight:900;font-size:12px;cursor:pointer;">🧱 Стена [Z]</button>
   <button onclick="window.buildWoodPiece('floor')" style="background:#92400e;color:#fff;border:1px solid #fbbf24;padding:7px 10px;border-radius:8px;font-weight:900;font-size:12px;cursor:pointer;">🟫 Пол [X]</button>
@@ -4051,6 +4057,98 @@ setInterval(()=>{
           botBuildWall(en);
         }
       });
+    }
+  }, 33);
+})();
+</script>
+
+
+<script>
+(function(){
+  // Отключаем горячие клавиши стройки (Z, X, C, G, F) в режиме Нулевой высоты
+  window.buildWoodPiece = function(){};
+  window.buildFullBox = function(){};
+  window.editWindow = function(){};
+
+  // Битва ботов друг против друга (каждый сам за себя!) + попадания снарядов между ботами
+  setInterval(() => {
+    if (window.gameMode !== 'br' || typeof state === 'undefined') return;
+    const zbs = document.getElementById('zbShield');
+    const zbw = document.getElementById('zbWeapon');
+    if (zbs) zbs.textContent = Math.round(window._myShield || 0);
+    if (zbw) zbw.textContent = window._myWeapon || 'АВТОМАТ';
+
+    if (!state.enemies || state.enemies.length === 0) return;
+
+    // 1. Каждый бот на земле ищет ближайшую цель (другого бота ИЛИ игрока) и атакует её!
+    for (let i = 0; i < state.enemies.length; i++) {
+      const bot = state.enemies[i];
+      if (!bot.isTank || bot.inBus || (bot.alt && bot.alt > 0)) continue;
+
+      let bestTarget = null;
+      let bestDist = Infinity;
+
+      // Проверяем других ботов как врагов
+      for (let j = 0; j < state.enemies.length; j++) {
+        if (i === j) continue;
+        const other = state.enemies[j];
+        if (!other.isTank || other.inBus || (other.alt && other.alt > 0)) continue;
+        const d = Math.hypot(other.x - bot.x, other.z - bot.z);
+        if (d < bestDist) { bestDist = d; bestTarget = other; }
+      }
+
+      // Проверяем живых игроков
+      if (state.players) {
+        for (const pid in state.players) {
+          const pl = state.players[pid];
+          if (pl.deadBr || (pid === myId && window._skyAlt > 0)) continue;
+          const d = Math.hypot(pl.x - bot.x, pl.z - bot.z);
+          if (d < bestDist) { bestDist = d; bestTarget = pl; }
+        }
+      }
+
+      if (bestTarget && bestDist < 260) {
+        const dx = bestTarget.x - bot.x;
+        const dz = bestTarget.z - bot.z;
+        bot.rotY = Math.atan2(-dx, -dz);
+
+        if (!bot.ffaCd) bot.ffaCd = 20 + Math.floor(Math.random() * 25);
+        if (--bot.ffaCd <= 0 && bestDist < 140) {
+          bot.ffaCd = 32 + Math.floor(Math.random() * 22);
+          state.bullets.push({
+            id: Math.random(),
+            x: bot.x - Math.sin(bot.rotY) * 3.5,
+            z: bot.z - Math.cos(bot.rotY) * 3.5,
+            vx: -Math.sin(bot.rotY) * 1.65,
+            vz: -Math.cos(bot.rotY) * 1.65,
+            owner: 'BOT_' + bot.id,
+            enemy: true
+          });
+        }
+      }
+    }
+
+    // 2. Снаряды ботов наносят урон ДРУГИМ ботам при попадании!
+    if (state.bullets) {
+      for (let bi = state.bullets.length - 1; bi >= 0; bi--) {
+        const b = state.bullets[bi];
+        if (!b.owner || !String(b.owner).startsWith('BOT_')) continue;
+        const shooterId = Number(String(b.owner).replace('BOT_', ''));
+        for (let ei = state.enemies.length - 1; ei >= 0; ei--) {
+          const target = state.enemies[ei];
+          if (target.id === shooterId || target.inBus || (target.alt && target.alt > 0)) continue;
+          if (Math.hypot(b.x - target.x, b.z - target.z) < 3.6) {
+            target.hp -= 28;
+            if (window.spawnExplosion3D) window.spawnExplosion3D(b.x, b.z, 0xf97316);
+            state.bullets.splice(bi, 1);
+            if (target.hp <= 0) {
+              if (window.spawnExplosion3D) window.spawnExplosion3D(target.x, target.z, 0xef4444);
+              state.enemies.splice(ei, 1);
+            }
+            break;
+          }
+        }
+      }
     }
   }, 33);
 })();
