@@ -3841,21 +3841,69 @@ setInterval(()=>{
   let realBus = null, busPos = { x: -560, y: 325, z: 0, active: false };
   const botGliders = {};
 
+  
+  // Мощное горизонтальное планирование на дельтаплане (чтобы легко долететь до любого края карты и деревни)
+  setInterval(() => {
+    if (window.gameMode !== 'br' || typeof state === 'undefined' || typeof myId === 'undefined') return;
+    const me = state.players[myId];
+    const pm = typeof tankMeshes !== 'undefined' ? tankMeshes[myId] : null;
+    if (!me || !pm) return;
+
+    // Если летим в автобусе — камера летит прямо за Боевым Автобусом (видно автобус и весь остров!)
+    if (window._skyAlt > 0 && !window._skyGliding && busPos.active && typeof camera !== 'undefined') {
+      pm.visible = false;
+      camera.position.set(busPos.x - 42, busPos.y + 18, busPos.z + 32);
+      camera.lookAt(busPos.x + 15, busPos.y - 10, busPos.z);
+    } else if (window._skyAlt > 0 && window._skyGliding) {
+      // Выпрыгнули: танк СРАЗУ виден в воздухе с дельтапланом, быстрое управление во все стороны!
+      pm.visible = true;
+      if (typeof keys !== 'undefined') {
+        const glideSpd = 2.6;
+        if (keys.up) { me.x -= Math.sin(me.rotY) * glideSpd; me.z -= Math.cos(me.rotY) * glideSpd; }
+        if (keys.down) { me.x += Math.sin(me.rotY) * glideSpd * 0.6; me.z += Math.cos(me.rotY) * glideSpd * 0.6; }
+        if (keys.left) me.rotY += 0.065;
+        if (keys.right) me.rotY -= 0.065;
+      }
+    }
+  }, 33);
+
   function spawnSkyBattleBus() {
     if (realBus) scene.remove(realBus);
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(12, 5.5, 24), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.6, roughness: 0.25 }));
-    body.position.y = 3; g.add(body);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(10.5, 1.5, 22), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-    roof.position.y = 6.2; g.add(roof);
-    const balloon = new THREE.Mesh(new THREE.SphereGeometry(11, 18, 18), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35 }));
-    balloon.position.y = 22; g.add(balloon);
-    const burner = new THREE.Mesh(new THREE.SphereGeometry(3, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
-    burner.position.y = 11; g.add(burner);
+    // Синий металлический кузов автобуса с закруглённой крышей
+    const body = new THREE.Mesh(new THREE.BoxGeometry(11, 5.2, 24), new THREE.MeshStandardMaterial({ color: 0x0369a1, metalness: 0.75, roughness: 0.2 }));
+    body.position.y = 3.2; body.castShadow = true; g.add(body);
+    // Светящиеся окна салона по бокам
+    const winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    for (let wz = -8; wz <= 8; wz += 4) {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(11.3, 1.6, 2.4), winMat);
+      w.position.set(0, 4.1, wz); g.add(w);
+    }
+    // Неоновая голубая обводка и передний бампер
+    const neon = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.5, 24.4), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    neon.position.y = 1.4; g.add(neon);
+    // Реактивные турбины сзади с синим пламенем
+    [-3.2, 3.2].forEach(tx => {
+      const turb = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, 4, 12), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8 }));
+      turb.rotation.x = Math.PI / 2; turb.position.set(tx, 3.2, -13); g.add(turb);
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(1.3, 5.5, 10), new THREE.MeshBasicMaterial({ color: 0x00f0ff }));
+      flame.rotation.x = -Math.PI / 2; flame.position.set(tx, 3.2, -17.5); g.add(flame);
+    });
+    // Огромный сине-жёлтый воздушный шар на 4 стальных тросах
+    const balloon = new THREE.Mesh(new THREE.SphereGeometry(12.5, 24, 24), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3, metalness: 0.2 }));
+    balloon.position.y = 26; g.add(balloon);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(12.65, 12.65, 4.5, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+    band.position.y = 26; g.add(band);
+    const burner = new THREE.Mesh(new THREE.SphereGeometry(3.2, 12, 12), new THREE.MeshBasicMaterial({ color: 0xff6b00 }));
+    burner.position.y = 12.5; g.add(burner);
+    [[-4,-6],[4,-6],[-4,6],[4,6]].forEach(([cx, cz]) => {
+      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 16, 6), new THREE.MeshBasicMaterial({ color: 0x94a3b8 }));
+      cable.position.set(cx, 13, cz); g.add(cable);
+    });
     g.rotation.y = Math.PI / 2;
     scene.add(g);
     realBus = g;
-    busPos = { x: -560, y: 325, z: (Math.random() - 0.5) * 140, active: true };
+    busPos = { x: -560, y: 310, z: (Math.random() - 0.5) * 140, active: true };
   }
 
   // Переопределяем старт Королевской битвы: спавним Боевой Автобус и сажаем туда 15 ботов-игроков
@@ -3882,7 +3930,7 @@ setInterval(()=>{
           z: busPos.z,
           alt: 320,
           inBus: true,
-          jumpX: -460 + i * 62, // Каждый бот выпрыгивает из автобуса в своём секторе карты!
+          archetype: ['rusher','looter','builder','camper'][i % 4], thinkTimer: Math.floor(Math.random()*60), dirBias: (Math.random()-0.5)*1.8, jumpX: -480 + Math.floor(Math.random()*920), // Каждый бот выпрыгивает из автобуса в своём секторе карты!
           rotY: 0,
           hp: 130,
           maxHp: 130,
@@ -3970,6 +4018,23 @@ setInterval(()=>{
           return;
         }
         if (em) em.visible = true;
+
+        
+        // Разнообразное поведение ботов по характерам (не синхронно!)
+        if (--en.thinkTimer <= 0) {
+          en.thinkTimer = 25 + Math.floor(Math.random() * 55); // Каждый бот думает в своём ритме
+          en.dirBias = (Math.random() - 0.5) * 1.4;
+          if (en.archetype === 'builder' && Math.random() < 0.45) botBuildWall(en);
+        }
+        if (en.archetype === 'looter') {
+          // Лут-охотник двигается по дуге в поисках добычи и меняет курс
+          en.rotY += en.dirBias * 0.03;
+          en.x -= Math.sin(en.rotY) * 0.34;
+          en.z -= Math.cos(en.rotY) * 0.34;
+        } else if (en.archetype === 'camper') {
+          // Тактик: держит дистанцию и делает резкие манёвры влево-вправо
+          en.rotY += Math.sin(performance.now() * 0.002 + en.id) * 0.04;
+        }
 
         // На земле: бот строится в бою (ставит деревянную стену, если получил урон или рядом противник)
         if (en.buildCd > 0) en.buildCd--;
