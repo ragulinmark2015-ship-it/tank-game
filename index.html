@@ -2416,7 +2416,7 @@ function syncSceneAndCamera() {
       if (!e.ufo) scene.add(enemyMeshes[e.id]);
       if (e.ufo) { enemyMeshes[e.id].scale.setScalar(0.65); enemyMeshes[e.id].userData.isUfo = true; }
     }
-    enemyMeshes[e.id].position.set(e.x, e.ufo ? (e.y || 12) : 0, e.z);
+    enemyMeshes[e.id].position.set(e.x, e.ufo ? (e.y || 12) : (e.alt || 0), e.z);
     if (e.ufo) {
       if (!ufoZones[e.id]) {
         const zm = new THREE.Mesh(new THREE.CircleGeometry(10, 28), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
@@ -4022,12 +4022,19 @@ setInterval(()=>{
             em.visible = true;
             em.position.set(en.x, en.alt, en.z);
             if (!botGliders[en.id]) {
-              const gl = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 4), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+              const gl = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 4), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })); gl.userData.isGlider = true;
               gl.position.y = 5.0; em.add(gl); botGliders[en.id] = gl;
             }
           }
-          if (en.alt === 0 && botGliders[en.id] && em) {
-            em.remove(botGliders[en.id]); delete botGliders[en.id];
+          if (en.alt <= 0.8) {
+            en.alt = 0;
+            if (em) {
+              em.position.y = 0;
+              if (botGliders[en.id]) { em.remove(botGliders[en.id]); delete botGliders[en.id]; }
+              for (let ci = em.children.length - 1; ci >= 0; ci--) {
+                if (em.children[ci].userData && em.children[ci].userData.isGlider) em.remove(em.children[ci]);
+              }
+            }
           }
           return;
         }
@@ -4159,6 +4166,37 @@ setInterval(()=>{
 (function(){
   window._myTankY = 0;
 
+  if (typeof renderer !== 'undefined' && !renderer._roofLocked) {
+    renderer._roofLocked = true;
+    const _rPrev = renderer.render.bind(renderer);
+    renderer.render = function(sc, cam) {
+      if (cam && cam.far > 500 && typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players[myId]) {
+        const me = state.players[myId];
+        const tm = typeof tankMeshes !== 'undefined' ? tankMeshes[myId] : null;
+        if (tm && (!window._skyAlt || window._skyAlt <= 0)) {
+          // Проверяем, находится ли танк над крышей здания
+          let onRoof = 0;
+          if (typeof obstacles !== 'undefined') {
+            for (const ob of obstacles) {
+              if (ob.roofY && Math.abs(me.x - ob.x) < ob.hw + 1.8 && Math.abs(me.z - ob.z) < ob.hd + 1.8) {
+                if ((window._myTankY || 0) >= ob.roofY - 3.5) {
+                  onRoof = Math.max(onRoof, ob.roofY);
+                }
+              }
+            }
+          }
+          window._myTankY = onRoof > 0 ? onRoof : Math.max(0, (window._myTankY || 0) - 0.9);
+          tm.position.y = window._myTankY;
+          if (typeof playerNameplates !== 'undefined' && playerNameplates[myId]) {
+            playerNameplates[myId].position.y = window._myTankY + 3.5;
+          }
+        }
+      }
+      return _rPrev(sc, cam);
+    };
+  }
+
+
   // Перехватываем снижение дельтаплана, чтобы при наличии крыши под танком приземление происходило ровно на roofY
   const origRender = window._applySkyRender;
   window._applySkyRender = function() {
@@ -4172,9 +4210,11 @@ setInterval(()=>{
           }
         }
       }
-      if (targetRoof > 0 && window._skyAlt - 0.7 <= targetRoof) {
+      if (targetRoof > 0 && window._skyAlt - 1.2 <= targetRoof) {
         window._skyAlt = 0;
         window._myTankY = targetRoof;
+        const tm = typeof tankMeshes !== 'undefined' ? tankMeshes[myId] : null;
+        if (tm) { for (let i = tm.children.length - 1; i >= 0; i--) { if (tm.children[i].geometry && tm.children[i].geometry.type === 'Group') tm.remove(tm.children[i]); } }
       }
     }
     if (origRender) origRender();
