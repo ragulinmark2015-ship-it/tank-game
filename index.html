@@ -4296,4 +4296,61 @@ setInterval(()=>{
 })();
 </script>
 
+
+<script>
+(function(){
+  let busYaw = 0;       // Горизонтальный угол обзора вокруг автобуса
+  let busPitch = 0.45;  // Вертикальный угол (наклон вниз к земле)
+  let draggingLook = false, lastX = 0, lastY = 0;
+
+  // Вращение камеры мышкой (при зажатой кнопке или свободном движении во время полёта)
+  window.addEventListener('pointerdown', (e) => {
+    if (window.gameMode === 'br' && window._skyAlt > 0) {
+      draggingLook = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    }
+  });
+  window.addEventListener('pointerup', () => { draggingLook = false; });
+  window.addEventListener('pointermove', (e) => {
+    if (window.gameMode !== 'br' || !window._skyAlt || window._skyAlt <= 0) return;
+    if (draggingLook || e.pointerType === 'mouse') {
+      const dx = (e.movementX !== undefined && e.pointerType === 'mouse' && !draggingLook) ? e.movementX : (e.clientX - lastX);
+      const dy = (e.movementY !== undefined && e.pointerType === 'mouse' && !draggingLook) ? e.movementY : (e.clientY - lastY);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      busYaw -= dx * 0.0065;
+      busPitch = Math.max(0.08, Math.min(1.42, busPitch + dy * 0.0055));
+    }
+  });
+
+  // Сброс углов обзора при старте нового вылета на автобусе
+  const prevInit = window.initBattleRoyale;
+  window.initBattleRoyale = function() {
+    busYaw = 0;
+    busPitch = 0.45;
+    if (prevInit) prevInit();
+    if (window.showToast) window.showToast('🎥 КРУТИ МЫШКОЙ / ПАЛЬЦЕМ ДЛЯ ОБЗОРА НА 360°! [ПРОБЕЛ] — ПРЫЖОК!');
+  };
+
+  // Применяем свободный орбитальный обзор вокруг Боевого Автобуса (и во время планирования)
+  if (typeof renderer !== 'undefined' && !renderer._freeLookHooked) {
+    renderer._freeLookHooked = true;
+    const _origR = renderer.render.bind(renderer);
+    renderer.render = function(sc, cam) {
+      if (cam && cam.far > 500 && window.gameMode === 'br' && window._skyAlt > 0 && typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players[myId]) {
+        const me = state.players[myId];
+        const dist = window._skyGliding ? 34 : 52;
+        const cx = me.x + Math.sin(busYaw) * Math.cos(busPitch) * dist;
+        const cy = window._skyAlt + Math.sin(busPitch) * dist + 6;
+        const cz = me.z + Math.cos(busYaw) * Math.cos(busPitch) * dist;
+        cam.position.set(cx, cy, cz);
+        cam.lookAt(me.x, window._skyAlt, me.z);
+      }
+      return _origR(sc, cam);
+    };
+  }
+})();
+</script>
+
 </body></html>
