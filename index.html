@@ -2499,6 +2499,7 @@ function animate() {
   if (isHost) updateHost();
   else if (clientDc && clientDc.readyState === 'open') { const ks = JSON.stringify(keys); if (window._lastKs !== ks) { window._lastKs = ks; send(clientDc, { type: 'input', keys }); } }
   syncSceneAndCamera();
+  if (typeof window._applySkyRender === 'function') window._applySkyRender();
   
   if (typeof cityCars !== 'undefined') {
     for (const c of cityCars) {
@@ -3782,7 +3783,7 @@ setInterval(()=>{
 
     if (window._skyAlt > 0) {
       if (!window._skyGliding) {
-        me.z -= 1.1; // Летим над островом на высоте 400м, выбирая место
+        me.z -= 1.1; if (typeof playerNameplates !== 'undefined' && playerNameplates[myId]) playerNameplates[myId].position.y = window._skyAlt + 3.5; // Летим над островом на высоте 400м, выбирая место
         if (me.z < -520) window._skyGliding = true;
       } else {
         window._skyAlt = Math.max(0, window._skyAlt - 2.0);
