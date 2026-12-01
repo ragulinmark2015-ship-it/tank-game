@@ -3952,6 +3952,24 @@ setInterval(()=>{
             }
           }
         }
+        
+      // Жёсткое отталкивание от стен домов сбоку при снижении на дельтаплане (чтобы не залетать внутрь дома!)
+      if (typeof obstacles !== 'undefined') {
+        for (const ob of obstacles) {
+          const roofH = ob.roofY || 45;
+          if (window._skyAlt < roofH - 1.5) {
+            const dx = me.x - ob.x;
+            const dz = me.z - ob.z;
+            const ox = (ob.hw + 2.8) - Math.abs(dx);
+            const oz = (ob.hd + 2.8) - Math.abs(dz);
+            if (ox > 0 && oz > 0) {
+              if (ox < oz) me.x += dx > 0 ? ox : -ox;
+              else me.z += dz > 0 ? oz : -oz;
+            }
+          }
+        }
+      }
+
         window._skyAlt = Math.max(landH, window._skyAlt - 0.7);
         if (window._skyAlt <= landH + 0.5) {
           window._skyAlt = 0;
@@ -4867,4 +4885,26 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
 })();
 </script>
 
+<script>
+  setInterval(() => {
+    if (typeof state === 'undefined' || typeof myId === 'undefined' || !state.players[myId]) return;
+    if (window._skyAlt && window._skyAlt > 0) return;
+    const me = state.players[myId];
+    if (typeof obstacles !== 'undefined') {
+      for (const ob of obstacles) {
+        if (!ob.roofY || ob.roofY < 8) continue;
+        if ((window._myTankY || 0) < ob.roofY - 2.5) {
+          const dx = me.x - ob.x;
+          const dz = me.z - ob.z;
+          const ox = (ob.hw + 2.6) - Math.abs(dx);
+          const oz = (ob.hd + 2.6) - Math.abs(dz);
+          if (ox > 0 && oz > 0) {
+            if (ox < oz) me.x += dx >= 0 ? ox : -ox;
+            else me.z += dz >= 0 ? oz : -oz;
+          }
+        }
+      }
+    }
+  }, 20);
+</script>
 </body></html>
