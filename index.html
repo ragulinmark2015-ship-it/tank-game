@@ -143,6 +143,36 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
 
+<script>
+(function(){
+  window._busYaw = 0;
+  window._busPitch = 0.55;
+  let drag = false, lx = 0, ly = 0;
+
+  window.addEventListener('pointerdown', e => {
+    if (window._skyAlt > 0) { drag = true; lx = e.clientX; ly = e.clientY; }
+  });
+  window.addEventListener('pointerup', () => { drag = false; });
+  window.addEventListener('pointermove', e => {
+    if (!window._skyAlt || window._skyAlt <= 0) return;
+    if (drag) {
+      window._busYaw -= (e.clientX - lx) * 0.008;
+      window._busPitch = Math.max(0.1, Math.min(1.45, window._busPitch + (e.clientY - ly) * 0.007));
+      lx = e.clientX; ly = e.clientY;
+    }
+  });
+  // Также разрешаем крутить обзор клавишами A/D и стрелками влево/вправо/вверх/вниз прямо в автобусе!
+  window.addEventListener('keydown', e => {
+    if (!window._skyAlt || window._skyAlt <= 0) return;
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') window._busYaw += 0.12;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') window._busYaw -= 0.12;
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') window._busPitch = Math.min(1.45, window._busPitch + 0.08);
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') window._busPitch = Math.max(0.1, window._busPitch - 0.08);
+  });
+})();
+</script>
+
+
 <div id="zbHud" style="position:fixed;bottom:56px;left:50%;transform:translateX(-50%);z-index:260;display:flex;align-items:center;gap:12px;background:rgba(15,23,42,0.9);padding:5px 16px;border-radius:12px;border:2px solid #38bdf8;pointer-events:none;">
   <span style="color:#38bdf8;font-weight:900;font-size:12px;">🧪 ЩИТ: <b id="zbShield">0</b>/100</span>
   <span style="color:#facc15;font-weight:900;font-size:12px;">🔫 <b id="zbWeapon">АВТОМАТ</b></span>
@@ -2363,7 +2393,7 @@ function syncSceneAndCamera() {
       let pTargetY = (id === myId && window._skyAlt > 0) ? window._skyAlt : 0;
     if (pTargetY === 0 && typeof obstacles !== 'undefined') {
       for (const ob of obstacles) {
-        if (ob.roofY && Math.abs(p.x - ob.x) <= ob.hw + 2.0 && Math.abs(p.z - ob.z) <= ob.hd + 2.0) {
+        if (ob.roofY && Math.abs(p.x - ob.x) < ob.hw + 1.5 && Math.abs(p.z - ob.z) < ob.hd + 1.5) {
           if ((p._curY || 0) >= ob.roofY - 4.5 || (id === myId && window._justLandedRoof)) {
             pTargetY = Math.max(pTargetY, ob.roofY);
           }
@@ -3877,7 +3907,14 @@ setInterval(()=>{
       pm.visible = true;
       pm.position.set(me.x, window._skyAlt, me.z);
       if (typeof camera !== 'undefined') {
-        camera.position.set(me.x, window._skyAlt + 18, me.z + 26);
+        const yaw = window._busYaw || 0;
+        const pitch = window._busPitch || 0.55;
+        const dist = window._skyGliding ? 36 : 56;
+        camera.position.set(
+          me.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+          window._skyAlt + Math.sin(pitch) * dist + 6,
+          me.z + Math.cos(yaw) * Math.cos(pitch) * dist
+        );
         camera.lookAt(me.x, window._skyAlt, me.z);
       }
       if (window._skyAlt === 0) {
@@ -3958,7 +3995,7 @@ setInterval(()=>{
     g.rotation.y = Math.PI / 2;
     scene.add(g);
     realBus = g;
-    busPos = { x: -560, y: 310, z: (Math.random() - 0.5) * 140, active: true };
+    busPos = { x: -560, y: 310, z: 0, active: true };
   }
 
   // Переопределяем старт Королевской битвы: спавним Боевой Автобус и сажаем туда 15 ботов-игроков
