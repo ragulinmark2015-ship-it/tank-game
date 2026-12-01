@@ -142,6 +142,10 @@
   </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
 <body>
+<div id="fnTabs" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1300;display:flex;gap:6px;background:#0c1938;padding:5px;border-radius:10px;border:2px solid #38bdf8;"><button onclick="document.getElementById('fnBp').style.display='none'" style="background:#facc15;color:#000;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">🎮 ИГРАТЬ</button><button onclick="window.openBp()" style="background:#1e3a8a;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">⭐ БОЕВОЙ ПРОПУСК (<span id="bpL">1</span>)</button></div>
+<div id="fnBp" style="display:none;position:fixed;inset:0;z-index:1600;background:#020617;padding:60px 16px;flex-direction:column;align-items:center;color:#fff;overflow-y:auto;"><div style="max-width:600px;width:100%;background:#0f172a;border:2px solid #facc15;border-radius:14px;padding:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:10px;"><b style="color:#facc15;">⭐ БОЕВОЙ ПРОПУСК (10 УРОВНЕЙ)</b><button onclick="document.getElementById('fnBp').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:4px 10px;border-radius:6px;">✕</button></div><div id="bpGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;"></div></div></div>
+<div style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:265;display:flex;gap:8px;"><button onclick="window.mkBox()" style="background:#b45309;color:#fff;border:1px solid #fde047;padding:7px 12px;border-radius:8px;font-weight:900;">📦 БОКС [G]</button><button onclick="window.mkFloorUp()" style="background:#92400e;color:#fff;border:1px solid #fde047;padding:7px 12px;border-radius:8px;font-weight:900;">🟫 ПОЛ+ВВЕРХ [X]</button></div>
+<div id="vrScr" style="display:none;position:fixed;inset:0;z-index:2500;background:rgba(2,6,23,0.92);justify-content:center;align-items:center;flex-direction:column;color:#fff;text-align:center;"><div style="font-size:60px;">👑</div><h1 style="color:#facc15;margin:8px 0;">#1 КОРОЛЕВСКАЯ ПОБЕДА!</h1><button onclick="location.reload()" style="padding:12px 24px;background:#facc15;color:#000;font-weight:900;border:none;border-radius:8px;">В ЛОББИ ▶</button></div>
 
 <script>
 (function(){
@@ -396,7 +400,7 @@
           <option value="pvp">⚔️ КОРОЛЕВСКАЯ БИТВА (PvP)</option>
           <option value="story">📖 СЮЖЕТ: УЧИТЕЛЬНИЦА ИСТОРИИ</option>
         <option value="br">👑 КОРОЛЕВСКАЯ БИТВА (Буря + Возрождение)</option></select>
-        <div style="font-size:12px;color:#94a3b8;line-height:1.4;">1. Хост нажимает «Создать лобби».<br>2. Друзья жмут «Войти в лобби».<br>3. Все нажимают «ГОТОВ!», после чего начинается отсчёт 1-2-3-4!</div>
+        <div style="font-size:12px;color:#94a3b8;line-height:1.4;"><br><br></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button id="fnCreateBtn" style="padding:12px;background:#0ea5e9;font-size:15px;">СОЗДАТЬ ЛОББИ (ХОСТ)</button>
@@ -3706,7 +3710,7 @@ window.addEventListener('keydown', (e) => {
     if (alivePlayers > 0 && state.enemies && state.enemies.length === 0) {
       brWon = true;
       if (window.addCoins) window.addCoins(100);
-      alert('🏆 КОРОЛЕВСКАЯ ПОБЕДА (#1)! Вы последний выживший в городе! Награда: +100🪙');
+      if(window.showVR)window.showVR();
       clearBrObjects(); if(typeof enemyMeshes!=='undefined'){for(const id in enemyMeshes){scene.remove(enemyMeshes[id]);delete enemyMeshes[id];}}
     }
   }, 33);
@@ -4600,4 +4604,13 @@ setInterval(()=>{
 })();
 </script>
 
+<script>(function(){
+let xp=Number(localStorage.getItem('fn_xp')||100);const walls=[],wm=new THREE.MeshStandardMaterial({color:0xb45309});
+window.openBp=()=>{const l=Math.min(10,Math.floor(xp/100)+1);document.getElementById('bpL').textContent=l;document.getElementById('bpGrid').innerHTML=[1,2,3,4,5,6,7,8,9,10].map(i=>`<div style="background:#1e293b;border:2px solid ${xp>=(i-1)*100?'#facc15':'#334155'};padding:8px;border-radius:8px;text-align:center;"><b>Ур.${i}</b><div style="font-size:24px;">${i===10?'👑':i%2?'🪙':'🤖'}</div><small>${xp>=(i-1)*100?'✔':'🔒'}</small></div>`).join('');document.getElementById('fnBp').style.display='flex';};
+window.mkBox=()=>{if(!state.players[myId])return;const p=state.players[myId],y=Math.round((window._myTankY||0)/6)*6,gx=Math.round(p.x/8)*8,gz=Math.round(p.z/8)*8;[[gx,y+3,gz-4.2,8.5,6,0.7,4.2,0.8],[gx,y+3,gz+4.2,8.5,6,0.7,4.2,0.8],[gx-4.2,y+3,gz,0.7,6,8.5,0.8,4.2],[gx+4.2,y+3,gz,0.7,6,8.5,0.8,4.2],[gx,y+6.2,gz,8.5,0.5,8.5,0,0]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a[3],a[4],a[5]),wm);m.position.set(a[0],a[1],a[2]);scene.add(m);let ob=a[6]>0?{x:a[0],z:a[2],hw:a[6],hd:a[7],roofY:y+6}:null;if(ob)obstacles.push(ob);walls.push({x:a[0],z:a[2],hw:a[3]/2+0.5,hd:a[5]/2+0.5,hp:100,m,ob});});};
+window.mkFloorUp=()=>{if(!state.players[myId])return;const p=state.players[myId],ny=Math.round((window._myTankY||0)/6)*6+6,gx=Math.round(p.x/8)*8,gz=Math.round(p.z/8)*8;const m=new THREE.Mesh(new THREE.BoxGeometry(8.5,0.5,8.5),wm);m.position.set(gx,ny-0.25,gz);scene.add(m);obstacles.push({x:gx,z:gz,hw:4.2,hd:4.2,roofY:ny});p._onRoofY=ny;p._curY=ny;window._myTankY=ny;};
+window.addEventListener('keydown',e=>{if(document.activeElement.tagName==='INPUT')return;if(e.code==='KeyG')window.mkBox();if(e.code==='KeyX')window.mkFloorUp();});
+setInterval(()=>{if(typeof state==='undefined'||!state.bullets)return;for(let i=state.bullets.length-1;i>=0;i--){const b=state.bullets[i];for(let j=walls.length-1;j>=0;j--){const w=walls[j];if(Math.abs(b.x-w.x)<w.hw&&Math.abs(b.z-w.z)<w.hd){w.hp-=35;state.bullets.splice(i,1);if(w.hp<=0){scene.remove(w.m);if(w.ob)obstacles.splice(obstacles.indexOf(w.ob),1);walls.splice(j,1);}break;}}}},16);
+window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250;localStorage.setItem('fn_xp',xp);};
+})();</script>
 </body></html>
