@@ -902,7 +902,7 @@ function buildGiantBrCity() {
   if (grid) { scene.remove(grid); grid = null; }
 
   // 3 гигантских биома-карты 2000x2000м: 0 = Мегаполис + Старая Европа, 1 = Кибер-Неон Сити 2077, 2 = Пустынный Каньон и База
-  const biome = Math.floor(Math.random() * 3);
+  const biome = 1;
   const biomeNames = ['🏙️ МЕГАПОЛИС + СТАРАЯ ЕВРОПА (2000м)', '🌃 КИБЕР-НЕОН СИТИ 2077 (2000м)', '🏜️ ПУСТЫННЫЙ КАНЬОН И БАЗА (2000м)'];
   if (window.showToast) setTimeout(() => window.showToast('🗺️ КАРТА: ' + biomeNames[biome]), 400);
 
@@ -999,6 +999,13 @@ function buildGiantBrCity() {
       });
     });
   }
+
+  
+  window._cyberCitizens=[]; window._flyingCars=[];
+  const jc=[0x00f0ff,0xff007f,0xfacc15,0xa855f7,0x22c55e];
+  [-300,0,300].forEach(p=>{const t=new THREE.Mesh(new THREE.BoxGeometry(45,1.5,1.5),new THREE.MeshBasicMaterial({color:0x00f0ff}));t.position.set(0,22,p);scene.add(t);mapMeshes.push(t);});
+  for(let i=0;i<35;i++){const g=new THREE.Group(),l1=new THREE.Mesh(new THREE.BoxGeometry(0.45,1.4,0.45),new THREE.MeshStandardMaterial({color:0x0f172a})),l2=l1.clone();l1.position.set(-0.3,0.7,0);l2.position.set(0.3,0.7,0);const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.6,0.7),new THREE.MeshStandardMaterial({color:jc[i%5],emissive:jc[i%5],emissiveIntensity:0.4}));b.position.y=2.2;const h=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.85,0.85),new THREE.MeshStandardMaterial({color:0xfde68a}));h.position.y=3.45;g.add(l1,l2,b,h);const ax=i%2===0,ln=[-325,-275,-25,25,275,325][i%6],sc=((i*97)%1200)-600;g.position.set(ax?sc:ln,0,ax?ln:sc);scene.add(g);mapMeshes.push(g);window._cyberCitizens.push({m:g,l1,l2,ax,d:i%3?-1:1,s:0.25,ph:i});}
+  for(let i=0;i<12;i++){const fg=new THREE.Mesh(new THREE.BoxGeometry(3.8,1.2,7.6),new THREE.MeshBasicMaterial({color:i%2?0x00f0ff:0xff007f}));const ax=i%2===0,rl=[-300,0,300][i%3];fg.position.set(ax?-600:rl,34+(i%4)*14,ax?rl:-600);if(ax)fg.rotation.y=Math.PI/2;scene.add(fg);mapMeshes.push(fg);window._flyingCars.push({m:fg,ax,d:i%3?-1:1,s:2.1});}
 
   // Внешние границы карты 2000x2000 (-980 .. +980)
   addBox(0, 980, 1980, 8, 16, 0x1e293b); addBox(0, -980, 1980, 8, 16, 0x1e293b);
@@ -2791,13 +2798,17 @@ function syncSceneAndCamera() {
     }
   }
 
+  
+  if(window._cyberCitizens)for(const c of window._cyberCitizens){c.ph+=0.18;c.l1.rotation.x=Math.sin(c.ph)*0.55;c.l2.rotation.x=-Math.sin(c.ph)*0.55;if(c.ax){c.m.position.x+=c.d*c.s;if(Math.abs(c.m.position.x)>850)c.d*=-1;}else{c.m.position.z+=c.d*c.s;if(Math.abs(c.m.position.z)>850)c.d*=-1;}}
+  if(window._flyingCars)for(const f of window._flyingCars){if(f.ax){f.m.position.x+=f.d*f.s;if(Math.abs(f.m.position.x)>900)f.d*=-1;}else{f.m.position.z+=f.d*f.s;if(Math.abs(f.m.position.z)>900)f.d*=-1;}}
+
   /* --- Камера и полёт на 400м в Королевской битве --- */
   const myTank = myId ? tankMeshes[myId] : null;
   if (myTank) {
     if (typeof window._applySkyRender === 'function') window._applySkyRender();
     tmpVec.copy(camOffset).applyQuaternion(myTank.quaternion).add(myTank.position);
     camera.position.lerp(tmpVec, 0.18);if(camShake>0.01){camera.position.x+=(Math.random()-0.5)*camShake;camera.position.y+=(Math.random()-0.5)*camShake;camShake*=0.85;}if(camShake>0.01){camera.position.x+=(Math.random()-0.5)*camShake;camera.position.y+=(Math.random()-0.5)*camShake;camShake*=0.85;}
-    camera.position.y = myTank.position.y + 26; camera.lookAt(myTank.position.x, myTank.position.y + 2.0, myTank.position.z);
+    camera.position.y = myTank.position.y + 7.5; tmpVec.set(0, 3.2, -16).applyQuaternion(myTank.quaternion).add(myTank.position); camera.lookAt(tmpVec);
   } else {
     camera.position.lerp(new THREE.Vector3(0, 45, 60), 0.05);
     camera.lookAt(0, 0, 0);
