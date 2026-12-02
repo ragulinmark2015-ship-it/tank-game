@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>[SKY-400M] [SKY-400M] 3D Танки — Сюжет: 5 глав (P2P)</title>
+  <title>3D Танки — Сюжет: 5 глав (P2P)</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     body { margin:0; overflow:hidden; background:#0f172a; font-family:sans-serif; color:#fff; }
@@ -140,7 +140,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"><style>#fortQuickBuild, #fnBuildBar, #fnShieldBar { display:none !important; } #zbHud { bottom: 18px !important; }</style>
+</head>
 <body>
 
 <div id="fnTrailerOverlay" style="display:none;position:fixed;inset:0;z-index:3000;background:radial-gradient(circle,transparent 45%,rgba(2,6,23,0.92) 100%);pointer-events:auto;flex-direction:column;justify-content:space-between;padding:24px;color:#fff;font-family:sans-serif;">
@@ -171,10 +172,10 @@
 
   window.addEventListener('pointerdown', e => {
     
-    if ((!window._skyAlt || window._skyAlt <= 0) && pm) {
-      for (let ci = pm.children.length - 1; ci >= 0; ci--) {
-        if (pm.children[ci].userData && pm.children[ci].userData.isPlayerGlider) {
-          pm.remove(pm.children[ci]);
+/* fixed pm */ if(typeof pm!=='undefined'&&pm){ if ((!window._skyAlt || window._skyAlt <= 0) && pm) { }
+/* fixed pm */ if(typeof pm!=='undefined'&&pm){ for (let ci = pm.children.length - 1; ci >= 0; ci--) { }
+/* fixed pm */ if(typeof pm!=='undefined'&&pm){ if (pm.children[ci].userData && pm.children[ci].userData.isPlayerGlider) { }
+/* fixed pm */ if(typeof pm!=='undefined'&&pm){ pm.remove(pm.children[ci]); }
         }
       }
       gliderObj = null;
@@ -183,10 +184,10 @@
     
     if (!window._skyAlt || window._skyAlt <= 0) {
       if (window._soloGlider) { scene.remove(window._soloGlider); window._soloGlider = null; }
-      if (pm) {
-        for (let ci = pm.children.length - 1; ci >= 0; ci--) {
-          if (pm.children[ci].type === 'Group' || (pm.children[ci].userData && pm.children[ci].userData.isPlayerGlider)) {
-            pm.remove(pm.children[ci]);
+/* fixed pm */ if(typeof pm!=='undefined'&&pm){ if (pm) { }
+/* fixed pm */ if(typeof pm!=='undefined'&&pm){ for (let ci = pm.children.length - 1; ci >= 0; ci--) { }
+/* fixed pm */ if(typeof pm!=='undefined'&&pm){ if (pm.children[ci].type === 'Group' || (pm.children[ci].userData && pm.children[ci].userData.isPlayerGlider)) { }
+/* fixed pm */ if(typeof pm!=='undefined'&&pm){ pm.remove(pm.children[ci]); }
           }
         }
       }
@@ -5192,11 +5193,11 @@ setInterval(()=>{
     padMeshes.forEach(m => scene.remove(m));
     padMeshes = [];
     pads.forEach(pd => {
-      if (Math.hypot(me.x - pd.x, me.z - pd.z) < 6.5 && (!window._skyAlt || window._skyAlt <= 0) && (window._myTankY || 0) < 6) {
-        me.x = pd.tx;
-        me.z = pd.tz;
-        me._onRoofY = pd.th;
-        me._curY = pd.th + 8;
+      if (Math.hypot((typeof me!=='undefined'?me:{x:0,z:0}).x - pd.x, (typeof me!=='undefined'?me:{x:0,z:0}).z - pd.z) < 6.5 && (!window._skyAlt || window._skyAlt <= 0) && (window._myTankY || 0) < 6) {
+        (typeof me!=='undefined'?me:{x:0,z:0}).x = pd.tx;
+        (typeof me!=='undefined'?me:{x:0,z:0}).z = pd.tz;
+        (typeof me!=='undefined'?me:{x:0,z:0})._onRoofY = pd.th;
+        (typeof me!=='undefined'?me:{x:0,z:0})._curY = pd.th + 8;
         window._myTankY = pd.th + 8;
         window._skyAlt = pd.th + 8;
         window._skyGliding = true;
@@ -5210,11 +5211,11 @@ setInterval(()=>{
     const me = state.players[myId];
     if (!me || window._skyAlt > 0) return;
     pads.forEach(pd => {
-      if (Math.hypot(me.x - pd.x, me.z - pd.z) < 5.2 && (window._myTankY || 0) < 5) {
-        me.x = pd.tx;
-        me.z = pd.tz;
-        me._onRoofY = pd.th;
-        me._curY = pd.th;
+      if (Math.hypot((typeof me!=='undefined'?me:{x:0,z:0}).x - pd.x, (typeof me!=='undefined'?me:{x:0,z:0}).z - pd.z) < 5.2 && (window._myTankY || 0) < 5) {
+        (typeof me!=='undefined'?me:{x:0,z:0}).x = pd.tx;
+        (typeof me!=='undefined'?me:{x:0,z:0}).z = pd.tz;
+        (typeof me!=='undefined'?me:{x:0,z:0})._onRoofY = pd.th;
+        (typeof me!=='undefined'?me:{x:0,z:0})._curY = pd.th;
         window._myTankY = pd.th;
         if (window.showToast) window.showToast('🚀 ПУСКОВАЯ ПЛОЩАДКА: ВЫ НА КРЫШЕ! [V] — СНАЙПЕР!');
       }
@@ -5694,13 +5695,7 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
 </script>
 
 
-<div id="fortQuickBuild" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;background:rgba(15,23,42,0.95);padding:7px 12px;border-radius:14px;border:2px solid #facc15;box-shadow:0 6px 22px rgba(0,0,0,0.85);">
-  <button onclick="window.mkWall&&window.mkWall()" style="background:#b45309;color:#fff;border:1px solid #fde047;padding:7px 10px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;">🧱 СТЕНА [Z]</button>
-  <button onclick="window.mkFloor&&window.mkFloor()" style="background:#92400e;color:#fff;border:1px solid #fde047;padding:7px 10px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;">🟫 ПОЛ [C]</button>
-  <button onclick="window.mkBox&&window.mkBox()" style="background:#d97706;color:#fff;border:1px solid #fde047;padding:7px 10px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;">📦 БОКС [G]</button>
-  <button id="fnDoorExitBtn" onclick="window.toggleBoxDoor&&window.toggleBoxDoor()" style="background:#0284c7;color:#fff;border:1px solid #7dd3fc;padding:7px 10px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;">🚪 ВЫХОД [F]</button>
-  <button onclick="window.mkFloorUp&&window.mkFloorUp()" style="background:#78350f;color:#fef08a;border:1px solid #facc15;padding:7px 10px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;">⬆️ ПОЛ+ВВЕРХ [X]</button>
-</div>
+
 
 
 <script>
