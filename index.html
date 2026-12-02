@@ -4907,4 +4907,26 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
     }
   }, 20);
 </script>
+<script>
+
+  setInterval(() => {
+    if (!window._skyAlt || window._skyAlt <= 0) {
+      if (window._soloGlider) {
+        window._soloGlider.visible = false;
+        if (typeof scene !== 'undefined') scene.remove(window._soloGlider);
+        window._soloGlider = null;
+      }
+      if (typeof tankMeshes !== 'undefined' && typeof myId !== 'undefined' && tankMeshes[myId]) {
+        const tm = tankMeshes[myId];
+        for (let i = tm.children.length - 1; i >= 0; i--) {
+          const ch = tm.children[i];
+          if (ch.type === 'Group' || (ch.userData && (ch.userData.isPlayerGlider || ch.userData.isGlider))) {
+            tm.remove(ch);
+          }
+        }
+      }
+    }
+  }, 50);
+
+</script>
 </body></html>
