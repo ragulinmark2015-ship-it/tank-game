@@ -146,7 +146,7 @@
 <div id="fnTrailerOverlay" style="display:none;position:fixed;inset:0;z-index:3000;background:radial-gradient(circle,transparent 45%,rgba(2,6,23,0.92) 100%);pointer-events:auto;flex-direction:column;justify-content:space-between;padding:24px;color:#fff;font-family:sans-serif;">
   <div style="display:flex;justify-content:space-between;align-items:center;">
     <span style="background:#ef4444;padding:4px 12px;border-radius:6px;font-weight:900;font-size:12px;letter-spacing:2px;">● REC // ТРЕЙЛЕР СЕЗОНА</span>
-    <button onclick="window.stopPromoTrailer()" style="background:rgba(15,23,42,0.9);color:#facc15;border:2px solid #facc15;padding:8px 16px;border-radius:10px;font-weight:900;cursor:pointer;">ПРОПУСТИТЬ ТРЕЙЛЕР ✕</button>
+    <button onclick="window.stopPromoTrailer()" style="background:rgba(15,23,42,0.9);color:#facc15;border:2px solid #facc15;padding:8px 16px;border-radius:10px;font-weight:900;cursor:pointer;">ПРОПУСТИТЬ ⏭</button>
   </div>
   <div id="trailerCaptionBox" style="text-align:center;margin-bottom:48px;transition:all 0.4s;">
     <div id="trailerSub" style="font-size:15px;font-weight:900;color:#38bdf8;letter-spacing:4px;text-transform:uppercase;">СЕЗОН 1 // ТАНКОВАЯ БУРЯ</div>
@@ -158,7 +158,7 @@
 <canvas id="miniRadar" width="130" height="130" style="position:fixed;top:52px;left:14px;z-index:88;border-radius:50%;background:rgba(2,6,23,0.82);border:2px solid #38bdf8;box-shadow:0 0 15px rgba(56,189,248,0.35);"></canvas>
 <button id="ultBtn" onclick="window.triggerTankUlt&&window.triggerTankUlt()" style="position:fixed;bottom:108px;right:22px;z-index:255;padding:12px 16px;border-radius:50px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:13px;border:2px solid #fef08a;box-shadow:0 0 16px rgba(245,158,11,0.6);cursor:pointer;">⚡ УЛЬТА [E]</button>
 
-<div id="fnTabs" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1300;display:flex;gap:6px;background:#0c1938;padding:5px;border-radius:10px;border:2px solid #38bdf8;"><button onclick="document.getElementById('fnBp').style.display='none'" style="background:#facc15;color:#000;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">🎮 ИГРАТЬ</button><button onclick="window.openBp()" style="background:#1e3a8a;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">⭐ БОЕВОЙ ПРОПУСК (<span id="bpL">1</span>)</button><button onclick="window.playPromoTrailer()" style="background:#0284c7;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:900;cursor:pointer;">🎬 СНЯТЬ ПРОМО-ВИДЕО</button></div>
+<div id="fnTabs" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1300;display:flex;gap:6px;background:#0c1938;padding:5px;border-radius:10px;border:2px solid #38bdf8;"><button onclick="document.getElementById('fnBp').style.display='none'" style="background:#facc15;color:#000;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">🎮 ИГРАТЬ</button><button onclick="window.openBp()" style="background:#1e3a8a;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">⭐ БОЕВОЙ ПРОПУСК (<span id="bpL">1</span>)</button></div>
 <div id="fnBp" style="display:none;position:fixed;inset:0;z-index:1600;background:#020617;padding:60px 16px;flex-direction:column;align-items:center;color:#fff;overflow-y:auto;"><div style="max-width:600px;width:100%;background:#0f172a;border:2px solid #facc15;border-radius:14px;padding:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:10px;"><b style="color:#facc15;">⭐ БОЕВОЙ ПРОПУСК (10 УРОВНЕЙ)</b><button onclick="document.getElementById('fnBp').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:4px 10px;border-radius:6px;">✕</button></div><div id="bpGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;"></div></div></div>
 <div style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:265;display:flex;gap:8px;"><button onclick="window.mkBox()" style="background:#b45309;color:#fff;border:1px solid #fde047;padding:7px 12px;border-radius:8px;font-weight:900;">📦 БОКС [G]</button><button onclick="window.toggleBoxDoor()" style="background:#0284c7;color:#fff;border:1px solid #7dd3fc;padding:7px 12px;border-radius:8px;font-weight:900;">🚪 ВЫХОД [F]</button><button onclick="window.mkFloorUp()" style="background:#92400e;color:#fff;border:1px solid #fde047;padding:7px 12px;border-radius:8px;font-weight:900;">🟫 ПОЛ+ВВЕРХ [X]</button></div>
 <div id="vrScr" style="display:none;position:fixed;inset:0;z-index:2500;background:rgba(2,6,23,0.92);justify-content:center;align-items:center;flex-direction:column;color:#fff;text-align:center;"><div style="font-size:60px;">👑</div><h1 style="color:#facc15;margin:8px 0;">#1 КОРОЛЕВСКАЯ ПОБЕДА!</h1><button onclick="location.reload()" style="padding:12px 24px;background:#facc15;color:#000;font-weight:900;border:none;border-radius:8px;">В ЛОББИ ▶</button></div>
@@ -5466,4 +5466,88 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
   }, 50);
 
 </script>
+
+<!-- Лента новостей в стиле Fortnite в лобби -->
+<div id="fnNewsWidget" style="position:fixed;bottom:18px;left:18px;z-index:1250;width:310px;background:rgba(12,25,56,0.92);border:2px solid #38bdf8;border-radius:14px;overflow:hidden;box-shadow:0 8px 25px rgba(0,0,0,0.65);font-family:sans-serif;color:#fff;">
+  <div id="fnNewsBanner" style="height:86px;background:linear-gradient(135deg,#0284c7,#1e3a8a);padding:12px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;">
+    <span style="position:absolute;top:8px;left:10px;background:#facc15;color:#020617;font-size:10px;font-weight:900;padding:2px 8px;border-radius:4px;letter-spacing:1px;">НОВОСТИ СЕЗОНА</span>
+    <div id="fnNewsTitle" style="font-size:15px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,0.8);">СЕЗОН 1: ТАНКОВАЯ БУРЯ</div>
+  </div>
+  <div style="padding:10px 12px;background:#0f172a;">
+    <div id="fnNewsDesc" style="font-size:12px;color:#cbd5e1;line-height:1.35;min-height:34px;">Высаживайся с Боевого Автобуса на 3 огромные карты: Киберпанк, Европа и Египет!</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+      <div id="fnNewsDots" style="display:flex;gap:5px;">
+        <span onclick="window.setFnNews(0)" style="width:18px;height:5px;border-radius:3px;background:#facc15;cursor:pointer;"></span>
+        <span onclick="window.setFnNews(1)" style="width:18px;height:5px;border-radius:3px;background:#334155;cursor:pointer;"></span>
+        <span onclick="window.setFnNews(2)" style="width:18px;height:5px;border-radius:3px;background:#334155;cursor:pointer;"></span>
+      </div>
+      <button onclick="window.nextFnNews()" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:900;cursor:pointer;">ДАЛЕЕ ▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const NEWS_ITEMS = [
+    {
+      title: 'СЕЗОН 1: ТАНКОВАЯ БУРЯ',
+      desc: 'Высаживайся с Боевого Автобуса на 3 огромные карты: Киберпанк 2077, Европа и Древний Египет!',
+      grad: 'linear-gradient(135deg,#0284c7,#1e3a8a)'
+    },
+    {
+      title: 'БОЕВОЙ ПРОПУСК (10 УРОВНЕЙ)',
+      desc: 'Зарабатывай 20 000 XP за уровень в матчах, открывай монеты и легендарный скин Золотого Короля!',
+      grad: 'linear-gradient(135deg,#b45309,#78350f)'
+    },
+    {
+      title: 'СНАЙПЕР 360° И ПИРАМИДЫ',
+      desc: 'Заезжай по ступеням на вершину Египетских пирамид и стреляй с прицела [V] на 360 градусов!',
+      grad: 'linear-gradient(135deg,#7e22ce,#3b0764)'
+    }
+  ];
+  let newsIdx = 0;
+
+  window.setFnNews = function(i) {
+    newsIdx = i % NEWS_ITEMS.length;
+    const item = NEWS_ITEMS[newsIdx];
+    const ban = document.getElementById('fnNewsBanner');
+    const tit = document.getElementById('fnNewsTitle');
+    const desc = document.getElementById('fnNewsDesc');
+    const dots = document.getElementById('fnNewsDots');
+    if (ban) ban.style.background = item.grad;
+    if (tit) tit.textContent = item.title;
+    if (desc) desc.textContent = item.desc;
+    if (dots) {
+      Array.from(dots.children).forEach((d, idx) => {
+        d.style.background = idx === newsIdx ? '#facc15' : '#334155';
+      });
+    }
+  };
+  window.nextFnNews = function() { window.setFnNews(newsIdx + 1); };
+
+  // Автопереключение ленты новостей каждые 5 секунд и скрытие виджета во время боя
+  setInterval(() => {
+    window.nextFnNews();
+  }, 5000);
+
+  setInterval(() => {
+    const nw = document.getElementById('fnNewsWidget');
+    const lob = document.getElementById('fnLobby');
+    if (!nw) return;
+    const inLobby = lob && lob.style.display !== 'none' && !window._promoActive;
+    nw.style.display = inLobby ? 'block' : 'none';
+  }, 250);
+
+  // Автоматический запуск вступительного трейлера при открытии страницы (с кнопкой ПРОПУСТИТЬ ⏭)
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      if (typeof window.playPromoTrailer === 'function' && !window._introShown) {
+        window._introShown = true;
+        window.playPromoTrailer();
+      }
+    }, 500);
+  });
+})();
+</script>
+
 </body></html>
