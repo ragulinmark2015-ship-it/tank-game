@@ -3083,49 +3083,132 @@ function syncSceneAndCamera() {
 
   
   if (window._promoActive) {
-    if (!window._promoStartTime) window._promoStartTime = performance.now();
-    const elapsed = (performance.now() - window._promoStartTime) / 1000;
-    _promoAng += 0.018;
+    const el = (performance.now() - window._promoStartTime) / 1000;
+    const subEl = document.getElementById('trailerSub');
+    const titEl = document.getElementById('trailerTitle');
 
-    if (elapsed < 3.8) {
-      // СЦЕНА 1: Полёт в небе на высоте 220м с Боевым Автобусом
-      camera.position.set(-220 + elapsed * 75, 225, 48);
-      camera.lookAt(-180 + elapsed * 75, 210, 0);
-    } else if (elapsed < 7.6) {
-      // СЦЕНА 2: Пролёт низко по неоновому Киберпанк-проспекту мимо людей и машин
-      const t2 = elapsed - 3.8;
-      camera.position.set(-180 + t2 * 95, 16, 18);
-      camera.lookAt(-110 + t2 * 95, 12, 0);
-    } else if (elapsed < 11.4) {
-      // СЦЕНА 3: Вид с крыши небоскрёба на перестрелку и стройку боксов внизу
-      const t3 = elapsed - 7.6;
-      camera.position.set(100 + Math.cos(t3 * 1.4) * 35, 68, 100 + Math.sin(t3 * 1.4) * 35);
-      camera.lookAt(0, 8, 0);
-    } else {
-      // СЦЕНА 4: Крупный план танковой дуэли и взрывов в центре арены
-      const t4 = elapsed - 11.4;
-      camera.position.set(Math.cos(t4 * 2.2) * 65, 26, Math.sin(t4 * 2.2) * 65);
-      camera.lookAt(0, 4, 0);
+    // СЦЕНА 1 (0..4с): ВЫСАДКА С БОЕВОГО АВТОБУСА НА ДЕЛЬТАПЛАНЕ
+    if (el < 4.0) {
+      if (window._promoStage !== 0) {
+        window._promoStage = 0;
+        buildForcedBiome(0);
+        if (subEl) subEl.textContent = 'TANK ROYALE // СЕЗОН 1';
+        if (titEl) titEl.textContent = 'ВЫСАДКА С БОЕВОГО АВТОБУСА';
+        if (_promoHeroTank) scene.remove(_promoHeroTank);
+        _promoHeroTank = typeof createEnemyTank3D === 'function' ? createEnemyTank3D(0x38bdf8) : new THREE.Group();
+        if (_promoGlider) scene.remove(_promoGlider);
+        _promoGlider = new THREE.Mesh(new THREE.BoxGeometry(12, 0.35, 4.5), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+        scene.add(_promoGlider);
+      }
+      const dropY = Math.max(55, 200 - el * 35);
+      const tx = -120 + el * 45;
+      _promoHeroTank.position.set(tx, dropY, 0);
+      _promoHeroTank.rotation.y = -Math.PI / 2;
+      _promoGlider.position.set(tx, dropY + 5.2, 0);
+      camera.position.set(tx - 26, dropY + 12, 24);
+      camera.lookAt(tx + 10, dropY - 4, 0);
     }
-
-    // Активная перестрелка и взрывы в кадре
-    if (state.enemies && state.enemies.length > 0 && Math.random() < 0.45) {
-      const shooter = state.enemies[Math.floor(Math.random() * state.enemies.length)];
-      if (shooter) {
-        shooter.rotY += (Math.random() - 0.5) * 0.5;
-        state.bullets.push({
-          id: Math.random(),
-          x: shooter.x - Math.sin(shooter.rotY) * 4,
-          z: shooter.z - Math.cos(shooter.rotY) * 4,
-          vx: -Math.sin(shooter.rotY) * 2.3,
-          vz: -Math.cos(shooter.rotY) * 2.3,
-          owner: 'PROMO',
-          enemy: false,
-          life: 65
+    // СЦЕНА 2 (4..8с): КАМПАНИЯ И ЭПИЧЕСКИЕ БОССЫ
+    else if (el < 8.0) {
+      const t2 = el - 4.0;
+      if (window._promoStage !== 1) {
+        window._promoStage = 1;
+        if (_promoGlider) { scene.remove(_promoGlider); _promoGlider = null; }
+        if (subEl) subEl.textContent = 'РЕЖИМ КАМПАНИИ И ВЫЖИВАНИЯ';
+        if (titEl) titEl.textContent = 'СРАЖАЙСЯ С ОГРОМНЫМИ БОССАМИ';
+        _promoHeroTank.position.set(0, 0, 32);
+        _promoHeroTank.rotation.y = 0;
+        // Создаём гигантского 3D-Босса напротив игрока!
+        const boss = typeof createEnemyTank3D === 'function' ? createEnemyTank3D(0xef4444) : new THREE.Group();
+        boss.scale.set(3.4, 3.4, 3.4);
+        boss.position.set(0, 0, -28);
+        boss.rotation.y = Math.PI;
+        scene.add(boss);
+        _promoBoxMeshes.push(boss);
+      }
+      camera.position.set(Math.sin(t2 * 1.2) * 32, 16, 52);
+      camera.lookAt(0, 7, -10);
+      if (Math.random() < 0.45) {
+        state.bullets.push({ id: Math.random(), x: 0, z: 24, vx: (Math.random()-0.5)*0.6, vz: -2.8, owner: 'PROMO', enemy: false, life: 40 });
+        if (typeof spawnExplosion3D === 'function') spawnExplosion3D((Math.random()-0.5)*16, -22, 0xef4444);
+      }
+    }
+    // СЦЕНА 3 (8..12с): КИБЕРПАНК 2077 (ЛЮДИ, АЭРОМОБИЛИ И СТРОЙКА БОКСОВ)
+    else if (el < 12.0) {
+      const t3 = el - 8.0;
+      if (window._promoStage !== 2) {
+        window._promoStage = 2;
+        while (_promoBoxMeshes.length) scene.remove(_promoBoxMeshes.pop());
+        buildForcedBiome(1);
+        if (subEl) subEl.textContent = 'КИБЕРПАНК 2077 • ЛЮДИ • АЭРОМОБИЛИ';
+        if (titEl) titEl.textContent = 'СТРОЙ БОКСЫ В НЕОНОВОМ МЕГАПОЛИСЕ';
+        _promoHeroTank.position.set(0, 0, 15);
+        _promoHeroTank.rotation.y = 0;
+        const bm = new THREE.MeshStandardMaterial({ color: 0xd99b52, roughness: 0.7 });
+        [[0,3,10.5,9,6,0.7],[-4.5,3,15,0.7,6,9],[4.5,3,15,0.7,6,9]].forEach(b => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(b[3], b[4], b[5]), bm);
+          m.position.set(b[0], b[1], b[2]); scene.add(m); _promoBoxMeshes.push(m);
         });
-        if (Math.random() < 0.3 && typeof spawnExplosion3D === 'function') {
-          spawnExplosion3D(shooter.x + (Math.random()-0.5)*18, shooter.z + (Math.random()-0.5)*18, 0xf97316);
-        }
+      }
+      camera.position.set(Math.sin(t3 * 1.4) * 30, 14, 42);
+      camera.lookAt(0, 5, 0);
+      if (Math.random() < 0.35 && typeof spawnExplosion3D === 'function') {
+        spawnExplosion3D((Math.random()-0.5)*55, -25 - Math.random()*35, 0x00f0ff);
+      }
+    }
+    // СЦЕНА 4 (12..16с): ДРЕВНИЙ ЕГИПЕТ И СНАЙПЕР НА ВЕРШИНЕ ПИРАМИДЫ
+    else if (el < 16.0) {
+      const t4 = el - 12.0;
+      if (window._promoStage !== 3) {
+        window._promoStage = 3;
+        while (_promoBoxMeshes.length) scene.remove(_promoBoxMeshes.pop());
+        buildForcedBiome(2);
+        if (subEl) subEl.textContent = 'ДРЕВНИЙ ЕГИПЕТ • СФИНКС • ОАЗИС';
+        if (titEl) titEl.textContent = 'СНАЙПЕР 360° НА ВЕРШИНЕ ПИРАМИДЫ';
+        _promoHeroTank.position.set(-260, 72, -240);
+        _promoHeroTank.rotation.y = -Math.PI * 0.75;
+      }
+      camera.position.set(-275 + t4 * 7, 82, -218);
+      camera.lookAt(-180, 22, -180);
+      if (Math.random() < 0.35 && typeof spawnExplosion3D === 'function') {
+        spawnExplosion3D(-190 + (Math.random()-0.5)*45, -190 + (Math.random()-0.5)*45, 0xfacc15);
+      }
+    }
+    // СЦЕНА 5 (16..20с): СТАРАЯ ЕВРОПА, ФУРГОНЫ ВОЗРОЖДЕНИЯ И ФИОЛЕТОВАЯ БУРЯ
+    else if (el < 20.0) {
+      const t5 = el - 16.0;
+      if (window._promoStage !== 4) {
+        window._promoStage = 4;
+        buildForcedBiome(0);
+        if (subEl) subEl.textContent = 'КОРОЛЕВСКАЯ БИТВА • ОТРЯДЫ И REBOOT VAN';
+        if (titEl) titEl.textContent = 'СПАСАЙ ДРУЗЕЙ И УХОДИ ОТ БУРИ';
+        _promoHeroTank.position.set(0, 0, -340);
+        _promoHeroTank.rotation.y = Math.PI;
+        if (typeof spawnRebootVan === 'function') spawnRebootVan(18, -340);
+      }
+      camera.position.set(Math.sin(t5 * 1.5) * 34, 15, -310);
+      camera.lookAt(6, 5, -355);
+    }
+    // СЦЕНА 6 (20..24с): БОЕВОЙ ПРОПУСК, СКИНЫ И #1 КОРОЛЕВСКАЯ ПОБЕДА!
+    else {
+      const t6 = el - 20.0;
+      if (window._promoStage !== 5) {
+        window._promoStage = 5;
+        if (subEl) subEl.textContent = 'БОЕВОЙ ПРОПУСК • 10 УРОВНЕЙ И СКИНЫ';
+        if (titEl) titEl.textContent = '👑 #1 КОРОЛЕВСКАЯ ПОБЕДА!';
+        const paradeCols = [0x38bdf8, 0xfacc15, 0xa855f7, 0x22c55e, 0xef4444];
+        paradeCols.forEach((col, idx) => {
+          const tk = typeof createEnemyTank3D === 'function' ? createEnemyTank3D(col) : new THREE.Group();
+          tk.position.set((idx - 2) * 11, 0, 0);
+          tk.rotation.y = 0;
+          scene.add(tk);
+          _promoBoxMeshes.push(tk);
+        });
+      }
+      camera.position.set(Math.sin(t6 * 1.2) * 24, 11, 28);
+      camera.lookAt(0, 3, 0);
+      if (Math.random() < 0.45 && typeof spawnExplosion3D === 'function') {
+        spawnExplosion3D((Math.random()-0.5)*45, -15 - Math.random()*20, 0xfacc15);
       }
     }
     return;
