@@ -2615,17 +2615,16 @@ window.mkFloorUp = function() {
   const ny = curLevel + 6;
   const gx = Math.round(p.x / 8) * 8;
   const gz = Math.round(p.z / 8) * 8;
-  const m = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.45, 9.2), _fnWoodMat);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(14, 0.5, 14), _fnWoodMat);
   m.position.set(gx, ny - 0.25, gz);
   m.receiveShadow = true; m.castShadow = true;
   scene.add(m);
-  // Добавляем площадку только как крышу (isFloorOnly: true), чтобы стены не толкали танк вбок и он не застревал!
-  obstacles.push({ x: gx, z: gz, hw: 4.6, hd: 4.6, roofY: ny, isFloorOnly: true });
+  obstacles.push({ x: gx, z: gz, hw: 7.2, hd: 7.2, roofY: ny, isFloorOnly: true });
   p._onRoofY = ny;
   p._curY = ny;
   window._myTankY = ny;
   if (tankMeshes[myId]) tankMeshes[myId].position.y = ny;
-  if (window.showToast) window.showToast('🟫 ПОЛ ПОСТРОЕН — ВЫСОТА ' + ny + 'м!');
+  if (window.showToast) window.showToast('⬆️ ПОЛ ПОСТРОЕН — ВЫСОТА ' + ny + 'м (СВОБОДНЫЙ ХОД)!');
 };
 
 
