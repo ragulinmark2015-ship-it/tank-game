@@ -908,6 +908,16 @@ function createEnemyTank3D(colHex) {
   return g;
 }
 
+function addEuroHouse(x, z, w, d, h) {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 }));
+  wall.position.set(x, h / 2, z); wall.castShadow = true; wall.receiveShadow = true;
+  scene.add(wall); mapMeshes.push(wall);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 2.4, 2.2, d + 2.4), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.65 }));
+  roof.position.set(x, h + 1.1, z); roof.castShadow = true;
+  scene.add(roof); mapMeshes.push(roof);
+  obstacles.push({ x, z, hw: w / 2 + 0.8, hd: d / 2 + 0.8, roofY: h + 2.2 });
+}
+
 function buildGiantBrCity() {
   clearMap();
   cityCars.length = 0;
@@ -4053,7 +4063,7 @@ window.addEventListener('keydown', (e) => {
     const myNick = (prof && prof.nick) || 'Игрок';
     const names = new Set([...friends, ...Object.keys(onlineMap)]);
     if (typeof state !== 'undefined' && state.players) {
-      Object.values(state.players).forEach(pl => { if (pl.name) names.add(pl.name); });
+      Object.values(state.players).forEach(pl => { pl.inBus = false; pl.dropY = 320; pl.gliding = false; pl._curY = 0; pl._onRoofY = 0; });
     }
     names.delete(myNick);
 
@@ -4422,7 +4432,7 @@ window.addEventListener('keydown', (e) => {
     if (origInit) origInit();
     window.spawnBrChests();
     if (typeof state !== 'undefined') {
-      Object.values(state.players).forEach(pl => { pl.dropY = 55; });
+      Object.values(state.players).forEach(pl => { pl.inBus = false; pl.dropY = 320; pl.gliding = false; pl._curY = 0; pl._onRoofY = 0; });
     }
   };
 
@@ -4443,7 +4453,8 @@ window.addEventListener('keydown', (e) => {
         if (Math.hypot(pl.x - c.x, pl.z - c.z) < 6.5) {
           c.opened = true;
           if (chestMeshes[c.id]) { scene.remove(chestMeshes[c.id]); delete chestMeshes[c.id]; }
-          if (typeof window.openFortniteLootChest === 'function') { window.openFortniteLootChest(pl); } else if (false) {
+          const roll = Math.floor(Math.random() * 3);
+          if (typeof window.openFortniteLootChest === 'function') { window.openFortniteLootChest(pl); } else if (roll === 0) {
             pl.hp = Math.min(pl.maxHp + 50, pl.hp + 80);
             if (id === myId && window.showToast) window.showToast('🧰 +80 БРОНИ');
           } else if (roll === 1) {
@@ -4484,7 +4495,7 @@ const oldI=window.initBattleRoyale;
 window.initBattleRoyale=function(){
   if(oldI)oldI();
   if(typeof state!=='undefined'){
-    Object.values(state.players).forEach(p => { p.inBus = false; p.dropY = 320; p.gliding = false; });
+    Object.values(state.players).forEach(pl => { pl.inBus = false; pl.dropY = 320; pl.gliding = false; pl._curY = 0; pl._onRoofY = 0; });
     window.showToast('✈️ ВЫСОТА 400 М! ВЫБЕРИ МЕСТО И НАЖМИ [ПРОБЕЛ] ИЛИ [ОГОНЬ]!');
   }
 };
@@ -4628,7 +4639,7 @@ setInterval(()=>{
           me._onRoofY = landH;
           me._curY = landH;
           window._myTankY = landH;
-          if (gliderObj) { pm.remove(gliderObj); gliderObj = null; }
+          if (gliderObj) { if (typeof scene !== 'undefined') scene.remove(gliderObj); gliderObj = null; }
           if (window.showToast) window.showToast(landH > 0 ? '🏢 ПОСАДКА НА КРЫШУ (' + Math.round(landH) + 'м)!' : '💥 ПРИЗЕМЛЕНИЕ!');
         }
         if (!window._soloGlider) { window._soloGlider = buildGlider(); scene.add(window._soloGlider); }
@@ -4651,7 +4662,7 @@ setInterval(()=>{
       }
       if (window._skyAlt === 0) {
         window._skyGliding = false;
-        if (gliderObj) { pm.remove(gliderObj); gliderObj = null; }
+        if (gliderObj) { if (typeof scene !== 'undefined') scene.remove(gliderObj); gliderObj = null; }
         if (window.showToast) window.showToast('💥 ПРИЗЕМЛЕНИЕ! В БОЙ!');
       }
     }
@@ -5690,5 +5701,46 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
   <button id="fnDoorExitBtn" onclick="window.toggleBoxDoor&&window.toggleBoxDoor()" style="background:#0284c7;color:#fff;border:1px solid #7dd3fc;padding:7px 10px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;">🚪 ВЫХОД [F]</button>
   <button onclick="window.mkFloorUp&&window.mkFloorUp()" style="background:#78350f;color:#fef08a;border:1px solid #facc15;padding:7px 10px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;">⬆️ ПОЛ+ВВЕРХ [X]</button>
 </div>
+
+
+<script>
+(function(){
+  const EPIC_CHAPTERS = [
+    { ch: 1, title: 'ГЛАВА 1: ТРЕВОГА В МЕГАПОЛИСЕ', story: 'Вражеский авангард прорвал периметр центрального проспекта. Очисти квартал и защити штаб!', radio: '📻 ШТАБ: Враг на центральной площади! Держи строй и бей по броне!' },
+    { ch: 2, title: 'ГЛАВА 2: НОЧНОЙ ПЕРЕХВАТ', story: 'Разведка засекла колонну бронетехники у неоновых арок. Устрой засаду на перекрёстке.', radio: '📻 ШТАБ: Вижу тепловые сигнатуры за небоскрёбом — атакуй первым!' },
+    { ch: 3, title: 'ГЛАВА 3: СТАЛЬНОЙ КОЛЬЦО', story: 'Противник окружил площадь у фонтана. Прорви кольцо и уничтожь тяжёлые танки.', radio: '📻 ШТАБ: Они заходят с флангов! Используй ускорение и укрытия!' },
+    { ch: 4, title: 'ГЛАВА 4: ОХОТА НА РАЗВЕДЧИКОВ', story: 'Быстрые вражеские машины пытаются передать координаты базы. Перехвати их до рассвета.', radio: '📻 ШТАБ: Ни один враг не должен уйти за пределы сектора!' },
+    { ch: 5, title: 'ГЛАВА 5: БОСС — ЖЕЛЕЗНЫЙ КОМАНДИР', story: 'Командир вторжения лично вышел на площадь на сверхтяжёлом танке. Победи его в дуэли!', radio: '⚠️ ЖЕЛЕЗНЫЙ КОМАНДИР: Твоя броня не выдержит моего главного калибра!' },
+    { ch: 6, title: 'ГЛАВА 6: ЭКСПЕДИЦИЯ В ЕГИПЕТ', story: 'Следы вражеского реактора ведут к древним пирамидам. Зачисти подход к оазису.', radio: '📻 ШТАБ: Температура +48°C. Осторожно, враг прячется за барханами и кактусами!' },
+    { ch: 7, title: 'ГЛАВА 7: ТАЙНА СФИНКСА', story: 'У подножия Сфинкса развёрнут полевой лагерь противника. Уничтожь охрану артефакта.', radio: '📻 ШТАБ: Источник энергии прямо за статуей Сфинкса — зачищай периметр!' },
+    { ch: 8, title: 'ГЛАВА 8: СНАЙПЕРСКАЯ ВЫСОТА', story: 'Враг занял верхние ярусы пирамиды. Пробейся наверх и захвати контроль над долиной.', radio: '📻 ШТАБ: Займи вершину пирамиды — оттуда весь каньон как на ладони!' },
+    { ch: 9, title: 'ГЛАВА 9: ПЕСЧАНАЯ БУРЯ', story: 'Видимость падает, элитные отряды пустыни идут в контратаку со всех сторон.', radio: '📻 ШТАБ: Держи дистанцию и собирай аптечки на песке!' },
+    { ch: 10, title: 'ГЛАВА 10: БОСС — ХРАНИТЕЛЬ ПИРАМИД', story: 'Древний золотой дредноут пробудился у Великой Пирамиды. Сокруши его щиты!', radio: '⚠️ ХРАНИТЕЛЬ ПИРАМИД: Пески поглотят любого, кто приблизится к храму!' },
+    { ch: 11, title: 'ГЛАВА 11: ЛЕДЯНОЙ РУБЕЖ', story: 'Мы вышли к северной цитадели, где враг генерирует Фиолетовую Бурю.', radio: '📻 ШТАБ: Броня покрывается инеем, но мы в двух шагах от генератора Бури!' },
+    { ch: 12, title: 'ГЛАВА 12: ШТУРМ ЦИТАДЕЛИ', story: 'Тяжёлая гвардия охраняет внешний периметр базы. Пробей брешь в обороне.', radio: '📻 ШТАБ: Внимание, работают элитные стрелки — не стой на месте!' },
+    { ch: 13, title: 'ГЛАВА 13: РЕАКТОР БУРИ', story: 'Остался последний рубеж перед командным бункером. Уничтожь всех защитников.', radio: '📻 ШТАБ: Энергия Бури на пике! Осталось совсем немного!' },
+    { ch: 14, title: 'ГЛАВА 14: ПОСЛЕДНЯЯ ГВАРДИЯ', story: 'Лучшие асы противника брошены на защиту Императора. Покажи высший пилотаж.', radio: '📻 ШТАБ: Весь мир следит за этим боем — не отступай!' },
+    { ch: 15, title: 'ГЛАВА 15: ФИНАЛЬНЫЙ БОСС — ИМПЕРАТОР БУРИ', story: 'Решающая битва за спасение острова! Уничтожь флагман Императора Танковой Бури!', radio: '⚠️ ИМПЕРАТОР БУРИ: Я создал эту Бурю, и здесь твой путь закончится!' }
+  ];
+
+  // Обновляем тексты сюжетного окна перед стартом главы и выводим живые реплики по рации в бою!
+  setInterval(() => {
+    const curCh = Number(window.currentChapter || (typeof currentChapter !== 'undefined' ? currentChapter : 1)) || 1;
+    const data = EPIC_CHAPTERS[(curCh - 1) % EPIC_CHAPTERS.length];
+    if (!data) return;
+
+    const stTitle = document.getElementById('storyTitle');
+    const stText = document.getElementById('storyText');
+    if (stTitle && stTitle.textContent !== data.title) stTitle.textContent = data.title;
+    if (stText && stText.textContent !== data.story) stText.textContent = data.story;
+
+    // Показываем реплику по рации в начале каждой новой главы в режиме кампании
+    if (window.gameMode === 'story' && window._lastRadioCh !== curCh) {
+      window._lastRadioCh = curCh;
+      if (typeof window.showToast === 'function') window.showToast(data.radio);
+    }
+  }, 400);
+})();
+</script>
 
 </body></html>
