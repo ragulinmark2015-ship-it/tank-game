@@ -2754,6 +2754,17 @@ window.stopPromoTrailer = function() {
   if (lob) lob.style.display = 'flex';
 };
 
+
+window.window._promoGlider = null;
+window.window._promoHeroTank = null;
+window.window._promoBoxMeshes = [];
+window.buildForcedBiome = function(bIdx) {
+  const origRand = Math.random;
+  Math.random = () => (bIdx + 0.1) / 3;
+  if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
+  Math.random = origRand;
+};
+
 function syncSceneAndCamera() {
   /* --- Игроки --- */
   for (const id in tankMeshes) {
@@ -3090,20 +3101,20 @@ function syncSceneAndCamera() {
     if (el < 4.0) {
       if (window._promoStage !== 0) {
         window._promoStage = 0;
-        buildForcedBiome(0);
+        window.buildForcedBiome(0);
         if (subEl) subEl.textContent = 'TANK ROYALE // СЕЗОН 1';
         if (titEl) titEl.textContent = 'ВЫСАДКА С БОЕВОГО АВТОБУСА';
-        if (_promoHeroTank) scene.remove(_promoHeroTank);
-        _promoHeroTank = typeof createEnemyTank3D === 'function' ? createEnemyTank3D(0x38bdf8) : new THREE.Group();
-        if (_promoGlider) scene.remove(_promoGlider);
-        _promoGlider = new THREE.Mesh(new THREE.BoxGeometry(12, 0.35, 4.5), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-        scene.add(_promoGlider);
+        if (window._promoHeroTank) scene.remove(window._promoHeroTank);
+        window._promoHeroTank = typeof createEnemyTank3D === 'function' ? createEnemyTank3D(0x38bdf8) : new THREE.Group();
+        if (window._promoGlider) scene.remove(window._promoGlider);
+        window._promoGlider = new THREE.Mesh(new THREE.BoxGeometry(12, 0.35, 4.5), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+        scene.add(window._promoGlider);
       }
       const dropY = Math.max(55, 200 - el * 35);
       const tx = -120 + el * 45;
-      _promoHeroTank.position.set(tx, dropY, 0);
-      _promoHeroTank.rotation.y = -Math.PI / 2;
-      _promoGlider.position.set(tx, dropY + 5.2, 0);
+      window._promoHeroTank.position.set(tx, dropY, 0);
+      window._promoHeroTank.rotation.y = -Math.PI / 2;
+      window._promoGlider.position.set(tx, dropY + 5.2, 0);
       camera.position.set(tx - 26, dropY + 12, 24);
       camera.lookAt(tx + 10, dropY - 4, 0);
     }
@@ -3112,18 +3123,18 @@ function syncSceneAndCamera() {
       const t2 = el - 4.0;
       if (window._promoStage !== 1) {
         window._promoStage = 1;
-        if (_promoGlider) { scene.remove(_promoGlider); _promoGlider = null; }
+        if (window._promoGlider) { scene.remove(window._promoGlider); window._promoGlider = null; }
         if (subEl) subEl.textContent = 'РЕЖИМ КАМПАНИИ И ВЫЖИВАНИЯ';
         if (titEl) titEl.textContent = 'СРАЖАЙСЯ С ОГРОМНЫМИ БОССАМИ';
-        _promoHeroTank.position.set(0, 0, 32);
-        _promoHeroTank.rotation.y = 0;
+        window._promoHeroTank.position.set(0, 0, 32);
+        window._promoHeroTank.rotation.y = 0;
         // Создаём гигантского 3D-Босса напротив игрока!
         const boss = typeof createEnemyTank3D === 'function' ? createEnemyTank3D(0xef4444) : new THREE.Group();
         boss.scale.set(3.4, 3.4, 3.4);
         boss.position.set(0, 0, -28);
         boss.rotation.y = Math.PI;
         scene.add(boss);
-        _promoBoxMeshes.push(boss);
+        window._promoBoxMeshes.push(boss);
       }
       camera.position.set(Math.sin(t2 * 1.2) * 32, 16, 52);
       camera.lookAt(0, 7, -10);
@@ -3137,16 +3148,16 @@ function syncSceneAndCamera() {
       const t3 = el - 8.0;
       if (window._promoStage !== 2) {
         window._promoStage = 2;
-        while (_promoBoxMeshes.length) scene.remove(_promoBoxMeshes.pop());
-        buildForcedBiome(1);
+        while (window._promoBoxMeshes.length) scene.remove(window._promoBoxMeshes.pop());
+        window.buildForcedBiome(1);
         if (subEl) subEl.textContent = 'КИБЕРПАНК 2077 • ЛЮДИ • АЭРОМОБИЛИ';
         if (titEl) titEl.textContent = 'СТРОЙ БОКСЫ В НЕОНОВОМ МЕГАПОЛИСЕ';
-        _promoHeroTank.position.set(0, 0, 15);
-        _promoHeroTank.rotation.y = 0;
+        window._promoHeroTank.position.set(0, 0, 15);
+        window._promoHeroTank.rotation.y = 0;
         const bm = new THREE.MeshStandardMaterial({ color: 0xd99b52, roughness: 0.7 });
         [[0,3,10.5,9,6,0.7],[-4.5,3,15,0.7,6,9],[4.5,3,15,0.7,6,9]].forEach(b => {
           const m = new THREE.Mesh(new THREE.BoxGeometry(b[3], b[4], b[5]), bm);
-          m.position.set(b[0], b[1], b[2]); scene.add(m); _promoBoxMeshes.push(m);
+          m.position.set(b[0], b[1], b[2]); scene.add(m); window._promoBoxMeshes.push(m);
         });
       }
       camera.position.set(Math.sin(t3 * 1.4) * 30, 14, 42);
@@ -3160,12 +3171,12 @@ function syncSceneAndCamera() {
       const t4 = el - 12.0;
       if (window._promoStage !== 3) {
         window._promoStage = 3;
-        while (_promoBoxMeshes.length) scene.remove(_promoBoxMeshes.pop());
-        buildForcedBiome(2);
+        while (window._promoBoxMeshes.length) scene.remove(window._promoBoxMeshes.pop());
+        window.buildForcedBiome(2);
         if (subEl) subEl.textContent = 'ДРЕВНИЙ ЕГИПЕТ • СФИНКС • ОАЗИС';
         if (titEl) titEl.textContent = 'СНАЙПЕР 360° НА ВЕРШИНЕ ПИРАМИДЫ';
-        _promoHeroTank.position.set(-260, 72, -240);
-        _promoHeroTank.rotation.y = -Math.PI * 0.75;
+        window._promoHeroTank.position.set(-260, 72, -240);
+        window._promoHeroTank.rotation.y = -Math.PI * 0.75;
       }
       camera.position.set(-275 + t4 * 7, 82, -218);
       camera.lookAt(-180, 22, -180);
@@ -3178,11 +3189,11 @@ function syncSceneAndCamera() {
       const t5 = el - 16.0;
       if (window._promoStage !== 4) {
         window._promoStage = 4;
-        buildForcedBiome(0);
+        window.buildForcedBiome(0);
         if (subEl) subEl.textContent = 'КОРОЛЕВСКАЯ БИТВА • ОТРЯДЫ И REBOOT VAN';
         if (titEl) titEl.textContent = 'СПАСАЙ ДРУЗЕЙ И УХОДИ ОТ БУРИ';
-        _promoHeroTank.position.set(0, 0, -340);
-        _promoHeroTank.rotation.y = Math.PI;
+        window._promoHeroTank.position.set(0, 0, -340);
+        window._promoHeroTank.rotation.y = Math.PI;
         if (typeof spawnRebootVan === 'function') spawnRebootVan(18, -340);
       }
       camera.position.set(Math.sin(t5 * 1.5) * 34, 15, -310);
@@ -3201,7 +3212,7 @@ function syncSceneAndCamera() {
           tk.position.set((idx - 2) * 11, 0, 0);
           tk.rotation.y = 0;
           scene.add(tk);
-          _promoBoxMeshes.push(tk);
+          window._promoBoxMeshes.push(tk);
         });
       }
       camera.position.set(Math.sin(t6 * 1.2) * 24, 11, 28);
@@ -4450,7 +4461,7 @@ const oldI=window.initBattleRoyale;
 window.initBattleRoyale=function(){
   if(oldI)oldI();
   if(typeof state!=='undefined'){
-    Object.values(state.players).forEach(p=>{ p.inBus=false; p.dropY=400; p.gliding=false; });
+    Object.values(state.players).forEach(p => { p.inBus = false; p.dropY = 320; p.gliding = false; });
     window.showToast('✈️ ВЫСОТА 400 М! ВЫБЕРИ МЕСТО И НАЖМИ [ПРОБЕЛ] ИЛИ [ОГОНЬ]!');
   }
 };
