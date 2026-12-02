@@ -143,6 +143,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"><style>#fortQuickBuild, #fnBuildBar, #fnShieldBar { display:none !important; } #zbHud { bottom: 18px !important; }</style>
 </head>
 <body>
+<div id="worldCtrl" style="position:fixed;top:60px;left:14px;z-index:1280;width:210px;background:rgba(12,25,56,0.9);border:1.5px solid #38bdf8;border-radius:10px;padding:8px;color:#fff;font-size:11px;"><b style="color:#facc15;">🗺️ КАРТА И ВРЕМЯ</b><div style="display:flex;gap:4px;margin:5px 0;"><button onclick="window.setBiome(0)" style="flex:1;background:#d97706;color:#fff;border:none;padding:4px;border-radius:5px;font-weight:900;">🏜️ Египет</button><button onclick="window.setBiome(1)" style="flex:1;background:#7e22ce;color:#fff;border:none;padding:4px;border-radius:5px;font-weight:900;">🌃 Неон</button><button onclick="window.setBiome(2)" style="flex:1;background:#15803d;color:#fff;border:none;padding:4px;border-radius:5px;font-weight:900;">🏡 Деревня</button></div><input type="range" min="0" max="100" value="25" oninput="window.setTimeDay(this.value)" style="width:100%;"></div>
 
 <div id="fnTrailerOverlay" style="display:none;position:fixed;inset:0;z-index:3000;background:radial-gradient(circle,transparent 45%,rgba(2,6,23,0.92) 100%);pointer-events:auto;flex-direction:column;justify-content:space-between;padding:24px;color:#fff;font-family:sans-serif;">
   <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -920,171 +921,53 @@ function addEuroHouse(x, z, w, d, h) {
 }
 
 function buildGiantBrCity() {
-  clearMap();
-  cityCars.length = 0;
+  clearMap(); cityCars.length = 0; window._flyingCars = []; window._windmillBlades = []; window._skyBirds = [];
   if (grid) { scene.remove(grid); grid = null; }
-
-  // 3 гигантских биома-карты 2000x2000м: 0 = Мегаполис + Старая Европа, 1 = Кибер-Неон Сити 2077, 2 = Пустынный Каньон и База
-  const biome = Math.floor(Math.random() * 3);
-  const biomeNames = ['🏙️ МЕГАПОЛИС + СТАРАЯ ЕВРОПА (2000м)', '🌃 КИБЕР-НЕОН СИТИ 2077 (2000м)', '🏜️ ПУСТЫННЫЙ КАНЬОН И БАЗА (2000м)'];
-  if (window.showToast) setTimeout(() => window.showToast('🗺️ КАРТА: ' + biomeNames[biome]), 400);
-
+  const biome = typeof window._fBiome === 'number' ? window._fBiome : Math.floor(Math.random() * 3);
   if (typeof floor !== 'undefined' && floor) floor.scale.set(7.2, 7.2, 1);
   camera.far = 2400; camera.updateProjectionMatrix();
 
   if (biome === 0) {
-    scene.background.setHex(0x38bdf8); scene.fog.color.setHex(0x7dd3fc);
-    floorMat.color.setHex(0x3f6212);
-  } else if (biome === 1) {
-    scene.background.setHex(0x090d16); scene.fog.color.setHex(0x1e1b4b);
-    floorMat.color.setHex(0x18181b);
-  } else {
-    scene.background.setHex(0xf59e0b); scene.fog.color.setHex(0xfcd34d);
-    floorMat.color.setHex(0xd97706);
-  }
-  scene.fog.near = 650; scene.fog.far = 2100;
-
-  // Сеть гигантских проспектов 2000x2000 (-600, -300, 0, +300, +600)
-  const roadColor = biome === 2 ? 0x78350f : 0x27272a;
-  const roadMat = new THREE.MeshStandardMaterial({ color: roadColor, roughness: 0.75 });
-  [-600, -300, 0, 300, 600].forEach(pos => {
-    const rNS = new THREE.Mesh(new THREE.PlaneGeometry(42, 1960), roadMat);
-    rNS.rotation.x = -Math.PI / 2; rNS.position.set(pos, 0.03, 0); scene.add(rNS); mapMeshes.push(rNS);
-    const rEW = new THREE.Mesh(new THREE.PlaneGeometry(1960, 42), roadMat);
-    rEW.rotation.x = -Math.PI / 2; rEW.position.set(0, 0.035, pos); scene.add(rEW); mapMeshes.push(rEW);
-  });
-
-  if (biome === 2) {
-    // ЕГИПЕТСКАЯ ПУСТЫНЯ: 3 огромные пирамиды, храмы, оазис с пальмами и 45 кактусов!
-    const pyrMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.85 });
-    const goldTop = new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.7, roughness: 0.2 });
-    [[-320, -280, 110, 95], [340, 260, 95, 82], [0, -450, 75, 65]].forEach(([px, pz, sz, ph]) => {
-      const pyr = new THREE.Mesh(new THREE.ConeGeometry(sz, ph, 4), pyrMat);
-      pyr.position.set(px, ph / 2, pz); pyr.rotation.y = Math.PI / 4; pyr.castShadow = true;
-      scene.add(pyr); mapMeshes.push(pyr);
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(sz * 0.16, ph * 0.16, 4), goldTop);
-      cap.position.set(px, ph - ph * 0.08 + 0.3, pz); cap.rotation.y = Math.PI / 4;
-      scene.add(cap); mapMeshes.push(cap);
-      obstacles.push({ x: px, z: pz, hw: sz * 0.62, hd: sz * 0.62, roofY: ph * 0.55 });
+    scene.background.setHex(0xf59e0b); scene.fog.color.setHex(0xfde68a); floorMat.color.setHex(0xeab308);
+    const stM = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.85 }), gdM = new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.7 });
+    [[-280,-320,165,92],[290,-360,130,74],[340,260,95,54]].forEach(([px,pz,bw,th])=>{
+      for(let i=0;i<7;i++){const w=bw*(1-i*0.11),h=th/7,m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),stM);m.position.set(px,i*h+h/2,pz);scene.add(m);mapMeshes.push(m);obstacles.push({x:px,z:pz,hw:w/2,hd:w/2,roofY:(i+1)*h,isStep:true});}
+      const cap=new THREE.Mesh(new THREE.ConeGeometry(9,11,4),gdM);cap.position.set(px,th+5.5,pz);cap.rotation.y=Math.PI/4;scene.add(cap);mapMeshes.push(cap);
     });
-
-    // Оазис с голубой водой и пальмами
-    const oasis = new THREE.Mesh(new THREE.CylinderGeometry(55, 55, 0.3, 32), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.2 }));
-    oasis.position.set(220, 0.15, -220); scene.add(oasis); mapMeshes.push(oasis);
-    for (let a = 0; a < 8; a++) {
-      const ang = (a / 8) * Math.PI * 2;
-      addPalmTree(220 + Math.cos(ang) * 64, -220 + Math.sin(ang) * 64);
-    }
-
-    // 45 зелёных ветвистых кактусов по всей пустыне
-    const cacMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
-    for (let c = 0; c < 45; c++) {
-      const cx = ((c * 197) % 1600) - 800;
-      const cz = ((c * 313) % 1600) - 800;
-      if (Math.abs(cx) < 60 && Math.abs(cz) < 60) continue;
-      const cg = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 9, 10), cacMat);
-      trunk.position.y = 4.5; trunk.castShadow = true; cg.add(trunk);
-      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 3.5, 8), cacMat);
-      armL.position.set(-1.6, 5.2, 0); armL.rotation.z = 0.6; cg.add(armL);
-      const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 3.5, 8), cacMat);
-      armR.position.set(1.6, 6.0, 0); armR.rotation.z = -0.6; cg.add(armR);
-      cg.position.set(cx, 0, cz); scene.add(cg); mapMeshes.push(cg);
-      obstacles.push({ x: cx, z: cz, hw: 1.8, hd: 1.8 });
-    }
-  } else {
-    // Городские кварталы для Мегаполиса и Кибер-Неона
-    const t1 = makeBuildingTex(biome === 1 ? '#1e1b4b' : '#cbd5e1', biome === 1 ? '#00f0ff' : '#fef08a');
-    const t2 = makeBuildingTex(biome === 1 ? '#311042' : '#94a3b8', biome === 1 ? '#f43f5e' : '#bae6fd');
-    const blocks = [-750, -450, -150, 150, 450, 750];
-    let idx = 0;
-    for (const bx of blocks) {
-      for (const bz of blocks) {
-        const h = 40 + (idx % 4) * 14;
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(84, h, 84), new THREE.MeshStandardMaterial({ map: idx % 2 ? t1 : t2, roughness: 0.5 }));
-        mesh.position.set(bx, h / 2, bz); mesh.castShadow = true; mesh.receiveShadow = true;
-        scene.add(mesh); mapMeshes.push(mesh);
-        obstacles.push({ x: bx, z: bz, hw: 43, hd: 43, roofY: h });
-        if (biome === 1) {
-          const neonRim = new THREE.Mesh(new THREE.BoxGeometry(86, 1.5, 86), new THREE.MeshBasicMaterial({ color: idx % 2 ? 0x00f0ff : 0xe879f9 }));
-          neonRim.position.set(bx, h + 0.75, bz); scene.add(neonRim); mapMeshes.push(neonRim);
-        }
-        idx++;
-      }
-    }
+    const sp=new THREE.Mesh(new THREE.BoxGeometry(24,15,52),stM);sp.position.set(140,7.5,-180);scene.add(sp);mapMeshes.push(sp);
+    const sh=new THREE.Mesh(new THREE.BoxGeometry(15,17,15),gdM);sh.position.set(140,20,-160);scene.add(sh);mapMeshes.push(sh);
+    [[-45,-70],[45,-70],[-45,70],[45,70]].forEach(([ox,oz])=>{const ob=new THREE.Mesh(new THREE.BoxGeometry(6,38,6),gdM);ob.position.set(ox,19,oz);scene.add(ob);mapMeshes.push(ob);});
+    const oa=new THREE.Mesh(new THREE.CylinderGeometry(58,58,0.3,32),new THREE.MeshStandardMaterial({color:0x0284c7}));oa.position.set(220,0.15,60);scene.add(oa);mapMeshes.push(oa);
+    for(let p=0;p<8;p++)addPalmTree(220+Math.cos(p*0.78)*65,60+Math.sin(p*0.78)*65);
+    for(let c=0;c<5;c++){const cm=new THREE.Mesh(new THREE.BoxGeometry(2.5,3.5,5.5),new THREE.MeshStandardMaterial({color:0xb45309}));cm.position.set(85+c*14,2,-40+c*6);scene.add(cm);mapMeshes.push(cm);}
   }
-
   
-  if (biome === 0) {
-    // ЦЕНТРАЛЬНАЯ ПЛОЩАДЬ МЕГАПОЛИСА: большой 3D-фонтан, зелёный сквер и лавочки
-    const plaza = new THREE.Mesh(new THREE.CylinderGeometry(36, 36, 0.3, 32), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 }));
-    plaza.position.set(0, 0.15, 0); scene.add(plaza); mapMeshes.push(plaza);
-    const fBase = new THREE.Mesh(new THREE.CylinderGeometry(11, 12, 1.8, 24), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-    fBase.position.set(0, 0.9, 0); scene.add(fBase); mapMeshes.push(fBase);
-    const fWater = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 1.9, 24), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-    fWater.position.set(0, 0.95, 0); scene.add(fWater); mapMeshes.push(fWater);
-    const fSpout = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 2.2, 7.5, 16), new THREE.MeshBasicMaterial({ color: 0xbae6fd }));
-    fSpout.position.set(0, 4.5, 0); scene.add(fSpout); mapMeshes.push(fSpout);
-    obstacles.push({ x: 0, z: 0, hw: 11.5, hd: 11.5 });
-
-    // Пешеходные переходы (зебры) и уличные фонари вдоль всех главных проспектов
-    const zebraMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8 });
-    const lampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-    [-600, -300, 300, 600].forEach(av => {
-      // Зебры на перекрёстках
-      for (let st = -14; st <= 14; st += 5.5) {
-        const z1 = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 7), zebraMat);
-        z1.rotation.x = -Math.PI / 2; z1.position.set(av + st, 0.06, 26); scene.add(z1); mapMeshes.push(z1);
-        const z2 = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.8), zebraMat);
-        z2.rotation.x = -Math.PI / 2; z2.position.set(26, 0.06, av + st); scene.add(z2); mapMeshes.push(z2);
-      }
-      // Фонарные столбы вдоль дорог
-      [-520, -220, -80, 80, 220, 520].forEach(pos => {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 11, 8), poleMat);
-        pole.position.set(av + 24, 5.5, pos); scene.add(pole); mapMeshes.push(pole);
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.85, 8, 8), lampMat);
-        bulb.position.set(av + 24, 11.2, pos); scene.add(bulb); mapMeshes.push(bulb);
-      });
-    });
-
-    // Парковые деревья и пышные аллеи вдоль кварталов
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.75 });
-    for (let t = 0; t < 48; t++) {
-      const tx = [-540, -360, -240, -60, 60, 240, 360, 540][t % 8];
-      const tz = ((t * 173) % 1300) - 650;
-      if (Math.abs(tx) < 45 && Math.abs(tz) < 45) continue;
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.3, 8, 8), trunkMat);
-      tr.position.set(tx, 4, tz); tr.castShadow = true; scene.add(tr); mapMeshes.push(tr);
-      const cr = new THREE.Mesh(new THREE.DodecahedronGeometry(5.5), leafMat);
-      cr.position.set(tx, 10.5, tz); cr.castShadow = true; scene.add(cr); mapMeshes.push(cr);
-    }
-
-    // Старая Европейская Деревня на Севере (-820) и Юге (+820): брусчатка, домики и вращающиеся ветряные мельницы
-    const cobbleMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.85 });
-    [-820, 820].forEach(vz => {
-      const sq = new THREE.Mesh(new THREE.PlaneGeometry(760, 240), cobbleMat);
-      sq.rotation.x = -Math.PI / 2; sq.position.set(0, 0.04, vz); scene.add(sq); mapMeshes.push(sq);
-      [-300, -100, 100, 300].forEach(vx => {
-        addEuroHouse(vx, vz - 55, 32, 28, 16);
-        addEuroHouse(vx, vz + 55, 32, 28, 16);
-      });
-      // Ветряная мельница с крыльями у края деревни
-      const mill = new THREE.Mesh(new THREE.CylinderGeometry(7, 10, 28, 12), new THREE.MeshStandardMaterial({ color: 0xe7e5e4 }));
-      mill.position.set(-410, 14, vz); scene.add(mill); mapMeshes.push(mill);
-      const mRoof = new THREE.Mesh(new THREE.ConeGeometry(9.5, 9, 12), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
-      mRoof.position.set(-410, 32, vz); scene.add(mRoof); mapMeshes.push(mRoof);
-      const blades = new THREE.Mesh(new THREE.BoxGeometry(2.2, 26, 0.6), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-      blades.position.set(-410, 22, vz + 9.5); scene.add(blades); mapMeshes.push(blades);
-    });
+  else if (biome === 1) {
+    scene.background.setHex(0x090518); scene.fog.color.setHex(0x1e103c); floorMat.color.setHex(0x110c22);
+    const bTex = makeBuildingTex('#120c29', '#38bdf8'), nc = [0xff007f, 0x00f0ff, 0xa855f7, 0x22c55e];
+    let idx = 0;
+    [-450,-150,150,450].forEach(bx=>[-450,-150,150,450].forEach(bz=>{
+      const h=85+(idx%4)*25,m=new THREE.Mesh(new THREE.BoxGeometry(84,h,84),new THREE.MeshStandardMaterial({map:bTex}));m.position.set(bx,h/2,bz);scene.add(m);mapMeshes.push(m);obstacles.push({x:bx,z:bz,hw:43,hd:43,roofY:h});
+      const r=new THREE.Mesh(new THREE.BoxGeometry(86,1.5,86),new THREE.MeshBasicMaterial({color:nc[idx%4]}));r.position.set(bx,h+0.8,bz);scene.add(r);mapMeshes.push(r);idx++;
+    }));
+    [-300,0,300].forEach(mz=>{const br=new THREE.Mesh(new THREE.BoxGeometry(220,4,12),new THREE.MeshBasicMaterial({color:0x00f0ff}));br.position.set(0,46,mz);scene.add(br);mapMeshes.push(br);});
+    for(let i=0;i<14;i++){const fg=new THREE.Mesh(new THREE.BoxGeometry(3.4,1.1,8),new THREE.MeshBasicMaterial({color:i%2?0x00f0ff:0xff007f}));const ax=i%2===0,rl=[-300,0,300][i%3],d=i%3?-1:1;fg.position.set(ax?-600:rl,35+(i%4)*14,ax?rl:-600);if(ax)fg.rotation.y=Math.PI/2;scene.add(fg);mapMeshes.push(fg);window._flyingCars.push({m:fg,ax,d,s:2.5});}
+  } else {
+    scene.background.setHex(0xfb923c); scene.fog.color.setHex(0xfed7aa); floorMat.color.setHex(0x4d7c0f);
+    for(let rz=-800;rz<=800;rz+=100){const rv=new THREE.Mesh(new THREE.PlaneGeometry(54,110),new THREE.MeshStandardMaterial({color:0x0ea5e9}));rv.rotation.x=-Math.PI/2;rv.position.set(Math.sin(rz*0.004)*90,0.05,rz);scene.add(rv);mapMeshes.push(rv);}
+    const br=new THREE.Mesh(new THREE.BoxGeometry(74,2.2,18),new THREE.MeshStandardMaterial({color:0x78350f}));br.position.set(0,1.1,0);scene.add(br);mapMeshes.push(br);
+    const wm=new THREE.MeshStandardMaterial({color:0x92400e}),rm=new THREE.MeshStandardMaterial({color:0xb91c1c});
+    [-260,-120,120,260].forEach(hx=>[-240,240].forEach(hz=>{
+      const b=new THREE.Mesh(new THREE.BoxGeometry(22,12,18),wm);b.position.set(hx,6,hz);scene.add(b);mapMeshes.push(b);obstacles.push({x:hx,z:hz,hw:11.5,hd:9.5,roofY:12});
+      const rf=new THREE.Mesh(new THREE.ConeGeometry(17,9,4),rm);rf.position.set(hx,16.5,hz);rf.rotation.y=Math.PI/4;scene.add(rf);mapMeshes.push(rf);
+    }));
+    const ml=new THREE.Mesh(new THREE.CylinderGeometry(8,11,32,12),new THREE.MeshStandardMaterial({color:0x78716c}));ml.position.set(-85,16,-65);scene.add(ml);mapMeshes.push(ml);
+    const bl=new THREE.Mesh(new THREE.BoxGeometry(2.4,30,0.6),wm);bl.position.set(-85,25,-53.5);scene.add(bl);mapMeshes.push(bl);window._windmillBlades.push(bl);
+    for(let t=0;t<45;t++){const tx=((t*173)%1400)-700,tz=((t*239)%1400)-700;if(Math.abs(tx)<320&&Math.abs(tz)<320)continue;const cr=new THREE.Mesh(new THREE.ConeGeometry(5.5,14,8),new THREE.MeshStandardMaterial({color:0x14532d}));cr.position.set(tx,10,tz);scene.add(cr);mapMeshes.push(cr);}
   }
 
-  // Внешние границы карты 2000x2000 (-980 .. +980)
-  addBox(0, 980, 1980, 8, 16, 0x1e293b); addBox(0, -980, 1980, 8, 16, 0x1e293b);
-  addBox(-980, 0, 8, 1980, 16, 0x1e293b); addBox(980, 0, 8, 1980, 16, 0x1e293b);
+  addBox(0,980,1980,8,16,0x1e293b);addBox(0,-980,1980,8,16,0x1e293b);addBox(-980,0,8,1980,16,0x1e293b);addBox(980,0,8,1980,16,0x1e293b);
 }
-
 function buildPerfectCity(theme) {
   cityCars.length = 0;
   if (grid) { scene.remove(grid); grid = null; }
@@ -2799,6 +2682,10 @@ window.buildForcedBiome = function(bIdx) {
   Math.random = origRand;
 };
 
+
+window.setBiome = idx => { window._fBiome = idx; if (typeof buildGiantBrCity === 'function') buildGiantBrCity(); };
+window.setTimeDay = v => { v=Number(v); if(v<35){scene.background.setHex(0x38bdf8);scene.fog.color.setHex(0xbae6fd);}else if(v<70){scene.background.setHex(0xf97316);scene.fog.color.setHex(0xfdba74);}else{scene.background.setHex(0x090d16);scene.fog.color.setHex(0x1e1b4b);} };
+
 function syncSceneAndCamera() {
   /* --- Игроки --- */
   for (const id in tankMeshes) {
@@ -3258,6 +3145,7 @@ function syncSceneAndCamera() {
     return;
   }
 
+  if(window._windmillBlades)window._windmillBlades.forEach(b=>b.rotation.z+=0.03);
   /* --- Камера и полёт на 400м в Королевской битве --- */
   const myTank = myId ? tankMeshes[myId] : null;
   if (myTank) {
@@ -5698,44 +5586,6 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
 
 
 
-<script>
-(function(){
-  const EPIC_CHAPTERS = [
-    { ch: 1, title: 'ГЛАВА 1: ТРЕВОГА В МЕГАПОЛИСЕ', story: 'Вражеский авангард прорвал периметр центрального проспекта. Очисти квартал и защити штаб!', radio: '📻 ШТАБ: Враг на центральной площади! Держи строй и бей по броне!' },
-    { ch: 2, title: 'ГЛАВА 2: НОЧНОЙ ПЕРЕХВАТ', story: 'Разведка засекла колонну бронетехники у неоновых арок. Устрой засаду на перекрёстке.', radio: '📻 ШТАБ: Вижу тепловые сигнатуры за небоскрёбом — атакуй первым!' },
-    { ch: 3, title: 'ГЛАВА 3: СТАЛЬНОЙ КОЛЬЦО', story: 'Противник окружил площадь у фонтана. Прорви кольцо и уничтожь тяжёлые танки.', radio: '📻 ШТАБ: Они заходят с флангов! Используй ускорение и укрытия!' },
-    { ch: 4, title: 'ГЛАВА 4: ОХОТА НА РАЗВЕДЧИКОВ', story: 'Быстрые вражеские машины пытаются передать координаты базы. Перехвати их до рассвета.', radio: '📻 ШТАБ: Ни один враг не должен уйти за пределы сектора!' },
-    { ch: 5, title: 'ГЛАВА 5: БОСС — ЖЕЛЕЗНЫЙ КОМАНДИР', story: 'Командир вторжения лично вышел на площадь на сверхтяжёлом танке. Победи его в дуэли!', radio: '⚠️ ЖЕЛЕЗНЫЙ КОМАНДИР: Твоя броня не выдержит моего главного калибра!' },
-    { ch: 6, title: 'ГЛАВА 6: ЭКСПЕДИЦИЯ В ЕГИПЕТ', story: 'Следы вражеского реактора ведут к древним пирамидам. Зачисти подход к оазису.', radio: '📻 ШТАБ: Температура +48°C. Осторожно, враг прячется за барханами и кактусами!' },
-    { ch: 7, title: 'ГЛАВА 7: ТАЙНА СФИНКСА', story: 'У подножия Сфинкса развёрнут полевой лагерь противника. Уничтожь охрану артефакта.', radio: '📻 ШТАБ: Источник энергии прямо за статуей Сфинкса — зачищай периметр!' },
-    { ch: 8, title: 'ГЛАВА 8: СНАЙПЕРСКАЯ ВЫСОТА', story: 'Враг занял верхние ярусы пирамиды. Пробейся наверх и захвати контроль над долиной.', radio: '📻 ШТАБ: Займи вершину пирамиды — оттуда весь каньон как на ладони!' },
-    { ch: 9, title: 'ГЛАВА 9: ПЕСЧАНАЯ БУРЯ', story: 'Видимость падает, элитные отряды пустыни идут в контратаку со всех сторон.', radio: '📻 ШТАБ: Держи дистанцию и собирай аптечки на песке!' },
-    { ch: 10, title: 'ГЛАВА 10: БОСС — ХРАНИТЕЛЬ ПИРАМИД', story: 'Древний золотой дредноут пробудился у Великой Пирамиды. Сокруши его щиты!', radio: '⚠️ ХРАНИТЕЛЬ ПИРАМИД: Пески поглотят любого, кто приблизится к храму!' },
-    { ch: 11, title: 'ГЛАВА 11: ЛЕДЯНОЙ РУБЕЖ', story: 'Мы вышли к северной цитадели, где враг генерирует Фиолетовую Бурю.', radio: '📻 ШТАБ: Броня покрывается инеем, но мы в двух шагах от генератора Бури!' },
-    { ch: 12, title: 'ГЛАВА 12: ШТУРМ ЦИТАДЕЛИ', story: 'Тяжёлая гвардия охраняет внешний периметр базы. Пробей брешь в обороне.', radio: '📻 ШТАБ: Внимание, работают элитные стрелки — не стой на месте!' },
-    { ch: 13, title: 'ГЛАВА 13: РЕАКТОР БУРИ', story: 'Остался последний рубеж перед командным бункером. Уничтожь всех защитников.', radio: '📻 ШТАБ: Энергия Бури на пике! Осталось совсем немного!' },
-    { ch: 14, title: 'ГЛАВА 14: ПОСЛЕДНЯЯ ГВАРДИЯ', story: 'Лучшие асы противника брошены на защиту Императора. Покажи высший пилотаж.', radio: '📻 ШТАБ: Весь мир следит за этим боем — не отступай!' },
-    { ch: 15, title: 'ГЛАВА 15: ФИНАЛЬНЫЙ БОСС — ИМПЕРАТОР БУРИ', story: 'Решающая битва за спасение острова! Уничтожь флагман Императора Танковой Бури!', radio: '⚠️ ИМПЕРАТОР БУРИ: Я создал эту Бурю, и здесь твой путь закончится!' }
-  ];
 
-  // Обновляем тексты сюжетного окна перед стартом главы и выводим живые реплики по рации в бою!
-  setInterval(() => {
-    const curCh = Number(window.currentChapter || (typeof currentChapter !== 'undefined' ? currentChapter : 1)) || 1;
-    const data = EPIC_CHAPTERS[(curCh - 1) % EPIC_CHAPTERS.length];
-    if (!data) return;
-
-    const stTitle = document.getElementById('storyTitle');
-    const stText = document.getElementById('storyText');
-    if (stTitle && stTitle.textContent !== data.title) stTitle.textContent = data.title;
-    if (stText && stText.textContent !== data.story) stText.textContent = data.story;
-
-    // Показываем реплику по рации в начале каждой новой главы в режиме кампании
-    if (window.gameMode === 'story' && window._lastRadioCh !== curCh) {
-      window._lastRadioCh = curCh;
-      if (typeof window.showToast === 'function') window.showToast(data.radio);
-    }
-  }, 400);
-})();
-</script>
 
 </body></html>
