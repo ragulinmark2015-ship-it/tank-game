@@ -158,7 +158,7 @@
 <canvas id="miniRadar" width="130" height="130" style="position:fixed;top:52px;left:14px;z-index:88;border-radius:50%;background:rgba(2,6,23,0.82);border:2px solid #38bdf8;box-shadow:0 0 15px rgba(56,189,248,0.35);"></canvas>
 <button id="ultBtn" onclick="window.triggerTankUlt&&window.triggerTankUlt()" style="position:fixed;bottom:108px;right:22px;z-index:255;padding:12px 16px;border-radius:50px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900;font-size:13px;border:2px solid #fef08a;box-shadow:0 0 16px rgba(245,158,11,0.6);cursor:pointer;">⚡ УЛЬТА [E]</button>
 
-<div id="fnTabs" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1300;display:flex;gap:6px;background:#0c1938;padding:5px;border-radius:10px;border:2px solid #38bdf8;"><button onclick="document.getElementById('fnBp').style.display='none'" style="background:#facc15;color:#000;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">🎮 ИГРАТЬ</button><button onclick="window.openBp()" style="background:#1e3a8a;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">⭐ БОЕВОЙ ПРОПУСК (<span id="bpL">1</span>)</button><button onclick="window.playPromoTrailer()" style="background:#0284c7;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:900;cursor:pointer;">🎬 ТРЕЙЛЕР</button></div>
+<div id="fnTabs" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1300;display:flex;gap:6px;background:#0c1938;padding:5px;border-radius:10px;border:2px solid #38bdf8;"><button onclick="document.getElementById('fnBp').style.display='none'" style="background:#facc15;color:#000;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">🎮 ИГРАТЬ</button><button onclick="window.openBp()" style="background:#1e3a8a;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">⭐ БОЕВОЙ ПРОПУСК (<span id="bpL">1</span>)</button><button onclick="window.playPromoTrailer()" style="background:#0284c7;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:900;cursor:pointer;">🎬 СНЯТЬ ПРОМО-ВИДЕО</button></div>
 <div id="fnBp" style="display:none;position:fixed;inset:0;z-index:1600;background:#020617;padding:60px 16px;flex-direction:column;align-items:center;color:#fff;overflow-y:auto;"><div style="max-width:600px;width:100%;background:#0f172a;border:2px solid #facc15;border-radius:14px;padding:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:10px;"><b style="color:#facc15;">⭐ БОЕВОЙ ПРОПУСК (10 УРОВНЕЙ)</b><button onclick="document.getElementById('fnBp').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:4px 10px;border-radius:6px;">✕</button></div><div id="bpGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;"></div></div></div>
 <div style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:265;display:flex;gap:8px;"><button onclick="window.mkBox()" style="background:#b45309;color:#fff;border:1px solid #fde047;padding:7px 12px;border-radius:8px;font-weight:900;">📦 БОКС [G]</button><button onclick="window.toggleBoxDoor()" style="background:#0284c7;color:#fff;border:1px solid #7dd3fc;padding:7px 12px;border-radius:8px;font-weight:900;">🚪 ВЫХОД [F]</button><button onclick="window.mkFloorUp()" style="background:#92400e;color:#fff;border:1px solid #fde047;padding:7px 12px;border-radius:8px;font-weight:900;">🟫 ПОЛ+ВВЕРХ [X]</button></div>
 <div id="vrScr" style="display:none;position:fixed;inset:0;z-index:2500;background:rgba(2,6,23,0.92);justify-content:center;align-items:center;flex-direction:column;color:#fff;text-align:center;"><div style="font-size:60px;">👑</div><h1 style="color:#facc15;margin:8px 0;">#1 КОРОЛЕВСКАЯ ПОБЕДА!</h1><button onclick="location.reload()" style="padding:12px 24px;background:#facc15;color:#000;font-weight:900;border:none;border-radius:8px;">В ЛОББИ ▶</button></div>
@@ -2668,6 +2668,94 @@ window.toggleSniper = function() {
 };
 window.toggleSniperScope = window.toggleSniper;
 
+
+/* === ЖИВОЙ ПРОМО-ГЕЙМПЛЕЙ И АВТО-ЗАПИСЬ ВИДЕО === */
+window._promoActive = false;
+let _promoAng = 0;
+let _mediaRec = null;
+let _recChunks = [];
+
+window.playPromoTrailer = function() {
+  const ov = document.getElementById('fnTrailerOverlay');
+  const sub = document.getElementById('trailerSub');
+  const tit = document.getElementById('trailerTitle');
+  const lob = document.getElementById('fnLobby');
+  if (lob) lob.style.display = 'none';
+  if (ov) ov.style.display = 'flex';
+
+  // Строим 3D-город и запускаем 16 танков в активную перестрелку со взрывами!
+  if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
+  window.gameMode = 'br';
+  gameMode = 'br';
+  state.enemies = [];
+  const cols = [0xef4444, 0x38bdf8, 0xfacc15, 0x22c55e, 0xa855f7, 0xf97316];
+  for (let i = 0; i < 16; i++) {
+    const ang = (i / 16) * Math.PI * 2;
+    const rad = 45 + (i % 3) * 35;
+    state.enemies.push({
+      id: 9500 + i,
+      ufo: false,
+      isTank: true,
+      col: cols[i % cols.length],
+      x: Math.cos(ang) * rad,
+      z: Math.sin(ang) * rad,
+      alt: i < 4 ? 75 : 0,
+      rotY: ang + Math.PI,
+      hp: 150,
+      maxHp: 150,
+      cooldown: 10 + (i % 15)
+    });
+  }
+
+  window._promoActive = true;
+  _promoAng = 0;
+
+  // Запускаем встроенную запись видео с 3D-канваса игры!
+  try {
+    const cvs = renderer.domElement;
+    if (cvs && cvs.captureStream && typeof MediaRecorder !== 'undefined') {
+      const stream = cvs.captureStream(30);
+      _recChunks = [];
+      _mediaRec = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      _mediaRec.ondataavailable = e => { if (e.data && e.data.size > 0) _recChunks.push(e.data); };
+      _mediaRec.onstop = () => {
+        const blob = new Blob(_recChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tank-royale-promo.webm';
+        a.click();
+      };
+      _mediaRec.start();
+    }
+  } catch (err) { console.log('Rec fallback:', err); }
+
+  const captions = [
+    { t: 0, s: 'TANK ROYALE // СЕЗОН 1', m: '16 ТАНКОВ НА ОДНОМ ОСТРОВЕ' },
+    { t: 3500, s: 'ВЫСАДКА С БОЕВОГО АВТОБУСА', m: 'КИБЕРПАНК • ЕВРОПА • ПУСТЫНЯ' },
+    { t: 7500, s: 'БЕЗУМНЫЕ ПЕРЕСТРЕЛКИ', m: 'СТРОЙ БОКСЫ И СНАЙПЕРИ С КРЫШ' },
+    { t: 11000, s: 'ИГРАЙ БЕСПЛАТНО С ДРУЗЬЯМИ', m: '#1 КОРОЛЕВСКАЯ ПОБЕДА' }
+  ];
+  captions.forEach(c => setTimeout(() => {
+    if (!window._promoActive) return;
+    if (sub) sub.textContent = c.s;
+    if (tit) tit.textContent = c.m;
+  }, c.t));
+
+  setTimeout(() => { if (window._promoActive) window.stopPromoTrailer(); }, 14500);
+};
+
+window.stopPromoTrailer = function() {
+  window._promoActive = false;
+  if (_mediaRec && _mediaRec.state !== 'inactive') {
+    try { _mediaRec.stop(); } catch (e) {}
+  }
+  const ov = document.getElementById('fnTrailerOverlay');
+  if (ov) ov.style.display = 'none';
+  const lob = document.getElementById('fnLobby');
+  if (lob) lob.style.display = 'flex';
+};
+
 function syncSceneAndCamera() {
   /* --- Игроки --- */
   for (const id in tankMeshes) {
@@ -2992,6 +3080,34 @@ function syncSceneAndCamera() {
       window._myTankY = roofUnderMe;
       if (tankMeshes[myId]) tankMeshes[myId].position.set(me.x, roofUnderMe, me.z);
     }
+  }
+
+  
+  if (window._promoActive) {
+    _promoAng += 0.016;
+    camera.position.set(Math.cos(_promoAng) * 135, 58 + Math.sin(_promoAng * 2) * 18, Math.sin(_promoAng) * 135);
+    camera.lookAt(0, 6, 0);
+    // Танки активно стреляют друг в друга со взрывами в кадре!
+    if (state.enemies && Math.random() < 0.35) {
+      const shooter = state.enemies[Math.floor(Math.random() * state.enemies.length)];
+      if (shooter) {
+        shooter.rotY += (Math.random() - 0.5) * 0.4;
+        state.bullets.push({
+          id: Math.random(),
+          x: shooter.x - Math.sin(shooter.rotY) * 4,
+          z: shooter.z - Math.cos(shooter.rotY) * 4,
+          vx: -Math.sin(shooter.rotY) * 2.1,
+          vz: -Math.cos(shooter.rotY) * 2.1,
+          owner: 'PROMO',
+          enemy: false,
+          life: 60
+        });
+        if (Math.random() < 0.25 && typeof spawnExplosion3D === 'function') {
+          spawnExplosion3D(shooter.x + (Math.random()-0.5)*15, shooter.z + (Math.random()-0.5)*15, 0xf97316);
+        }
+      }
+    }
+    return;
   }
 
   /* --- Камера и полёт на 400м в Королевской битве --- */
