@@ -2453,16 +2453,35 @@ window.mkBox = function() {
 };
 
 window.toggleBoxDoor = function() {
-  if (_fnBoxes.length === 0) return;
-  const lastBox = _fnBoxes.pop();
-  lastBox.walls.forEach(w => {
-    scene.remove(w.m);
-    if (w.ob) {
-      const idx = obstacles.indexOf(w.ob);
-      if (idx !== -1) obstacles.splice(idx, 1);
+  if (typeof state === 'undefined' || typeof myId === 'undefined' || !state.players[myId]) return;
+  const p = state.players[myId];
+
+  while (_fnBoxes.length > 0) {
+    const box = _fnBoxes.pop();
+    box.walls.forEach(w => {
+      if (w.m) scene.remove(w.m);
+      if (w.ob) {
+        const idx = obstacles.indexOf(w.ob);
+        if (idx !== -1) obstacles.splice(idx, 1);
+      }
+    });
+  }
+
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const ob = obstacles[i];
+    if (ob.roofY && ob.roofY <= 14 && Math.hypot(ob.x - p.x, ob.z - p.z) < 22) {
+      obstacles.splice(i, 1);
     }
-  });
-  if (window.showToast) window.showToast('🚪 ВЫХОД ОТКРЫТ!');
+  }
+
+  for (let i = scene.children.length - 1; i >= 0; i--) {
+    const ch = scene.children[i];
+    if (ch.isMesh && ch.material === _fnWoodMat && Math.hypot(ch.position.x - p.x, ch.position.z - p.z) < 22) {
+      scene.remove(ch);
+    }
+  }
+
+  if (window.showToast) window.showToast('🚪 ВЫХОД ОТКРЫТ! СВОБОДНЫЙ ПРОЕЗД!');
 };
 
 window.mkFloorUp = function() {
