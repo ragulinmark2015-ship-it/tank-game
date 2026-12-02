@@ -160,7 +160,7 @@
 
 <div id="fnTabs" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1300;display:flex;gap:6px;background:#0c1938;padding:5px;border-radius:10px;border:2px solid #38bdf8;"><button onclick="document.getElementById('fnBp').style.display='none'" style="background:#facc15;color:#000;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">🎮 ИГРАТЬ</button><button onclick="window.openBp()" style="background:#1e3a8a;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:900;">⭐ БОЕВОЙ ПРОПУСК (<span id="bpL">1</span>)</button></div>
 <div id="fnBp" style="display:none;position:fixed;inset:0;z-index:1600;background:#020617;padding:60px 16px;flex-direction:column;align-items:center;color:#fff;overflow-y:auto;"><div style="max-width:600px;width:100%;background:#0f172a;border:2px solid #facc15;border-radius:14px;padding:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:10px;"><b style="color:#facc15;">⭐ БОЕВОЙ ПРОПУСК (10 УРОВНЕЙ)</b><button onclick="document.getElementById('fnBp').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:4px 10px;border-radius:6px;">✕</button></div><div id="bpGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;"></div></div></div>
-<div style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:265;display:flex;gap:8px;"><button onclick="window.mkBox()" style="background:#b45309;color:#fff;border:1px solid #fde047;padding:7px 12px;border-radius:8px;font-weight:900;">📦 БОКС [G]</button><button onclick="window.toggleBoxDoor()" style="background:#0284c7;color:#fff;border:1px solid #7dd3fc;padding:7px 12px;border-radius:8px;font-weight:900;">🚪 ВЫХОД [F]</button><button onclick="window.mkFloorUp()" style="background:#92400e;color:#fff;border:1px solid #fde047;padding:7px 12px;border-radius:8px;font-weight:900;">🟫 ПОЛ+ВВЕРХ [X]</button></div>
+
 <div id="vrScr" style="display:none;position:fixed;inset:0;z-index:2500;background:rgba(2,6,23,0.92);justify-content:center;align-items:center;flex-direction:column;color:#fff;text-align:center;"><div style="font-size:60px;">👑</div><h1 style="color:#facc15;margin:8px 0;">#1 КОРОЛЕВСКАЯ ПОБЕДА!</h1><button onclick="location.reload()" style="padding:12px 24px;background:#facc15;color:#000;font-weight:900;border:none;border-radius:8px;">В ЛОББИ ▶</button></div>
 
 <script>
@@ -2778,7 +2778,7 @@ function syncSceneAndCamera() {
       tankMeshes[id] = createTank3D(COLORS[p.colorIdx]);
       let pTargetY = (id === myId && window._skyAlt > 0) ? window._skyAlt : 0;
     if (pTargetY === 0 && typeof obstacles !== 'undefined') {
-      for (const ob of obstacles) {
+      for (const ob of obstacles) { if (ob.isFloorOnly || ob.isStep) continue;
         if (ob.roofY && Math.abs(p.x - ob.x) <= ob.hw + 2.2 && Math.abs(p.z - ob.z) <= ob.hd + 2.2) {
           if ((p._onRoofY && p._onRoofY >= ob.roofY - 8) || (p._curY && p._curY >= ob.roofY - 8)) {
             pTargetY = Math.max(pTargetY, ob.roofY);
@@ -5647,5 +5647,14 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
   });
 })();
 </script>
+
+
+<div id="fortQuickBuild" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;background:rgba(15,23,42,0.95);padding:7px 12px;border-radius:14px;border:2px solid #facc15;box-shadow:0 6px 22px rgba(0,0,0,0.85);">
+  <button onclick="window.mkWall&&window.mkWall()" style="background:#b45309;color:#fff;border:1px solid #fde047;padding:7px 10px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;">🧱 СТЕНА [Z]</button>
+  <button onclick="window.mkFloor&&window.mkFloor()" style="background:#92400e;color:#fff;border:1px solid #fde047;padding:7px 10px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;">🟫 ПОЛ [C]</button>
+  <button onclick="window.mkBox&&window.mkBox()" style="background:#d97706;color:#fff;border:1px solid #fde047;padding:7px 10px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;">📦 БОКС [G]</button>
+  <button id="fnDoorExitBtn" onclick="window.toggleBoxDoor&&window.toggleBoxDoor()" style="background:#0284c7;color:#fff;border:1px solid #7dd3fc;padding:7px 10px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;">🚪 ВЫХОД [F]</button>
+  <button onclick="window.mkFloorUp&&window.mkFloorUp()" style="background:#78350f;color:#fef08a;border:1px solid #facc15;padding:7px 10px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;">⬆️ ПОЛ+ВВЕРХ [X]</button>
+</div>
 
 </body></html>
