@@ -2748,9 +2748,7 @@ window.playPromoTrailer = function() {
 
 window.stopPromoTrailer = function() {
   window._promoActive = false;
-  if (_mediaRec && _mediaRec.state !== 'inactive') {
-    try { _mediaRec.stop(); } catch (e) {}
-  }
+  
   const ov = document.getElementById('fnTrailerOverlay');
   if (ov) ov.style.display = 'none';
   const lob = document.getElementById('fnLobby');
@@ -5467,21 +5465,24 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
 
 </script>
 
-<!-- Лента новостей в стиле Fortnite в лобби -->
-<div id="fnNewsWidget" style="position:fixed;bottom:18px;left:18px;z-index:1250;width:310px;background:rgba(12,25,56,0.92);border:2px solid #38bdf8;border-radius:14px;overflow:hidden;box-shadow:0 8px 25px rgba(0,0,0,0.65);font-family:sans-serif;color:#fff;">
-  <div id="fnNewsBanner" style="height:86px;background:linear-gradient(135deg,#0284c7,#1e3a8a);padding:12px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;">
-    <span style="position:absolute;top:8px;left:10px;background:#facc15;color:#020617;font-size:10px;font-weight:900;padding:2px 8px;border-radius:4px;letter-spacing:1px;">НОВОСТИ СЕЗОНА</span>
-    <div id="fnNewsTitle" style="font-size:15px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,0.8);">СЕЗОН 1: ТАНКОВАЯ БУРЯ</div>
+<!-- Лента новостей в стиле Fortnite СВЕРХУ СПРАВА (5 слайдов с картинками) -->
+<div id="fnNewsWidget" style="position:fixed;top:16px;right:16px;z-index:1250;width:300px;background:rgba(12,25,56,0.95);border:2px solid #38bdf8;border-radius:14px;overflow:hidden;box-shadow:0 8px 25px rgba(0,0,0,0.7);font-family:sans-serif;color:#fff;">
+  <div id="fnNewsBanner" style="height:105px;background:linear-gradient(135deg,#0284c7,#1e3a8a);padding:12px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+    <div style="display:flex;justify-content:space-between;align-items:center;z-index:2;">
+      <span style="background:#facc15;color:#020617;font-size:10px;font-weight:900;padding:2px 8px;border-radius:4px;letter-spacing:1px;">НОВОСТИ • <span id="fnNewsNum">1/5</span></span>
+      <button onclick="window.nextFnNews()" style="background:rgba(15,23,42,0.8);color:#38bdf8;border:1px solid #38bdf8;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:900;cursor:pointer;">▶</button>
+    </div>
+    <div id="fnNewsArt" style="position:absolute;right:10px;bottom:6px;font-size:54px;opacity:0.9;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.6));pointer-events:none;">🚌</div>
+    <div id="fnNewsTitle" style="font-size:14px;font-weight:900;max-width:210px;line-height:1.2;text-shadow:0 2px 6px rgba(0,0,0,0.9);z-index:2;">БОЕВОЙ АВТОБУС В НЕБЕ</div>
   </div>
-  <div style="padding:10px 12px;background:#0f172a;">
-    <div id="fnNewsDesc" style="font-size:12px;color:#cbd5e1;line-height:1.35;min-height:34px;">Высаживайся с Боевого Автобуса на 3 огромные карты: Киберпанк, Европа и Египет!</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-      <div id="fnNewsDots" style="display:flex;gap:5px;">
-        <span onclick="window.setFnNews(0)" style="width:18px;height:5px;border-radius:3px;background:#facc15;cursor:pointer;"></span>
-        <span onclick="window.setFnNews(1)" style="width:18px;height:5px;border-radius:3px;background:#334155;cursor:pointer;"></span>
-        <span onclick="window.setFnNews(2)" style="width:18px;height:5px;border-radius:3px;background:#334155;cursor:pointer;"></span>
-      </div>
-      <button onclick="window.nextFnNews()" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:900;cursor:pointer;">ДАЛЕЕ ▶</button>
+  <div style="padding:9px 12px;background:#0f172a;">
+    <div id="fnNewsDesc" style="font-size:11.5px;color:#cbd5e1;line-height:1.35;min-height:32px;">Выпрыгивай на дельтаплане в любую точку гигантского острова 2000×2000!</div>
+    <div id="fnNewsDots" style="display:flex;gap:5px;margin-top:8px;justify-content:center;">
+      <span onclick="window.setFnNews(0)" style="width:22px;height:5px;border-radius:3px;background:#facc15;cursor:pointer;"></span>
+      <span onclick="window.setFnNews(1)" style="width:22px;height:5px;border-radius:3px;background:#334155;cursor:pointer;"></span>
+      <span onclick="window.setFnNews(2)" style="width:22px;height:5px;border-radius:3px;background:#334155;cursor:pointer;"></span>
+      <span onclick="window.setFnNews(3)" style="width:22px;height:5px;border-radius:3px;background:#334155;cursor:pointer;"></span>
+      <span onclick="window.setFnNews(4)" style="width:22px;height:5px;border-radius:3px;background:#334155;cursor:pointer;"></span>
     </div>
   </div>
 </div>
@@ -5490,19 +5491,34 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
 (function(){
   const NEWS_ITEMS = [
     {
-      title: 'СЕЗОН 1: ТАНКОВАЯ БУРЯ',
-      desc: 'Высаживайся с Боевого Автобуса на 3 огромные карты: Киберпанк 2077, Европа и Древний Египет!',
+      title: 'БОЕВОЙ АВТОБУС В НЕБЕ',
+      desc: 'Выпрыгивай на дельтаплане в любую точку гигантского острова 2000×2000!',
+      art: '🚌🪂',
       grad: 'linear-gradient(135deg,#0284c7,#1e3a8a)'
     },
     {
-      title: 'БОЕВОЙ ПРОПУСК (10 УРОВНЕЙ)',
-      desc: 'Зарабатывай 20 000 XP за уровень в матчах, открывай монеты и легендарный скин Золотого Короля!',
-      grad: 'linear-gradient(135deg,#b45309,#78350f)'
+      title: 'КИБЕРПАНК 2077: НОЧНОЙ ГОРОД',
+      desc: 'Неоновые небоскрёбы, голограммы, летающие аэромобили и живые пешеходы!',
+      art: '🌃🏎️',
+      grad: 'linear-gradient(135deg,#9333ea,#1e1b4b)'
     },
     {
-      title: 'СНАЙПЕР 360° И ПИРАМИДЫ',
-      desc: 'Заезжай по ступеням на вершину Египетских пирамид и стреляй с прицела [V] на 360 градусов!',
-      grad: 'linear-gradient(135deg,#7e22ce,#3b0764)'
+      title: 'ПИРАМИДЫ ЕГИПТА И СНАЙПЕР 360°',
+      desc: 'Заезжай по ступеням на вершину пирамиды и стреляй с прицела [V] на 360°!',
+      art: '🏜️🎯',
+      grad: 'linear-gradient(135deg,#d97706,#78350f)'
+    },
+    {
+      title: 'БОЕВОЙ ПРОПУСК: 10 УРОВНЕЙ',
+      desc: 'Копи 20 000 XP за уровень, забирай монеты и скин Золотого Короля!',
+      art: '👑⭐',
+      grad: 'linear-gradient(135deg,#ca8a04,#422006)'
+    },
+    {
+      title: 'СУНДУКИ И ФУРГОНЫ ВОЗРОЖДЕНИЯ',
+      desc: 'Ищи золотые сундуки с синими банками щита и воскрешай отряд у Reboot Van!',
+      art: '🧰🚐',
+      grad: 'linear-gradient(135deg,#059669,#064e3b)'
     }
   ];
   let newsIdx = 0;
@@ -5513,10 +5529,14 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
     const ban = document.getElementById('fnNewsBanner');
     const tit = document.getElementById('fnNewsTitle');
     const desc = document.getElementById('fnNewsDesc');
+    const art = document.getElementById('fnNewsArt');
+    const num = document.getElementById('fnNewsNum');
     const dots = document.getElementById('fnNewsDots');
     if (ban) ban.style.background = item.grad;
     if (tit) tit.textContent = item.title;
     if (desc) desc.textContent = item.desc;
+    if (art) art.textContent = item.art;
+    if (num) num.textContent = (newsIdx + 1) + '/5';
     if (dots) {
       Array.from(dots.children).forEach((d, idx) => {
         d.style.background = idx === newsIdx ? '#facc15' : '#334155';
@@ -5525,10 +5545,7 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
   };
   window.nextFnNews = function() { window.setFnNews(newsIdx + 1); };
 
-  // Автопереключение ленты новостей каждые 5 секунд и скрытие виджета во время боя
-  setInterval(() => {
-    window.nextFnNews();
-  }, 5000);
+  setInterval(() => { window.nextFnNews(); }, 4500);
 
   setInterval(() => {
     const nw = document.getElementById('fnNewsWidget');
@@ -5538,7 +5555,6 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
     nw.style.display = inLobby ? 'block' : 'none';
   }, 250);
 
-  // Автоматический запуск вступительного трейлера при открытии страницы (с кнопкой ПРОПУСТИТЬ ⏭)
   window.addEventListener('load', () => {
     setTimeout(() => {
       if (typeof window.playPromoTrailer === 'function' && !window._introShown) {
