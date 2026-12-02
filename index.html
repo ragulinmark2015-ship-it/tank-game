@@ -2416,6 +2416,72 @@ const scoreListEl = document.getElementById('scoresList');
 
 window.createUfo3D=function(){const g=new THREE.Group(),s=new THREE.Mesh(new THREE.CylinderGeometry(3.2,5.2,1.3,24),new THREE.MeshStandardMaterial({color:0x94a3b8,metalness:0.7,roughness:0.25}));s.position.y=1;g.add(s);const r=new THREE.Mesh(new THREE.TorusGeometry(4.3,0.28,12,24),new THREE.MeshBasicMaterial({color:0x22c55e}));r.rotation.x=Math.PI/2;r.position.y=1;g.add(r);const a=new THREE.Mesh(new THREE.SphereGeometry(0.95,16,16),new THREE.MeshStandardMaterial({color:0x4ade80,roughness:0.4}));a.scale.set(0.85,1.25,0.85);a.position.y=2.1;g.add(a);const d=new THREE.Mesh(new THREE.SphereGeometry(2.1,20,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x38bdf8,transparent:true,opacity:0.45}));d.position.y=1.5;g.add(d);scene.add(g);return g};
 var ufoZones={};
+
+/* === ПРЯМОЕ СТРОИТЕЛЬСТВО FORTNITE (БОКС [G], ВЫХОД [F], ПОЛ+ВВЕРХ [X]) === */
+const _fnBoxes = [];
+const _fnWoodMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.72 });
+
+window.mkBox = function() {
+  if (!myId || !state.players[myId]) return;
+  const p = state.players[myId];
+  const y = Math.round((p._curY || 0) / 6) * 6;
+  const gx = Math.round(p.x / 8) * 8;
+  const gz = Math.round(p.z / 8) * 8;
+
+  const boxGroup = { walls: [], obs: [] };
+  const specs = [
+    [gx, y + 3, gz - 4.3, 8.8, 6, 0.7, 4.4, 0.8],
+    [gx, y + 3, gz + 4.3, 8.8, 6, 0.7, 4.4, 0.8],
+    [gx - 4.3, y + 3, gz, 0.7, 6, 8.8, 0.8, 4.4],
+    [gx + 4.3, y + 3, gz, 0.7, 6, 8.8, 0.8, 4.4],
+    [gx, y + 6.2, gz, 8.8, 0.5, 8.8, 0, 0]
+  ];
+  specs.forEach(a => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(a[3], a[4], a[5]), _fnWoodMat);
+    m.position.set(a[0], a[1], a[2]);
+    m.castShadow = true; m.receiveShadow = true;
+    scene.add(m);
+    let ob = null;
+    if (a[6] > 0) {
+      ob = { x: a[0], z: a[2], hw: a[6], hd: a[7], roofY: y + 6 };
+      obstacles.push(ob);
+    }
+    boxGroup.walls.push({ x: a[0], z: a[2], hw: a[3] / 2 + 0.5, hd: a[5] / 2 + 0.5, hp: 120, m, ob });
+  });
+  _fnBoxes.push(boxGroup);
+  if (window.showToast) window.showToast('📦 БОКС ПОСТРОЕН! [F] — ОТКРЫТЬ ВЫХОД!');
+};
+
+window.toggleBoxDoor = function() {
+  if (_fnBoxes.length === 0) return;
+  const lastBox = _fnBoxes.pop();
+  lastBox.walls.forEach(w => {
+    scene.remove(w.m);
+    if (w.ob) {
+      const idx = obstacles.indexOf(w.ob);
+      if (idx !== -1) obstacles.splice(idx, 1);
+    }
+  });
+  if (window.showToast) window.showToast('🚪 ВЫХОД ОТКРЫТ!');
+};
+
+window.mkFloorUp = function() {
+  if (!myId || !state.players[myId]) return;
+  const p = state.players[myId];
+  const ny = Math.round((p._curY || 0) / 6) * 6 + 6;
+  const gx = Math.round(p.x / 8) * 8;
+  const gz = Math.round(p.z / 8) * 8;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.5, 8.8), _fnWoodMat);
+  m.position.set(gx, ny - 0.25, gz);
+  m.receiveShadow = true;
+  scene.add(m);
+  obstacles.push({ x: gx, z: gz, hw: 4.4, hd: 4.4, roofY: ny });
+  p._onRoofY = ny;
+  p._curY = ny;
+  window._myTankY = ny;
+  if (window.showToast) window.showToast('🟫 ЭТАЖ ВВЕРХ: ' + ny + 'м!');
+};
+
 function syncSceneAndCamera() {
   /* --- Игроки --- */
   for (const id in tankMeshes) {
@@ -2599,6 +2665,32 @@ function syncSceneAndCamera() {
 
   const _apSet=new Set((state.powerups||[]).map(u=>u.id));for(const id in puM){if(!_apSet.has(Number(id))){scene.remove(puM[id]);delete puM[id];AudioFX.bonus()}}for(const u of(state.powerups||[])){if(!puM[u.id]){const col=u.t==="heal"?0x22c55e:(u.t==="boost"?0x38bdf8:0xfacc15);const m=new THREE.Mesh(new THREE.OctahedronGeometry(0.9,0),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.4}));scene.add(m);puM[u.id]=m}puM[u.id].position.set(u.x,1.3,u.z);puM[u.id].rotation.y+=0.04}for(let i=fxP.length-1;i>=0;i--){const pt=fxP[i];pt.m.position.x+=pt.vx;pt.m.position.y+=pt.vy;pt.m.position.z+=pt.vz;pt.vy-=0.025;pt.l--;pt.m.scale.setScalar(Math.max(0.01,pt.l/24));if(pt.l<=0){scene.remove(pt.m);fxP.splice(i,1)}}
   var rc=document.getElementById("radar");if(rc){const x=rc.getContext("2d");x.clearRect(0,0,120,120);for(const id in state.players){const p=state.players[id];x.fillStyle=id===myId?"#38bdf8":"#22c55e";x.fillRect(58+p.x*0.5,58+p.z*0.5,5,5)}for(const e of state.enemies){x.fillStyle="#ef4444";x.fillRect(58+e.x*0.5,58+e.z*0.5,4,4)}}
+  
+  if (state.bullets && _fnBoxes.length > 0) {
+    for (let bi = state.bullets.length - 1; bi >= 0; bi--) {
+      const b = state.bullets[bi];
+      let hitBox = false;
+      for (let gi = _fnBoxes.length - 1; gi >= 0; gi--) {
+        const grp = _fnBoxes[gi];
+        for (let wi = grp.walls.length - 1; wi >= 0; wi--) {
+          const w = grp.walls[wi];
+          if (Math.abs(b.x - w.x) < w.hw && Math.abs(b.z - w.z) < w.hd) {
+            w.hp -= 35;
+            state.bullets.splice(bi, 1);
+            hitBox = true;
+            if (w.hp <= 0) {
+              scene.remove(w.m);
+              if (w.ob) { const idx = obstacles.indexOf(w.ob); if (idx !== -1) obstacles.splice(idx, 1); }
+              grp.walls.splice(wi, 1);
+            }
+            break;
+          }
+        }
+        if (hitBox) break;
+      }
+    }
+  }
+
   /* --- Камера и полёт на 400м в Королевской битве --- */
   const myTank = myId ? tankMeshes[myId] : null;
   if (myTank) {
