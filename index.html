@@ -534,11 +534,11 @@ camera.position.set(0, 30, 40);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28; renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+const ambientLight = new THREE.HemisphereLight(0xbae6fd, 0x334155, 0.85);
 scene.add(ambientLight);
 
 const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
@@ -3061,7 +3061,7 @@ function syncSceneAndCamera() {
     let roofUnderMe = 0;
     for (const ob of obstacles) {
       if (ob.roofY && Math.abs(me.x - ob.x) <= ob.hw + 2.0 && Math.abs(me.z - ob.z) <= ob.hd + 2.0) {
-        if ((me._onRoofY && me._onRoofY >= ob.roofY - 6) || (me._curY && me._curY >= ob.roofY - 6)) {
+        if (ob.isStep || (me._onRoofY && me._onRoofY >= ob.roofY - 6) || (me._curY && me._curY >= ob.roofY - 6)) {
           roofUnderMe = Math.max(roofUnderMe, ob.roofY);
         } else if (!ob.isFloorOnly) {
           // Если мы внизу у стены — не даём заехать внутрь дома!
@@ -5429,7 +5429,7 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
     const me = state.players[myId];
     if (typeof obstacles !== 'undefined') {
       for (const ob of obstacles) {
-        if (!ob.roofY || ob.roofY < 6 || ob.isFloorOnly) continue;
+        if (!ob.roofY || ob.roofY < 6 || ob.isFloorOnly || ob.isStep) continue;
         if ((window._myTankY || 0) < ob.roofY - 2.5) {
           const dx = me.x - ob.x;
           const dz = me.z - ob.z;
