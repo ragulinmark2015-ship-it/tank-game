@@ -931,29 +931,63 @@ function buildGiantBrCity() {
     rEW.rotation.x = -Math.PI / 2; rEW.position.set(0, 0.035, pos); scene.add(rEW); mapMeshes.push(rEW);
   });
 
-  // 36 кварталов с гигантскими небоскрёбами / башнями / бункерами по всей площади 2000x2000
-  const t1 = makeBuildingTex(biome === 1 ? '#1e1b4b' : '#cbd5e1', biome === 1 ? '#00f0ff' : '#fef08a');
-  const t2 = makeBuildingTex(biome === 1 ? '#311042' : '#94a3b8', biome === 1 ? '#f43f5e' : '#bae6fd');
-  const blocks = [-750, -450, -150, 150, 450, 750];
-  let idx = 0;
-  for (const bx of blocks) {
-    for (const bz of blocks) {
-      const h = biome === 2 ? (24 + (idx % 3) * 12) : (40 + (idx % 4) * 14);
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(84, h, 84),
-        biome === 2
-          ? new THREE.MeshStandardMaterial({ color: idx % 2 ? 0xb45309 : 0x92400e, roughness: 0.85 })
-          : new THREE.MeshStandardMaterial({ map: idx % 2 ? t1 : t2, roughness: 0.5 })
-      );
-      mesh.position.set(bx, h / 2, bz); mesh.castShadow = true; mesh.receiveShadow = true;
-      scene.add(mesh); mapMeshes.push(mesh);
-      obstacles.push({ x: bx, z: bz, hw: 43, hd: 43, roofY: h });
+  if (biome === 2) {
+    // ЕГИПЕТСКАЯ ПУСТЫНЯ: 3 огромные пирамиды, храмы, оазис с пальмами и 45 кактусов!
+    const pyrMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.85 });
+    const goldTop = new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.7, roughness: 0.2 });
+    [[-320, -280, 110, 95], [340, 260, 95, 82], [0, -450, 75, 65]].forEach(([px, pz, sz, ph]) => {
+      const pyr = new THREE.Mesh(new THREE.ConeGeometry(sz, ph, 4), pyrMat);
+      pyr.position.set(px, ph / 2, pz); pyr.rotation.y = Math.PI / 4; pyr.castShadow = true;
+      scene.add(pyr); mapMeshes.push(pyr);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(sz * 0.16, ph * 0.16, 4), goldTop);
+      cap.position.set(px, ph - ph * 0.08 + 0.3, pz); cap.rotation.y = Math.PI / 4;
+      scene.add(cap); mapMeshes.push(cap);
+      obstacles.push({ x: px, z: pz, hw: sz * 0.62, hd: sz * 0.62, roofY: ph * 0.55 });
+    });
 
-      if (biome === 1) {
-        const neonRim = new THREE.Mesh(new THREE.BoxGeometry(86, 1.5, 86), new THREE.MeshBasicMaterial({ color: idx % 2 ? 0x00f0ff : 0xe879f9 }));
-        neonRim.position.set(bx, h + 0.75, bz); scene.add(neonRim); mapMeshes.push(neonRim);
+    // Оазис с голубой водой и пальмами
+    const oasis = new THREE.Mesh(new THREE.CylinderGeometry(55, 55, 0.3, 32), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.2 }));
+    oasis.position.set(220, 0.15, -220); scene.add(oasis); mapMeshes.push(oasis);
+    for (let a = 0; a < 8; a++) {
+      const ang = (a / 8) * Math.PI * 2;
+      addPalmTree(220 + Math.cos(ang) * 64, -220 + Math.sin(ang) * 64);
+    }
+
+    // 45 зелёных ветвистых кактусов по всей пустыне
+    const cacMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
+    for (let c = 0; c < 45; c++) {
+      const cx = ((c * 197) % 1600) - 800;
+      const cz = ((c * 313) % 1600) - 800;
+      if (Math.abs(cx) < 60 && Math.abs(cz) < 60) continue;
+      const cg = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 9, 10), cacMat);
+      trunk.position.y = 4.5; trunk.castShadow = true; cg.add(trunk);
+      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 3.5, 8), cacMat);
+      armL.position.set(-1.6, 5.2, 0); armL.rotation.z = 0.6; cg.add(armL);
+      const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 3.5, 8), cacMat);
+      armR.position.set(1.6, 6.0, 0); armR.rotation.z = -0.6; cg.add(armR);
+      cg.position.set(cx, 0, cz); scene.add(cg); mapMeshes.push(cg);
+      obstacles.push({ x: cx, z: cz, hw: 1.8, hd: 1.8 });
+    }
+  } else {
+    // Городские кварталы для Мегаполиса и Кибер-Неона
+    const t1 = makeBuildingTex(biome === 1 ? '#1e1b4b' : '#cbd5e1', biome === 1 ? '#00f0ff' : '#fef08a');
+    const t2 = makeBuildingTex(biome === 1 ? '#311042' : '#94a3b8', biome === 1 ? '#f43f5e' : '#bae6fd');
+    const blocks = [-750, -450, -150, 150, 450, 750];
+    let idx = 0;
+    for (const bx of blocks) {
+      for (const bz of blocks) {
+        const h = 40 + (idx % 4) * 14;
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(84, h, 84), new THREE.MeshStandardMaterial({ map: idx % 2 ? t1 : t2, roughness: 0.5 }));
+        mesh.position.set(bx, h / 2, bz); mesh.castShadow = true; mesh.receiveShadow = true;
+        scene.add(mesh); mapMeshes.push(mesh);
+        obstacles.push({ x: bx, z: bz, hw: 43, hd: 43, roofY: h });
+        if (biome === 1) {
+          const neonRim = new THREE.Mesh(new THREE.BoxGeometry(86, 1.5, 86), new THREE.MeshBasicMaterial({ color: idx % 2 ? 0x00f0ff : 0xe879f9 }));
+          neonRim.position.set(bx, h + 0.75, bz); scene.add(neonRim); mapMeshes.push(neonRim);
+        }
+        idx++;
       }
-      idx++;
     }
   }
 
@@ -2443,23 +2477,26 @@ const _fnBoxes = [];
 const _fnWoodMat = (function(){
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const x = c.getContext('2d');
-  x.fillStyle = '#a16207'; x.fillRect(0, 0, 256, 256);
-  const tones = ['#92400e', '#b45309', '#854d0e', '#a16207'];
-  for (let i = 0; i < 8; i++) {
-    x.fillStyle = tones[i % tones.length];
-    x.fillRect(0, i * 32, 256, 30);
-    x.fillStyle = '#451a03';
-    x.fillRect(0, i * 32 + 30, 256, 2);
-    // Сучки и волокна дерева
-    x.fillStyle = 'rgba(69,26,3,0.35)';
-    x.beginPath(); x.ellipse(45 + (i * 37) % 170, i * 32 + 15, 14, 4, 0, 0, Math.PI * 2); x.fill();
+  // Светло-медовые доски Fortnite
+  x.fillStyle = '#c27838'; x.fillRect(0, 0, 256, 256);
+  const planks = ['#cc8240', '#ba6e2e', '#d18947', '#b56829'];
+  for (let i = 0; i < 6; i++) {
+    x.fillStyle = planks[i % planks.length];
+    x.fillRect(0, i * 42.6, 256, 40);
+    x.fillStyle = '#5c2d0c';
+    x.fillRect(0, i * 42.6 + 40, 256, 2.6);
   }
-  // Диагональная крестовина как у стен в Fortnite
-  x.strokeStyle = '#78350f'; x.lineWidth = 10;
-  x.strokeRect(5, 5, 246, 246);
-  x.beginPath(); x.moveTo(8, 8); x.lineTo(248, 248); x.stroke();
+  // X-образная распорка из бруса и внешняя рама как в Fortnite
+  x.strokeStyle = '#8c4716'; x.lineWidth = 16;
+  x.strokeRect(8, 8, 240, 240);
+  x.beginPath(); x.moveTo(12, 12); x.lineTo(244, 244); x.moveTo(244, 12); x.lineTo(12, 244); x.stroke();
+  // Шляпки гвоздей по углам
+  x.fillStyle = '#334155';
+  [[20,20],[236,20],[20,236],[236,236],[128,128]].forEach(([nx,ny])=>{
+    x.beginPath(); x.arc(nx, ny, 4, 0, Math.PI*2); x.fill();
+  });
   const tex = new THREE.CanvasTexture(c);
-  return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.78, metalness: 0.05 });
+  return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72, metalness: 0.04 });
 })();
 
 window.mkBox = function() {
@@ -2760,7 +2797,7 @@ function syncSceneAndCamera() {
     if (typeof window._applySkyRender === 'function') window._applySkyRender();
     tmpVec.copy(camOffset).applyQuaternion(myTank.quaternion).add(myTank.position);
     camera.position.lerp(tmpVec, 0.18);if(camShake>0.01){camera.position.x+=(Math.random()-0.5)*camShake;camera.position.y+=(Math.random()-0.5)*camShake;camShake*=0.85;}if(camShake>0.01){camera.position.x+=(Math.random()-0.5)*camShake;camera.position.y+=(Math.random()-0.5)*camShake;camShake*=0.85;}
-    tmpVec.copy(lookOffset).add(myTank.position); camera.position.y = Math.max(camera.position.y, myTank.position.y + 24); camera.lookAt(myTank.position.x, myTank.position.y + 1.5, myTank.position.z);
+    camera.position.y = myTank.position.y + 26; camera.lookAt(myTank.position.x, myTank.position.y + 2.0, myTank.position.z);
   } else {
     camera.position.lerp(new THREE.Vector3(0, 45, 60), 0.05);
     camera.lookAt(0, 0, 0);
