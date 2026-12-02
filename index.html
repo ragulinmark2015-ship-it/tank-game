@@ -2616,6 +2616,36 @@ window.mkFloorUp = function() {
   if (window.showToast) window.showToast('🟫 ПОЛ ПОСТРОЕН — ВЫСОТА ' + ny + 'м!');
 };
 
+
+/* === РАБОЧИЕ ЗОЛОТЫЕ СУНДУКИ С ДОБЫЧЕЙ (24 ШТ. ПО ОТКРЫТЫМ ПРОСПЕКТАМ) === */
+const _brChests = [];
+window.spawnBrChests = function() {
+  while (_brChests.length > 0) {
+    const oldC = _brChests.pop();
+    if (oldC.mesh) scene.remove(oldC.mesh);
+  }
+  const avenues = [-600, -300, 0, 300, 600];
+  let cid = 0;
+  avenues.forEach(ax => {
+    avenues.forEach(az => {
+      if (ax === 0 && az === 0) return; // Оставляем центр перекрёстка свободным
+      const g = new THREE.Group();
+      const box = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.4, 2.6), new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.7, roughness: 0.25 }));
+      box.position.y = 1.2; box.castShadow = true; g.add(box);
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.8, 2.8), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.4 }));
+      lid.position.y = 2.6; g.add(lid);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(3.2, 4.2, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; g.add(ring);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 1.1, 35, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.28, side: THREE.DoubleSide }));
+      beam.position.y = 17.5; g.add(beam);
+
+      g.position.set(ax + 12, 0, az + 12);
+      scene.add(g);
+      _brChests.push({ id: cid++, x: ax + 12, z: az + 12, mesh: g, lid });
+    });
+  });
+};
+
 function syncSceneAndCamera() {
   /* --- Игроки --- */
   for (const id in tankMeshes) {
@@ -2828,6 +2858,33 @@ function syncSceneAndCamera() {
   
   if(window._cyberCitizens)for(const c of window._cyberCitizens){c.ph+=0.18;c.l1.rotation.x=Math.sin(c.ph)*0.55;c.l2.rotation.x=-Math.sin(c.ph)*0.55;if(c.ax){c.m.position.x+=c.d*c.s;if(Math.abs(c.m.position.x)>850)c.d*=-1;}else{c.m.position.z+=c.d*c.s;if(Math.abs(c.m.position.z)>850)c.d*=-1;}}
   if(window._flyingCars)for(const f of window._flyingCars){if(f.ax){f.m.position.x+=f.d*f.s;if(Math.abs(f.m.position.x)>900){f.d*=-1;f.m.rotation.y=f.d>0?Math.PI/2:-Math.PI/2;}}else{f.m.position.z+=f.d*f.s;if(Math.abs(f.m.position.z)>900){f.d*=-1;f.m.rotation.y=f.d>0?0:Math.PI;}}}
+
+  
+  if (_brChests.length > 0 && state.players) {
+    for (let ci = _brChests.length - 1; ci >= 0; ci--) {
+      const ch = _brChests[ci];
+      if (ch.lid) ch.lid.rotation.y += 0.05;
+      for (const pid in state.players) {
+        const pl = state.players[pid];
+        if (!pl || pl.deadBr || (pid === myId && window._skyAlt > 0)) continue;
+        if (Math.hypot(pl.x - ch.x, pl.z - ch.z) < 7.0) {
+          scene.remove(ch.mesh);
+          _brChests.splice(ci, 1);
+          if (pid === myId) {
+            if (typeof window.openFortniteLootChest === 'function') {
+              window.openFortniteLootChest(pl);
+            } else {
+              window._myShield = Math.min(100, (window._myShield || 0) + 50);
+              pl.hp = Math.min(pl.maxHp || 100, pl.hp + 50);
+              if (window.showToast) window.showToast('🧰 СУНДУК ОТКРЫТ: +50 ЩИТА И ЗДОРОВЬЯ!');
+            }
+            if (typeof window.grantMatchXp === 'function') window.grantMatchXp(1000, 'Открыт сундук');
+          }
+          break;
+        }
+      }
+    }
+  }
 
   /* --- Камера и полёт на 400м в Королевской битве --- */
   const myTank = myId ? tankMeshes[myId] : null;
@@ -3811,10 +3868,11 @@ window.addEventListener('keydown', (e) => {
     window._brStormRadius = stormRadius;
 
     // 4 Фургона возрождения (Reboot Vans) на перекрёстках мегаполиса
-    spawnRebootVan(-200, -200);
-    spawnRebootVan( 200, -200);
-    spawnRebootVan(-200,  200);
-    spawnRebootVan( 200,  200);
+    if (typeof window.spawnBrChests === 'function') window.spawnBrChests();
+    spawnRebootVan(-300, -300);
+    spawnRebootVan( 300, -300);
+    spawnRebootVan(-300,  300);
+    spawnRebootVan( 300,  300);
 
     const hud = document.getElementById('brHud');
     if (hud) hud.style.display = 'block';
