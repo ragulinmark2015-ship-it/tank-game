@@ -2646,6 +2646,16 @@ window.spawnBrChests = function() {
   });
 };
 
+
+window.toggleSniper = function() {
+  window._sniper = !window._sniper;
+  const ov = document.getElementById('sniperOv') || document.getElementById('sniperOverlay');
+  if (ov) ov.style.display = window._sniper ? 'block' : 'none';
+  camera.fov = window._sniper ? 22 : 65;
+  camera.updateProjectionMatrix();
+};
+window.toggleSniperScope = window.toggleSniper;
+
 function syncSceneAndCamera() {
   /* --- Игроки --- */
   for (const id in tankMeshes) {
@@ -2871,18 +2881,104 @@ function syncSceneAndCamera() {
           scene.remove(ch.mesh);
           _brChests.splice(ci, 1);
           if (pid === myId) {
-            if (typeof window.openFortniteLootChest === 'function') {
-              window.openFortniteLootChest(pl);
+            const lootType = Math.floor(Math.random() * 3);
+            pl.hp = Math.min(pl.maxHp || 100, pl.hp + 50);
+            window._myShield = Math.min(100, (window._myShield || 0) + 50);
+            if (lootType === 0) {
+              window._myWeapon = 'СНАЙПЕРКА (90 УРОНА)';
+              window.BULLET_DMG = 55;
+            } else if (lootType === 1) {
+              window._myWeapon = 'ТЯЖЁЛЫЙ ДРОБОВИК';
+              window.BULLET_DMG = 50;
             } else {
-              window._myShield = Math.min(100, (window._myShield || 0) + 50);
-              pl.hp = Math.min(pl.maxHp || 100, pl.hp + 50);
-              if (window.showToast) window.showToast('🧰 СУНДУК ОТКРЫТ: +50 ЩИТА И ЗДОРОВЬЯ!');
+              window._myWeapon = 'ЗОЛОТОЙ АВТОМАТ';
+              window.BULLET_DMG = 45;
+            }
+            const tEl = document.getElementById('inGameToast');
+            if (tEl) {
+              tEl.textContent = '🧰 СУНДУК: +50 HP, +50 ЩИТА И ' + window._myWeapon + '!';
+              tEl.style.display = 'block';
+              clearTimeout(window._tTimer);
+              window._tTimer = setTimeout(() => { tEl.style.display = 'none'; }, 3000);
             }
             if (typeof window.grantMatchXp === 'function') window.grantMatchXp(1000, 'Открыт сундук');
           }
           break;
         }
       }
+    }
+  }
+
+  
+  /* === ТВЁРДЫЕ СТЕНЫ ДЛЯ БОТОВ, АНТИ-ТАНК-В-ТАНКЕ И ЖЁСТКАЯ КРЫША === */
+  if (typeof obstacles !== 'undefined' && state.enemies) {
+    for (let i = 0; i < state.enemies.length; i++) {
+      const e = state.enemies[i];
+      if (!e.isTank || e.inBus || (e.alt && e.alt > 0)) continue;
+      // Выталкивание ботов из всех зданий
+      for (const ob of obstacles) {
+        if (ob.isFloorOnly) continue;
+        const dx = e.x - ob.x, dz = e.z - ob.z;
+        const ox = (ob.hw + 2.6) - Math.abs(dx);
+        const oz = (ob.hd + 2.6) - Math.abs(dz);
+        if (ox > 0 && oz > 0) {
+          if (ox < oz) e.x += dx >= 0 ? ox : -ox;
+          else e.z += dz >= 0 ? oz : -oz;
+          e.rotY += 1.4;
+        }
+      }
+      // Анти-танк-в-танке: отталкиваем ботов друг от друга и от игроков
+      for (let j = i + 1; j < state.enemies.length; j++) {
+        const e2 = state.enemies[j];
+        if (!e2.isTank || e2.inBus || (e2.alt && e2.alt > 0)) continue;
+        const ddx = e.x - e2.x, ddz = e.z - e2.z;
+        const dist = Math.hypot(ddx, ddz);
+        if (dist > 0.01 && dist < 5.4) {
+          const push = (5.4 - dist) * 0.5;
+          e.x += (ddx / dist) * push; e.z += (ddz / dist) * push;
+          e2.x -= (ddx / dist) * push; e2.z -= (ddz / dist) * push;
+        }
+      }
+      for (const pid in state.players) {
+        const pl = state.players[pid];
+        if (!pl || pl.deadBr || (pid === myId && window._skyAlt > 0)) continue;
+        if ((pl._curY || 0) > 4) continue;
+        const ddx = pl.x - e.x, ddz = pl.z - e.z;
+        const dist = Math.hypot(ddx, ddz);
+        if (dist > 0.01 && dist < 5.4) {
+          const push = (5.4 - dist) * 0.5;
+          pl.x += (ddx / dist) * push; pl.z += (ddz / dist) * push;
+          e.x -= (ddx / dist) * push; e.z -= (ddz / dist) * push;
+        }
+      }
+    }
+  }
+
+  // Жёсткая защита крыши для игрока: если танк на крыше (p._onRoofY > 0 или _curY >= ob.roofY - 6), он НИКОГДА не проваливается внутрь!
+  if (myId && state.players[myId] && (!window._skyAlt || window._skyAlt <= 0) && typeof obstacles !== 'undefined') {
+    const me = state.players[myId];
+    let roofUnderMe = 0;
+    for (const ob of obstacles) {
+      if (ob.roofY && Math.abs(me.x - ob.x) <= ob.hw + 2.0 && Math.abs(me.z - ob.z) <= ob.hd + 2.0) {
+        if ((me._onRoofY && me._onRoofY >= ob.roofY - 6) || (me._curY && me._curY >= ob.roofY - 6)) {
+          roofUnderMe = Math.max(roofUnderMe, ob.roofY);
+        } else if (!ob.isFloorOnly) {
+          // Если мы внизу у стены — не даём заехать внутрь дома!
+          const dx = me.x - ob.x, dz = me.z - ob.z;
+          const ox = (ob.hw + 2.5) - Math.abs(dx);
+          const oz = (ob.hd + 2.5) - Math.abs(dz);
+          if (ox > 0 && oz > 0) {
+            if (ox < oz) me.x += dx >= 0 ? ox : -ox;
+            else me.z += dz >= 0 ? oz : -oz;
+          }
+        }
+      }
+    }
+    if (roofUnderMe > 0) {
+      me._onRoofY = roofUnderMe;
+      me._curY = roofUnderMe;
+      window._myTankY = roofUnderMe;
+      if (tankMeshes[myId]) tankMeshes[myId].position.set(me.x, roofUnderMe, me.z);
     }
   }
 
