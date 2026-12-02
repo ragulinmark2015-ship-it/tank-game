@@ -900,54 +900,75 @@ function buildGiantBrCity() {
   clearMap();
   cityCars.length = 0;
   if (grid) { scene.remove(grid); grid = null; }
-  scene.background.setHex(0x1e1b4b);
-  scene.fog.color.setHex(0x2e1065);
-  scene.fog.near = 420; scene.fog.far = 1150;
 
-  // Увеличиваем плоскость земли до 1280x1280
-  if (typeof floor !== 'undefined' && floor) floor.scale.set(4.4, 4.4, 1);
-  floorMat.color.setHex(0x27272a); floorMat.roughness = 0.85;
+  // 3 гигантских биома-карты 2000x2000м: 0 = Мегаполис + Старая Европа, 1 = Кибер-Неон Сити 2077, 2 = Пустынный Каньон и База
+  const biome = Math.floor(Math.random() * 3);
+  const biomeNames = ['🏙️ МЕГАПОЛИС + СТАРАЯ ЕВРОПА (2000м)', '🌃 КИБЕР-НЕОН СИТИ 2077 (2000м)', '🏜️ ПУСТЫННЫЙ КАНЬОН И БАЗА (2000м)'];
+  if (window.showToast) setTimeout(() => window.showToast('🗺️ КАРТА: ' + biomeNames[biome]), 400);
 
-  const roadTex = makeAsphaltTex();
-  roadTex.repeat.set(1, 32);
-  const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.65 });
-  const roadTexEW = roadTex.clone(); roadTexEW.needsUpdate = true;
-  roadTexEW.center.set(0.5, 0.5); roadTexEW.rotation = Math.PI / 2;
-  const roadMatEW = new THREE.MeshStandardMaterial({ map: roadTexEW, roughness: 0.65 });
+  if (typeof floor !== 'undefined' && floor) floor.scale.set(7.2, 7.2, 1);
+  camera.far = 2400; camera.updateProjectionMatrix();
 
-  // 5 широких проспектов по вертикали и горизонтали (-400, -200, 0, +200, +400)
-  [-400, -200, 0, 200, 400].forEach(pos => {
-    const rNS = new THREE.Mesh(new THREE.PlaneGeometry(38, 1200), roadMat);
+  if (biome === 0) {
+    scene.background.setHex(0x38bdf8); scene.fog.color.setHex(0x7dd3fc);
+    floorMat.color.setHex(0x3f6212);
+  } else if (biome === 1) {
+    scene.background.setHex(0x090d16); scene.fog.color.setHex(0x1e1b4b);
+    floorMat.color.setHex(0x18181b);
+  } else {
+    scene.background.setHex(0xf59e0b); scene.fog.color.setHex(0xfcd34d);
+    floorMat.color.setHex(0xd97706);
+  }
+  scene.fog.near = 650; scene.fog.far = 2100;
+
+  // Сеть гигантских проспектов 2000x2000 (-600, -300, 0, +300, +600)
+  const roadColor = biome === 2 ? 0x78350f : 0x27272a;
+  const roadMat = new THREE.MeshStandardMaterial({ color: roadColor, roughness: 0.75 });
+  [-600, -300, 0, 300, 600].forEach(pos => {
+    const rNS = new THREE.Mesh(new THREE.PlaneGeometry(42, 1960), roadMat);
     rNS.rotation.x = -Math.PI / 2; rNS.position.set(pos, 0.03, 0); scene.add(rNS); mapMeshes.push(rNS);
-    const rEW = new THREE.Mesh(new THREE.PlaneGeometry(1200, 38), roadMatEW);
+    const rEW = new THREE.Mesh(new THREE.PlaneGeometry(1960, 42), roadMat);
     rEW.rotation.x = -Math.PI / 2; rEW.position.set(0, 0.035, pos); scene.add(rEW); mapMeshes.push(rEW);
   });
 
-  // 36 городских кварталов с небоскрёбами и домами по всей карте 1200x1200
-  const t1 = makeBuildingTex('#cbd5e1', '#fef08a');
-  const t2 = makeBuildingTex('#94a3b8', '#bae6fd');
-  const t3 = makeBuildingTex('#d97706', '#fef08a');
-  const texList = [t1, t2, t3];
-  const roofList = [0x1e293b, 0x0f172a, 0x7c2d12, 0x311042];
-  const blocks = [-500, -300, -100, 100, 300, 500];
+  // 36 кварталов с гигантскими небоскрёбами / башнями / бункерами по всей площади 2000x2000
+  const t1 = makeBuildingTex(biome === 1 ? '#1e1b4b' : '#cbd5e1', biome === 1 ? '#00f0ff' : '#fef08a');
+  const t2 = makeBuildingTex(biome === 1 ? '#311042' : '#94a3b8', biome === 1 ? '#f43f5e' : '#bae6fd');
+  const blocks = [-750, -450, -150, 150, 450, 750];
   let idx = 0;
   for (const bx of blocks) {
     for (const bz of blocks) {
-      const h = 34 + (idx % 5) * 11;
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(74, h, 74), new THREE.MeshStandardMaterial({ map: texList[idx % 3], roughness: 0.55 }));
-      mesh.position.set(bx, h / 2 + 2, bz); mesh.castShadow = true; mesh.receiveShadow = true;
-      scene.add(mesh); mapMeshes.push(mesh); obstacles.push({ x: bx, z: bz, hw: 38, hd: 38, roofY: h + 4.2 });
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(76, 2.2, 76), new THREE.MeshStandardMaterial({ color: roofList[idx % 4] }));
-      roof.position.set(bx, h + 3.1, bz); scene.add(roof); mapMeshes.push(roof);
-      addPalmTree(bx + 44, bz + 44);
-      addStreetLamp(bx - 43, bz - 43);
+      const h = biome === 2 ? (24 + (idx % 3) * 12) : (40 + (idx % 4) * 14);
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(84, h, 84),
+        biome === 2
+          ? new THREE.MeshStandardMaterial({ color: idx % 2 ? 0xb45309 : 0x92400e, roughness: 0.85 })
+          : new THREE.MeshStandardMaterial({ map: idx % 2 ? t1 : t2, roughness: 0.5 })
+      );
+      mesh.position.set(bx, h / 2, bz); mesh.castShadow = true; mesh.receiveShadow = true;
+      scene.add(mesh); mapMeshes.push(mesh);
+      obstacles.push({ x: bx, z: bz, hw: 43, hd: 43, roofY: h });
+
+      if (biome === 1) {
+        const neonRim = new THREE.Mesh(new THREE.BoxGeometry(86, 1.5, 86), new THREE.MeshBasicMaterial({ color: idx % 2 ? 0x00f0ff : 0xe879f9 }));
+        neonRim.position.set(bx, h + 0.75, bz); scene.add(neonRim); mapMeshes.push(neonRim);
+      }
       idx++;
     }
   }
 
-  // Внешние границы мегаполиса 1200x1200 (-596 .. +596)
-  addBox(0, 596, 1200, 6, 12, 0x1e293b); addBox(0, -596, 1200, 6, 12, 0x1e293b);
-  addBox(-596, 0, 6, 1200, 12, 0x1e293b); addBox(596, 0, 6, 1200, 12, 0x1e293b);
+  // На карте 0 добавляем Старую Европейскую Деревню на севере и юге (-820 и +820)
+  if (biome === 0) {
+    [-820, 820].forEach(vz => {
+      [-300, -100, 100, 300].forEach(vx => {
+        addEuroHouse(vx, vz, 32, 28, 16);
+      });
+    });
+  }
+
+  // Внешние границы карты 2000x2000 (-980 .. +980)
+  addBox(0, 980, 1980, 8, 16, 0x1e293b); addBox(0, -980, 1980, 8, 16, 0x1e293b);
+  addBox(-980, 0, 8, 1980, 16, 0x1e293b); addBox(980, 0, 8, 1980, 16, 0x1e293b);
 }
 
 function buildPerfectCity(theme) {
@@ -2419,7 +2440,27 @@ var ufoZones={};
 
 /* === ПРЯМОЕ СТРОИТЕЛЬСТВО FORTNITE (БОКС [G], ВЫХОД [F], ПОЛ+ВВЕРХ [X]) === */
 const _fnBoxes = [];
-const _fnWoodMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.72 });
+const _fnWoodMat = (function(){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#a16207'; x.fillRect(0, 0, 256, 256);
+  const tones = ['#92400e', '#b45309', '#854d0e', '#a16207'];
+  for (let i = 0; i < 8; i++) {
+    x.fillStyle = tones[i % tones.length];
+    x.fillRect(0, i * 32, 256, 30);
+    x.fillStyle = '#451a03';
+    x.fillRect(0, i * 32 + 30, 256, 2);
+    // Сучки и волокна дерева
+    x.fillStyle = 'rgba(69,26,3,0.35)';
+    x.beginPath(); x.ellipse(45 + (i * 37) % 170, i * 32 + 15, 14, 4, 0, 0, Math.PI * 2); x.fill();
+  }
+  // Диагональная крестовина как у стен в Fortnite
+  x.strokeStyle = '#78350f'; x.lineWidth = 10;
+  x.strokeRect(5, 5, 246, 246);
+  x.beginPath(); x.moveTo(8, 8); x.lineTo(248, 248); x.stroke();
+  const tex = new THREE.CanvasTexture(c);
+  return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.78, metalness: 0.05 });
+})();
 
 window.mkBox = function() {
   if (!myId || !state.players[myId]) return;
@@ -2487,18 +2528,21 @@ window.toggleBoxDoor = function() {
 window.mkFloorUp = function() {
   if (!myId || !state.players[myId]) return;
   const p = state.players[myId];
-  const ny = Math.round((p._curY || 0) / 6) * 6 + 6;
+  const curLevel = Math.round((p._curY || 0) / 6) * 6;
+  const ny = curLevel + 6;
   const gx = Math.round(p.x / 8) * 8;
   const gz = Math.round(p.z / 8) * 8;
-  const m = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.5, 8.8), _fnWoodMat);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.45, 9.2), _fnWoodMat);
   m.position.set(gx, ny - 0.25, gz);
-  m.receiveShadow = true;
+  m.receiveShadow = true; m.castShadow = true;
   scene.add(m);
-  obstacles.push({ x: gx, z: gz, hw: 4.4, hd: 4.4, roofY: ny });
+  // Добавляем площадку только как крышу (isFloorOnly: true), чтобы стены не толкали танк вбок и он не застревал!
+  obstacles.push({ x: gx, z: gz, hw: 4.6, hd: 4.6, roofY: ny, isFloorOnly: true });
   p._onRoofY = ny;
   p._curY = ny;
   window._myTankY = ny;
-  if (window.showToast) window.showToast('🟫 ЭТАЖ ВВЕРХ: ' + ny + 'м!');
+  if (tankMeshes[myId]) tankMeshes[myId].position.y = ny;
+  if (window.showToast) window.showToast('🟫 ПОЛ ПОСТРОЕН — ВЫСОТА ' + ny + 'м!');
 };
 
 function syncSceneAndCamera() {
@@ -2716,8 +2760,7 @@ function syncSceneAndCamera() {
     if (typeof window._applySkyRender === 'function') window._applySkyRender();
     tmpVec.copy(camOffset).applyQuaternion(myTank.quaternion).add(myTank.position);
     camera.position.lerp(tmpVec, 0.18);if(camShake>0.01){camera.position.x+=(Math.random()-0.5)*camShake;camera.position.y+=(Math.random()-0.5)*camShake;camShake*=0.85;}if(camShake>0.01){camera.position.x+=(Math.random()-0.5)*camShake;camera.position.y+=(Math.random()-0.5)*camShake;camShake*=0.85;}
-    tmpVec.copy(lookOffset).add(myTank.position);
-    camera.lookAt(tmpVec);
+    tmpVec.copy(lookOffset).add(myTank.position); camera.position.y = Math.max(camera.position.y, myTank.position.y + 24); camera.lookAt(myTank.position.x, myTank.position.y + 1.5, myTank.position.z);
   } else {
     camera.position.lerp(new THREE.Vector3(0, 45, 60), 0.05);
     camera.lookAt(0, 0, 0);
@@ -3332,14 +3375,14 @@ window.addEventListener('keydown', (e) => {
         rCtx.strokeStyle = '#c084fc';
         rCtx.lineWidth = 2;
         rCtx.beginPath();
-        rCtx.arc(65, 65, (window._brStormRadius / 600) * 60, 0, Math.PI * 2);
+        rCtx.arc(65, 65, (window._brStormRadius / 980) * 60, 0, Math.PI * 2);
         rCtx.stroke();
       }
 
       rCtx.clearRect(0, 0, 130, 130);
       rCtx.strokeStyle = 'rgba(56,189,248,0.25)'; rCtx.lineWidth = 1;
       rCtx.beginPath(); rCtx.arc(65, 65, 32, 0, Math.PI*2); rCtx.stroke();
-      const maxR = (window.gameMode === 'br') ? 600 : 150; const toR = (v) => 65 + (v / maxR) * 60;
+      const maxR = (window.gameMode === 'br') ? 980 : 150; const toR = (v) => 65 + (v / maxR) * 60;
       for (const id in state.players) {
         const pl = state.players[id];
         rCtx.fillStyle = id === myId ? '#38bdf8' : '#22c55e';
@@ -3653,7 +3696,7 @@ window.addEventListener('keydown', (e) => {
     mySkyAlt = 400; myGliding = false;
     clearBrObjects(); if(typeof enemyMeshes!=='undefined'){for(const id in enemyMeshes){scene.remove(enemyMeshes[id]);delete enemyMeshes[id];}}
     brWon = false;
-    stormRadius = 560;
+    stormRadius = 920;
     stormTimer = 750;
     if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
 
@@ -3728,7 +3771,7 @@ window.addEventListener('keydown', (e) => {
     // 1. Сужение бури каждые 20 секунд
     if (--stormTimer <= 0) {
       stormTimer = 750;
-      stormRadius = Math.max(30, stormRadius - 65); window._brStormRadius = stormRadius;
+      stormRadius = Math.max(40, stormRadius - 110); window._brStormRadius = stormRadius;
     }
     window._brStormRadius = stormRadius; if (stormMesh) {
       const curR = stormMesh.scale.x + (stormRadius - stormMesh.scale.x) * 0.04;
@@ -5003,7 +5046,7 @@ window.showVR=()=>{document.getElementById('vrScr').style.display='flex';xp+=250
     const me = state.players[myId];
     if (typeof obstacles !== 'undefined') {
       for (const ob of obstacles) {
-        if (!ob.roofY || ob.roofY < 8) continue;
+        if (!ob.roofY || ob.roofY < 6 || ob.isFloorOnly) continue;
         if ((window._myTankY || 0) < ob.roofY - 2.5) {
           const dx = me.x - ob.x;
           const dz = me.z - ob.z;
