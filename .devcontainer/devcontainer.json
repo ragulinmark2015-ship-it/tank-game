@@ -1,0 +1,8 @@
+{
+  "name": "Tank Game Auto-Start",
+  "postAttachCommand": "nohup node tank-server/server.js > server.log 2>&1 & nohup python3 -m http.server 8000 > web.log 2>&1 &",
+  "portsAttributes": {
+    "8000": { "label": "Tank Game Web", "onAutoForward": "notify", "visibility": "public" },
+    "8080": { "label": "Tank Game WS", "onAutoForward": "silent", "visibility": "public" }
+  }
+}
