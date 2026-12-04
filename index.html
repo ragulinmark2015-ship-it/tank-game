@@ -5045,10 +5045,10 @@ setTimeout(() => {
 
 <!-- Верхняя навигация лобби в стиле Fortnite -->
 <div id="fnTopNav">
-  <button class="fn-tab-btn active" onclick="window.fnSwitchTab('play', this)">🎮 Играть</button>
-  <button class="fn-tab-btn" onclick="window.fnSwitchTab('locker', this)">🎨 Шкафчик</button>
-  <button class="fn-tab-btn" onclick="window.fnSwitchTab('bp', this)">⭐ Боевой Пропуск</button>
-  <button class="fn-tab-btn" onclick="window.fnSwitchTab('quests', this)">📋 Задания</button>
+  <button class="fn-tab-btn active" onclick="window.fnSwitchTab('play', this)">ГЛАВНАЯ</button>
+  <button class="fn-tab-btn" onclick="window.fnSwitchTab('locker', this)">ШКАФЧИК</button>
+  <button class="fn-tab-btn" onclick="window.fnSwitchTab('bp', this)">БОЕВОЙ ПРОПУСК</button>
+  <button class="fn-tab-btn" onclick="window.fnSwitchTab('quests', this)">ЗАДАЧИ</button>
 </div>
 
 <!-- Правый нижний док Fortnite (Выбор режима + Кнопка ИГРАТЬ!) -->
@@ -5149,33 +5149,66 @@ setTimeout(() => {
 </script>
 
 
-<!-- ЭКРАН ШКАФЧИКА FORTNITE (100 СКИНОВ + БОБРИК) -->
-<div id="fnLockerScreen" style="display:none;position:fixed;inset:0;z-index:1380;background:radial-gradient(circle at 72% 50%, rgba(56,189,248,0.35), rgba(3,37,108,0.97) 65%, #021338 100%);font-family:'Segoe UI',sans-serif;color:#fff;padding:72px 32px 24px;overflow:hidden;">
-  <div style="max-width:1320px;margin:0 auto;display:grid;grid-template-columns:1.25fr 0.75fr;gap:28px;height:100%;">
+<!-- ЭКРАН ШКАФЧИКА / АНГАР В СТИЛЕ ТАНКИ 3D (БЕЗ ЭМОДЗИ) -->
+<div id="fnLockerScreen" style="display:none;position:fixed;inset:0;z-index:1380;background:radial-gradient(circle at 72% 48%, rgba(234,88,12,0.38) 0%, rgba(30,27,24,0.96) 52%, #090b10 100%);font-family:'Segoe UI',sans-serif;color:#fff;padding:74px 32px 24px;overflow:hidden;">
+  <div style="max-width:1360px;margin:0 auto;display:grid;grid-template-columns:1.25fr 0.75fr;gap:28px;height:100%;">
     
-    <!-- Левая колонка: Сетка 101 скина с прокруткой -->
+    <!-- Левая колонка: Сетка 101 скина с процедурными иконками танков -->
     <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;border-bottom:1px solid rgba(250,204,21,0.25);padding-bottom:8px;">
         <div>
-          <div style="font-size:12px;color:#93c5fd;font-style:italic;font-weight:700;">Мой комплект снаряжения</div>
+          <div style="font-size:11px;color:#facc15;font-weight:900;letter-spacing:2px;text-transform:uppercase;">СЕЗОН 3 • КОЛЛЕКЦИЯ ТЕХНИКИ</div>
           <div style="font-size:28px;font-weight:900;letter-spacing:1px;text-transform:uppercase;">ШКАФЧИК (101 СКИН)</div>
         </div>
-        <div style="font-size:12px;color:#fde047;font-weight:800;">Выбери окрас корпуса ⬇</div>
+        <div style="font-size:12px;color:#cbd5e1;font-weight:700;">ВЫБЕРИ ОКРАС КОРПУСА</div>
       </div>
 
-      <div id="fnSkinsGrid100" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill, minmax(112px, 1fr));gap:10px;padding-right:8px;padding-bottom:20px;">
-        <!-- Карточки 101 скина генерируются скриптом -->
+      <div id="fnSkinsGrid100" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill, minmax(118px, 1fr));gap:10px;padding-right:8px;padding-bottom:24px;">
+        <!-- Карточки 101 скина с отрисованными танками -->
       </div>
     </div>
 
-    <!-- Правая колонка: Крупное превью выбранного скина как в Fortnite -->
-    <div style="display:flex;flex-direction:column;justify-content:space-between;padding:10px 0 24px;">
-      <div style="flex:1;display:flex;align-items:center;justify-content:center;">
-        <div id="lockerPreviewCard" style="width:280px;height:240px;border-radius:24px;background:linear-gradient(180deg, rgba(2,132,199,0.4), rgba(15,23,42,0.8));border:3px solid #facc15;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(0,0,0,0.6);transition:0.2s;">
-          <div id="lockerTankEmoji" style="font-size:90px;filter:drop-shadow(0 12px 24px rgba(0,0,0,0.7));">🦫</div>
-          <div id="lockerColorDot" style="width:80px;height:12px;border-radius:6px;background:#d97706;margin-top:14px;box-shadow:0 0 15px #d97706;"></div>
+    <!-- Правая колонка: Ангарный подиум с крупным танком в нашем стиле -->
+    <div style="display:flex;flex-direction:column;justify-content:space-between;padding:8px 0 22px;">
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;">
+        <div id="lockerPreviewCard" style="width:100%;max-width:360px;height:260px;border-radius:16px;background:radial-gradient(circle at 50% 45%, rgba(245,158,11,0.22), rgba(15,23,42,0.88));border:2px solid #facc15;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 24px 60px rgba(0,0,0,0.75);position:relative;overflow:hidden;">
+          <!-- Векторный боевой танк в нашем стиле, перекрашиваемый под каждый скин -->
+          <svg id="lockerTankSvg" viewBox="0 0 320 180" style="width:270px;height:150px;filter:drop-shadow(0 14px 20px rgba(0,0,0,0.85));">
+            <!-- Тень под танком -->
+            <ellipse cx="160" cy="152" rx="115" ry="12" fill="rgba(0,0,0,0.65)"/>
+            <!-- Дуло и дульный тормоз -->
+            <rect id="svgBarrel" x="175" y="64" width="112" height="12" rx="4" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+            <rect id="svgMuzzle" x="278" y="61" width="16" height="18" rx="3" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+            <!-- Башня -->
+            <path id="svgTurret" d="M 95 86 L 112 52 L 188 52 L 204 86 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="3"/>
+            <rect id="svgAccent" x="122" y="62" width="54" height="8" rx="3" fill="#facc15"/>
+            <!-- Бронекорпус -->
+            <path id="svgHull" d="M 52 114 L 74 86 L 236 86 L 256 114 Z" fill="#0284c7" stroke="#0f172a" stroke-width="3"/>
+            <!-- Гусеницы и катки -->
+            <rect x="58" y="114" width="192" height="32" rx="15" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="80" cy="130" r="10" fill="#475569"/>
+            <circle cx="112" cy="130" r="10" fill="#475569"/>
+            <circle cx="144" cy="130" r="10" fill="#475569"/>
+            <circle cx="176" cy="130" r="10" fill="#475569"/>
+            <circle cx="208" cy="130" r="10" fill="#475569"/>
+            <circle cx="234" cy="130" r="9" fill="#475569"/>
+          </svg>
+          <div id="lockerSubDesc" style="font-size:11px;color:#cbd5e1;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:4px;">ТАКТИЧЕСКИЙ БОЕВОЙ ОКРАС</div>
         </div>
       </div>
+
+      <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <span id="lockerRarityBadge" style="background:#facc15;color:#090d16;font-size:10px;font-weight:900;padding:3px 9px;border-radius:4px;letter-spacing:1px;">ЭКСКЛЮЗИВ</span>
+          <span style="font-size:11px;color:#94a3b8;font-weight:800;letter-spacing:1px;">КАМУФЛЯЖ КОРПУСА</span>
+        </div>
+        <div id="lockerSkinTitle" style="font-size:30px;font-weight:900;text-transform:uppercase;letter-spacing:1px;line-height:1.1;margin-bottom:14px;">БОБРИК</div>
+        <button onclick="window.saveTankLoadout100()" style="width:100%;background:linear-gradient(180deg,#fde047,#eab308);color:#090d16;border:none;padding:14px 20px;border-radius:10px;font-weight:900;font-size:14px;letter-spacing:1px;cursor:pointer;box-shadow:0 6px 20px rgba(234,179,8,0.45);text-transform:uppercase;">ЭКИПИРОВАТЬ И СОХРАНИТЬ</button>
+      </div>
+    </div>
+
+  </div>
+</div>
 
       <div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
@@ -5225,6 +5258,123 @@ setTimeout(() => {
   </div>
 </div>
 
+
+<script>
+(function(){
+  const PREFIXES = [
+    { name: 'Кибер',     hull: '#0284c7', turret: '#38bdf8', accent: '#00f0ff', num: 0x00f0ff, rarity: 'ЭПИЧЕСКИЙ' },
+    { name: 'Неон',      hull: '#be123c', turret: '#f43f5e', accent: '#fda4af', num: 0xf43f5e, rarity: 'РЕДКИЙ' },
+    { name: 'Золотой',   hull: '#b45309', turret: '#facc15', accent: '#fef08a', num: 0xfacc15, rarity: 'ЛЕГЕНДАРНЫЙ' },
+    { name: 'Тень',      hull: '#1e293b', turret: '#475569', accent: '#94a3b8', num: 0x334155, rarity: 'РЕДКИЙ' },
+    { name: 'Дракон',    hull: '#991b1b', turret: '#ef4444', accent: '#facc15', num: 0xef4444, rarity: 'ЛЕГЕНДАРНЫЙ' },
+    { name: 'Титан',     hull: '#475569', turret: '#94a3b8', accent: '#e2e8f0', num: 0x94a3b8, rarity: 'ЭПИЧЕСКИЙ' },
+    { name: 'Галактика', hull: '#581c87', turret: '#a855f7', accent: '#e879f9', num: 0xa855f7, rarity: 'МИФИЧЕСКИЙ' },
+    { name: 'Школьный',  hull: '#0369a1', turret: '#0ea5e9', accent: '#fde047', num: 0x38bdf8, rarity: 'НЕОБЫЧНЫЙ' },
+    { name: 'Огненный',  hull: '#c2410c', turret: '#f97316', accent: '#fef08a', num: 0xf97316, rarity: 'ЭПИЧЕСКИЙ' },
+    { name: 'Ледяной',   hull: '#0284c7', turret: '#7dd3fc', accent: '#ffffff', num: 0x7dd3fc, rarity: 'РЕДКИЙ' }
+  ];
+  const SUFFIXES = ['Штурм', 'Призрак', 'Молот', 'Клинок', 'Вихрь', 'Страж', 'Император', 'Берсерк', 'Фантом', 'Легенда'];
+
+  const ALL_101_SKINS = [
+    { id: 0, title: 'Бобрик', hull: '#78350f', turret: '#b45309', accent: '#facc15', num: 0xb45309, rarity: 'ЭКСКЛЮЗИВ' }
+  ];
+
+  let idx = 1;
+  for (const suf of SUFFIXES) {
+    for (const pre of PREFIXES) {
+      ALL_101_SKINS.push({
+        id: idx,
+        title: `#${idx} ${pre.name} ${suf}`,
+        hull: pre.hull,
+        turret: pre.turret,
+        accent: pre.accent,
+        num: pre.num,
+        rarity: pre.rarity
+      });
+      idx++;
+    }
+  }
+
+  let selectedSkinId = Number(localStorage.getItem('fn_skin_101') || 0);
+
+  function miniTankSvg(hull, turret, accent) {
+    return `<svg viewBox="0 0 120 64" style="width:88px;height:46px;display:block;margin:0 auto;">
+      <rect x="64" y="21" width="44" height="5" rx="2" fill="#94a3b8"/>
+      <polygon points="36,30 43,16 72,16 79,30" fill="${turret}" stroke="#0f172a" stroke-width="1.5"/>
+      <rect x="46" y="20" width="22" height="3.5" rx="1.5" fill="${accent}"/>
+      <polygon points="20,42 29,30 88,30 96,42" fill="${hull}" stroke="#0f172a" stroke-width="1.5"/>
+      <rect x="22" y="42" width="72" height="13" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+      <circle cx="32" cy="48.5" r="4" fill="#64748b"/>
+      <circle cx="48" cy="48.5" r="4" fill="#64748b"/>
+      <circle cx="64" cy="48.5" r="4" fill="#64748b"/>
+      <circle cx="80" cy="48.5" r="4" fill="#64748b"/>
+    </svg>`;
+  }
+
+  function renderSkinsGrid() {
+    const grid = document.getElementById('fnSkinsGrid100');
+    if (!grid) return;
+    grid.innerHTML = ALL_101_SKINS.map(sk => {
+      const isSel = sk.id === selectedSkinId;
+      return `
+        <div onclick="window.selectLockerSkin101(${sk.id})"
+             style="background:linear-gradient(180deg, rgba(30,41,59,0.9), rgba(15,23,42,0.96));
+                    border:${isSel ? '2px solid #facc15' : '1px solid rgba(255,255,255,0.14)'};
+                    border-radius:10px; padding:8px 6px; text-align:center; cursor:pointer; transition:0.15s;
+                    box-shadow:${isSel ? '0 0 16px rgba(250,204,21,0.45)' : 'none'};">
+          ${miniTankSvg(sk.hull, sk.turret, sk.accent)}
+          <div style="font-size:10px; font-weight:800; color:${isSel ? '#facc15' : '#f1f5f9'}; margin-top:4px; line-height:1.2; height:24px; overflow:hidden;">${sk.title}</div>
+          <div style="height:3px; width:75%; margin:4px auto 0; border-radius:2px; background:${sk.accent};"></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.selectLockerSkin101 = function(id) {
+    selectedSkinId = id;
+    const sk = ALL_101_SKINS[id] || ALL_101_SKINS[0];
+
+    document.getElementById('lockerSkinTitle').textContent = sk.title;
+    document.getElementById('lockerRarityBadge').textContent = sk.rarity;
+    document.getElementById('lockerRarityBadge').style.background = sk.accent;
+    document.getElementById('lockerPreviewCard').style.borderColor = sk.accent;
+
+    const svgHull = document.getElementById('svgHull');
+    const svgTurret = document.getElementById('svgTurret');
+    const svgAccent = document.getElementById('svgAccent');
+    if (svgHull) svgHull.setAttribute('fill', sk.hull);
+    if (svgTurret) svgTurret.setAttribute('fill', sk.turret);
+    if (svgAccent) svgAccent.setAttribute('fill', sk.accent);
+
+    window._selectedTankColor = sk.num;
+    if (typeof window.playSfx === 'function') window.playSfx('hit');
+    renderSkinsGrid();
+  };
+
+  window.saveTankLoadout100 = function() {
+    localStorage.setItem('fn_skin_101', selectedSkinId);
+    const sk = ALL_101_SKINS[selectedSkinId] || ALL_101_SKINS[0];
+    window._selectedTankColor = sk.num;
+    if (typeof window.playSfx === 'function') window.playSfx('loot');
+    if (typeof window.showToast === 'function') window.showToast('ЭКИПИРОВАН КАМУФЛЯЖ: ' + sk.title.toUpperCase());
+  };
+
+  // Реальная перекраска твоего 3D-танка в бою и в лобби под выбранный скин
+  setInterval(() => {
+    const col = window._selectedTankColor;
+    if (!col || typeof tankMeshes === 'undefined' || typeof myId === 'undefined' || !tankMeshes[myId]) return;
+    tankMeshes[myId].traverse(child => {
+      if (child.isMesh && child.material && child.material.color && child.userData && child.userData.paintable) {
+        child.material.color.setHex(col);
+      }
+    });
+  }, 400);
+
+  renderSkinsGrid();
+  window.selectLockerSkin101(selectedSkinId);
+})();
+</script>
+
 </body></html><div id="fnPassScreen" style="display:none;position:fixed;inset:0;z-index:1380;background:radial-gradient(circle at 55% 45%,#f59e0b 0%,#b45309 48%,#451a03 100%);font-family:sans-serif;color:#fff;padding:74px 30px 24px;flex-direction:column;justify-content:space-between;">
   <div style="max-width:1200px;width:100%;margin:0 auto;display:flex;justify-content:space-between;">
     <div>
@@ -5259,99 +5409,4 @@ setTimeout(() => {
   window.fnSwitchTab=(t,b)=>{document.querySelectorAll('.fn-tab-btn').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');document.getElementById('fnLockerScreen').style.display=t==='locker'?'block':'none';document.getElementById('fnPassScreen').style.display=t==='bp'?'flex':'none';document.getElementById('fnPlayDock').style.display=t==='play'?'flex':'none';if(t==='quests'&&window.showToast)window.showToast('📋 Задание дня: Уничтожь 5 танков (+500 монет)');};
 })();
 </script>
-<script>
-(function(){
-  const PREFIXES = [
-    { name: 'Кибер', hex: '#00f0ff', num: 0x00f0ff, emoji: '🤖', rarity: 'ЭПИЧЕСКИЙ', bg: '#0e7490' },
-    { name: 'Неон', hex: '#f43f5e', num: 0xf43f5e, emoji: '⚡', rarity: 'РЕДКИЙ', bg: '#be123c' },
-    { name: 'Золотой', hex: '#facc15', num: 0xfacc15, emoji: '👑', rarity: 'ЛЕГЕНДАРНЫЙ', bg: '#b45309' },
-    { name: 'Тень', hex: '#475569', num: 0x334155, emoji: '🥷', rarity: 'РЕДКИЙ', bg: '#1e293b' },
-    { name: 'Дракон', hex: '#ef4444', num: 0xef4444, emoji: '🐉', rarity: 'ЛЕГЕНДАРНЫЙ', bg: '#991b1b' },
-    { name: 'Титан', hex: '#94a3b8', num: 0x94a3b8, emoji: '🛡️', rarity: 'ЭПИЧЕСКИЙ', bg: '#334155' },
-    { name: 'Галактика', hex: '#a855f7', num: 0xa855f7, emoji: '🌌', rarity: 'ЗВЁЗДНАЯ СЕРИЯ', bg: '#581c87' },
-    { name: 'Школьный', hex: '#38bdf8', num: 0x38bdf8, emoji: '🎒', rarity: 'НЕОБЫЧНЫЙ', bg: '#0369a1' },
-    { name: 'Огненный', hex: '#f97316', num: 0xf97316, emoji: '🔥', rarity: 'ЭПИЧЕСКИЙ', bg: '#c2410c' },
-    { name: 'Ледяной', hex: '#7dd3fc', num: 0x7dd3fc, emoji: '❄️', rarity: 'РЕДКИЙ', bg: '#0284c7' }
-  ];
-  const SUFFIXES = ['Штурм', 'Призрак', 'Молот', 'Клинок', 'Вихрь', 'Страж', 'Император', 'Берсерк', 'Фантом', 'Легенда'];
 
-  const ALL_101_SKINS = [
-    { id: 0, title: 'Бобрик', hex: '#d97706', num: 0xd97706, emoji: '🦫', rarity: 'ЗВЁЗДНАЯ СЕРИЯ', bg: '#92400e' }
-  ];
-
-  let idx = 1;
-  for (const suf of SUFFIXES) {
-    for (const pre of PREFIXES) {
-      ALL_101_SKINS.push({
-        id: idx,
-        title: `#${idx} ${pre.name} ${suf}`,
-        hex: pre.hex,
-        num: pre.num,
-        emoji: pre.emoji,
-        rarity: pre.rarity,
-        bg: pre.bg
-      });
-      idx++;
-    }
-  }
-
-  let selectedSkinId = Number(localStorage.getItem('fn_skin_101') || 0);
-
-  function renderSkinsGrid() {
-    const grid = document.getElementById('fnSkinsGrid100');
-    if (!grid) return;
-    grid.innerHTML = ALL_101_SKINS.map(sk => {
-      const isSel = sk.id === selectedSkinId;
-      return `
-        <div onclick="window.selectLockerSkin101(${sk.id})" id="skCard_${sk.id}"
-             style="background:linear-gradient(180deg, ${sk.bg}, #0f172a); border:${isSel ? '2.5px solid #facc15' : '1.5px solid rgba(255,255,255,0.2)'};
-                    border-radius:12px; padding:8px 6px; text-align:center; cursor:pointer; transition:0.15s;
-                    box-shadow:${isSel ? '0 0 15px rgba(250,204,21,0.6)' : 'none'};">
-          <div style="font-size:30px;">${sk.emoji}</div>
-          <div style="font-size:10px; font-weight:900; color:#fff; margin-top:4px; line-height:1.15; height:24px; overflow:hidden;">${sk.title}</div>
-          <div style="height:4px; width:70%; margin:4px auto 0; border-radius:2px; background:${sk.hex};"></div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  window.selectLockerSkin101 = function(id) {
-    selectedSkinId = id;
-    const sk = ALL_101_SKINS[id] || ALL_101_SKINS[0];
-
-    document.getElementById('lockerSkinTitle').textContent = sk.title;
-    document.getElementById('lockerTankEmoji').textContent = sk.emoji;
-    document.getElementById('lockerRarityBadge').textContent = sk.rarity;
-    document.getElementById('lockerRarityBadge').style.background = sk.hex;
-    document.getElementById('lockerColorDot').style.background = sk.hex;
-    document.getElementById('lockerColorDot').style.boxShadow = '0 0 16px ' + sk.hex;
-    document.getElementById('lockerPreviewCard').style.borderColor = sk.hex;
-
-    window._selectedTankColor = sk.num;
-    if (typeof window.playSfx === 'function') window.playSfx('hit');
-    renderSkinsGrid();
-  };
-
-  window.saveTankLoadout100 = function() {
-    localStorage.setItem('fn_skin_101', selectedSkinId);
-    const sk = ALL_101_SKINS[selectedSkinId] || ALL_101_SKINS[0];
-    window._selectedTankColor = sk.num;
-    if (typeof window.playSfx === 'function') window.playSfx('loot');
-    if (typeof window.showToast === 'function') window.showToast('✅ СКИН ЭКИПИРОВАН: ' + sk.title);
-  };
-
-  // Применяем выбранный цвет скина к 3D-танку игрока в бою и лобби
-  setInterval(() => {
-    const col = window._selectedTankColor;
-    if (!col || typeof tankMeshes === 'undefined' || typeof myId === 'undefined' || !tankMeshes[myId]) return;
-    tankMeshes[myId].traverse(child => {
-      if (child.isMesh && child.material && child.material.color && child.userData && child.userData.paintable) {
-        child.material.color.setHex(col);
-      }
-    });
-  }, 400);
-
-  renderSkinsGrid();
-  window.selectLockerSkin101(selectedSkinId);
-})();
-</script>
