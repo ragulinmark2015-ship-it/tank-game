@@ -4600,4 +4600,20 @@ setInterval(()=>{
 })();
 </script>
 
+
+<script>
+(function(){
+  const fallbackImg = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3czLm9yZyIgdmlld0JveD0iMCAwIDY0IDY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iI2Q5NzcwNiIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMjQiIHI9IjEyIiBmaWxsPSIjZmVmMDhhIi8+PHBhdGggZD0iTTE0IDU0IEMxNCA0MCA1MCA0MCA1MCA1NCBaIiBmaWxsPSIjZmVmMDhhIi8+PHRleHQgeD0iMzIiIHk9IjI5IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZpbGw9IiMwZjE3MmEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPtCh0JE8L3RleHQ+PC9zdmc+";
+  function fixImgs() {
+    document.querySelectorAll('img').forEach(img => {
+      if (!img.src || img.src.includes('%F0%9F') || img.naturalWidth === 0) {
+        img.src = fallbackImg;
+      }
+    });
+  }
+  window.addEventListener('load', fixImgs);
+  setInterval(fixImgs, 1000);
+})();
+</script>
+
 </body></html>
