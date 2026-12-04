@@ -5148,4 +5148,98 @@ setTimeout(() => {
 })();
 </script>
 
-</body></html>
+
+<!-- ЭКРАН ШКАФЧИКА КАК В FORTNITE (СКРИНШОТ #2) -->
+<div id="fnLockerScreen" style="display:none;position:fixed;inset:0;z-index:1380;background:radial-gradient(circle at 72% 50%, rgba(56,189,248,0.35), rgba(3,37,108,0.96) 65%, #021338 100%);font-family:'Segoe UI',sans-serif;color:#fff;padding:74px 36px 28px;overflow-y:auto;">
+  <div style="max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.1fr 0.9fr;gap:32px;height:100%;align-items:center;">
+    <!-- Левая колонка: Мой комплект снаряжения -->
+    <div>
+      <div style="font-size:13px;color:#93c5fd;font-style:italic;font-weight:700;">Мой комплект снаряжения</div>
+      <div style="font-size:34px;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;">БОЕВОЙ ТАНК</div>
+
+      <div style="display:grid;grid-template-columns:repeat(4, 105px);gap:12px;margin-bottom:22px;">
+        <div onclick="window.cycleLockerSlot('skin')" style="background:linear-gradient(180deg,#0284c7,#1e3a8a);border:2.5px solid #facc15;border-radius:14px;padding:10px;text-align:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.4);">
+          <div style="font-size:34px;">🛡️</div>
+          <div style="font-size:10px;font-weight:900;color:#fef08a;margin-top:4px;">ОКРАС ТАНКА</div>
+        </div>
+        <div onclick="window.cycleLockerSlot('glider')" style="background:linear-gradient(180deg,#1d4ed8,#172554);border:2px solid #60a5fa;border-radius:14px;padding:10px;text-align:center;cursor:pointer;">
+          <div style="font-size:34px;">🪂</div>
+          <div style="font-size:10px;font-weight:900;color:#bfdbfe;margin-top:4px;">ДЕЛЬТАПЛАН</div>
+        </div>
+        <div onclick="window.cycleLockerSlot('trail')" style="background:linear-gradient(180deg,#6d28d9,#2e1065);border:2px solid #c084fc;border-radius:14px;padding:10px;text-align:center;cursor:pointer;">
+          <div style="font-size:34px;">☄️</div>
+          <div style="font-size:10px;font-weight:900;color:#e9d5ff;margin-top:4px;">СНАРЯДЫ</div>
+        </div>
+        <div onclick="window.cycleLockerSlot('horn')" style="background:linear-gradient(180deg,#0f766e,#115e59);border:2px solid #5eead4;border-radius:14px;padding:10px;text-align:center;cursor:pointer;">
+          <div style="font-size:34px;">📯</div>
+          <div style="font-size:10px;font-weight:900;color:#99f6e4;margin-top:4px;">СИГНАЛ</div>
+        </div>
+      </div>
+
+      <div style="font-size:22px;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;">ЭМОЦИИ И СИГНАЛЫ</div>
+      <div style="display:grid;grid-template-columns:repeat(4, 92px);gap:10px;">
+        <div onclick="window.playSfx&&window.playSfx('loot')" style="background:rgba(15,23,42,0.55);border:1.5px solid rgba(147,197,253,0.4);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-size:26px;">🔥<div style="font-size:9px;margin-top:3px;">ПОБЕДА</div></div>
+        <div onclick="window.playSfx&&window.playSfx('shoot')" style="background:rgba(15,23,42,0.55);border:1.5px solid rgba(147,197,253,0.4);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-size:26px;">💥<div style="font-size:9px;margin-top:3px;">ЗАЛП</div></div>
+        <div onclick="window.playSfx&&window.playSfx('hit')" style="background:rgba(15,23,42,0.55);border:1.5px solid rgba(147,197,253,0.4);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-size:26px;">⚡<div style="font-size:9px;margin-top:3px;">ТУРБО</div></div>
+        <div onclick="window.playSfx&&window.playSfx('boom')" style="background:rgba(15,23,42,0.55);border:1.5px solid rgba(147,197,253,0.4);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-size:26px;">👑<div style="font-size:9px;margin-top:3px;">КОРОЛЬ</div></div>
+      </div>
+    </div>
+
+    <!-- Правая колонка: Превью танка, редкость и кнопки комплектов -->
+    <div style="display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:20px 0;">
+      <div id="lockerTankPreviewBox" style="flex:1;display:flex;align-items:center;justify-content:center;">
+        <div id="lockerTankCard" style="width:260px;height:210px;border-radius:22px;background:rgba(2,132,199,0.28);border:2px solid rgba(125,211,252,0.5);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
+          <div id="lockerTankEmoji" style="font-size:84px;filter:drop-shadow(0 10px 20px rgba(0,0,0,0.6));">🛡️</div>
+          <div id="lockerSubInfo" style="font-size:12px;color:#bae6fd;font-weight:800;margin-top:8px;">Нажми на слот слева для смены</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span style="background:#38bdf8;color:#020617;font-size:11px;font-weight:900;padding:2px 8px;border-radius:4px;">ЗВЁЗДНАЯ СЕРИЯ</span>
+          <span style="font-size:12px;color:#bfdbfe;font-weight:700;">ЭКИПИРОВКА — СТИЛЬ FORTNITE</span>
+        </div>
+        <div id="lockerSkinTitle" style="font-size:32px;font-weight:900;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">НЕОНОВЫЙ ТИТАН</div>
+        <div style="display:flex;gap:12px;">
+          <button onclick="window.saveTankLoadout()" style="background:#3b82f6;color:#fff;border:none;padding:12px 20px;border-radius:24px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 6px 18px rgba(59,130,246,0.5);">СОХРАНИТЬ КОМПЛЕКТ</button>
+          <button onclick="window.cycleLockerSlot('skin')" style="background:rgba(30,58,138,0.85);color:#fff;border:1.5px solid #60a5fa;padding:12px 20px;border-radius:24px;font-weight:900;font-size:12px;cursor:pointer;">СМЕНИТЬ СКИН ↻</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body></html><div id="fnPassScreen" style="display:none;position:fixed;inset:0;z-index:1380;background:radial-gradient(circle at 55% 45%,#f59e0b 0%,#b45309 48%,#451a03 100%);font-family:sans-serif;color:#fff;padding:74px 30px 24px;flex-direction:column;justify-content:space-between;">
+  <div style="max-width:1200px;width:100%;margin:0 auto;display:flex;justify-content:space-between;">
+    <div>
+      <span style="background:rgba(0,0,0,0.45);padding:4px 12px;border-radius:16px;font-size:11px;font-weight:900;color:#fef08a;">⭐ СЕЗОН 1: ТАНКОВАЯ БУРЯ</span>
+      <h2 style="font-size:36px;font-weight:900;line-height:1.05;margin:8px 0;">НАГРАДЫ<br>БОЕВОГО ПРОПУСКА</h2>
+      <div style="font-size:13px;color:#fef3c7;">Получайте награды сезона за звёзды и победы!</div>
+    </div>
+    <div style="text-align:right;width:260px;">
+      <div style="font-size:18px;font-weight:900;margin-bottom:8px;">👑 УР. <span id="bpPassLvl">1</span> &nbsp; <span style="color:#fef08a;">★ <span id="bpStarsVal">25</span></span></div>
+      <button onclick="window.buyBpLevel()" style="width:100%;background:#fde047;color:#090d16;border:none;padding:11px;border-radius:10px;font-weight:900;cursor:pointer;margin-bottom:6px;">КУПИТЬ УРОВЕНЬ (200 🪙)</button>
+      <button onclick="window.claimAllBpRewards()" style="width:100%;background:#0284c7;color:#fff;border:1px solid #7dd3fc;padding:8px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;">🎁 ЗАБРАТЬ НАГРАДЫ</button>
+    </div>
+  </div>
+  <div style="max-width:1200px;width:100%;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
+    <div onclick="window.claimBpCard(1,'Скин: Неоновый Титан')" style="background:#1e3a8a;border:2px solid #fef08a;border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><div style="font-size:38px;">🛡️</div><b>СКИН ТИТАН</b><div style="font-size:10px;color:#fde047;">УР. 1</div></div>
+    <div onclick="window.claimBpCard(2,'Плазменный след')" style="background:#581c87;border:2px solid #d8b4fe;border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><div style="font-size:38px;">☄️</div><b>ПЛАЗМА-СЛЕД</b><div style="font-size:10px;color:#e9d5ff;">УР. 2</div></div>
+    <div onclick="window.claimBpCard(3,'+500 Монет')" style="background:#115e59;border:2px solid #5eead4;border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><div style="font-size:38px;">🪙</div><b>+500 МОНЕТ</b><div style="font-size:10px;color:#99f6e4;">УР. 3</div></div>
+    <div onclick="window.claimBpCard(4,'Дельтаплан Орёл')" style="background:#78350f;border:2px solid #fcd34d;border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><div style="font-size:38px;">🪂</div><b>ДЕЛЬТАПЛАН</b><div style="font-size:10px;color:#fde68a;">УР. 4</div></div>
+    <div onclick="window.claimBpCard(5,'Золотой Король')" style="background:#881337;border:2px solid #fda4af;border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><div style="font-size:38px;">👑</div><b>ЗОЛОТОЙ КОРОЛЬ</b><div style="font-size:10px;color:#fecdd3;">УР. 5</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  const SKINS=[{name:'НЕОНОВЫЙ ТИТАН',color:0x38bdf8,emoji:'🛡️'},{name:'ЗОЛОТОЙ КОРОЛЬ',color:0xfacc15,emoji:'👑'},{name:'КИБЕР-ФАНТОМ',color:0xa855f7,emoji:'👾'},{name:'КРАСНЫЙ БАРОН',color:0xef4444,emoji:'🔥'}];
+  let si=Number(localStorage.getItem('fn_si')||0),lvl=Number(localStorage.getItem('fn_bpl')||1),st=Number(localStorage.getItem('fn_bps')||25);
+  window.cycleLockerSlot=s=>{if(s==='skin'){si=(si+1)%SKINS.length;const k=SKINS[si];document.getElementById('lockerSkinTitle').textContent=k.name;document.getElementById('lockerTankEmoji').textContent=k.emoji;window._selectedTankColor=k.color;}if(window.playSfx)window.playSfx('hit');};
+  window.saveTankLoadout=()=>{localStorage.setItem('fn_si',si);if(window.playSfx)window.playSfx('loot');if(window.showToast)window.showToast('✅ КОМПЛЕКТ СОХРАНЁН!');};
+  const sync=()=>{document.getElementById('bpPassLvl').textContent=lvl;document.getElementById('bpStarsVal').textContent=st;};sync();
+  window.buyBpLevel=()=>{lvl=Math.min(10,lvl+1);st+=15;localStorage.setItem('fn_bpl',lvl);localStorage.setItem('fn_bps',st);sync();if(window.playSfx)window.playSfx('loot');if(window.showToast)window.showToast('⭐ УРОВЕНЬ: '+lvl);};
+  window.claimBpCard=(r,n)=>{if(window.showToast)window.showToast(lvl<r?'🔒 Нужен '+r+' уровень!':'🎁 ПОЛУЧЕНО: '+n);};
+  window.claimAllBpRewards=()=>{if(window.showToast)window.showToast('🎁 ВСЕ НАГРАДЫ ЗАБРАНЫ!');};
+  window.fnSwitchTab=(t,b)=>{document.querySelectorAll('.fn-tab-btn').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');document.getElementById('fnLockerScreen').style.display=t==='locker'?'block':'none';document.getElementById('fnPassScreen').style.display=t==='bp'?'flex':'none';document.getElementById('fnPlayDock').style.display=t==='play'?'flex':'none';if(t==='quests'&&window.showToast)window.showToast('📋 Задание дня: Уничтожь 5 танков (+500 монет)');};
+})();
+</script>
