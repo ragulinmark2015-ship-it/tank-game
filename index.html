@@ -4838,4 +4838,70 @@ setTimeout(() => {
 })();
 </script>
 
+
+<script>
+(function(){
+  const BR_NAMES = ['ShadowTank', 'CyberWolf', 'SniperPro', 'Vortex99', 'IronFury', 'ApexHunter', 'NeonGhost', 'BlitzKrieg', 'StormRider', 'TitanX', 'NovaStrike', 'Phantom'];
+  const BR_COLS = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x06b6d4, 0x3b82f6, 0xa855f7, 0xec4899, 0x14b8a6, 0xf43f5e];
+
+  // 1. Гарантируем, что в Королевской битве минимум 10 участников (игроки + ИИ-танки)
+  const origInitBr = window.initBattleRoyale;
+  window.initBattleRoyale = function() {
+    if (typeof origInitBr === 'function') origInitBr.apply(this, arguments);
+    setTimeout(() => {
+      if (typeof state === 'undefined' || !state.enemies) return;
+      const alivePlayers = state.players ? Object.values(state.players).filter(p => p && !p.deadBr).length : 1;
+      const neededBots = Math.max(0, 10 - alivePlayers - state.enemies.length);
+      for (let i = 0; i < neededBots; i++) {
+        const ang = ((state.enemies.length + i) / 10) * Math.PI * 2;
+        const dist = 85 + (i % 4) * 45;
+        state.enemies.push({
+          id: 8800 + state.enemies.length + i,
+          name: BR_NAMES[(state.enemies.length + i) % BR_NAMES.length],
+          ufo: false,
+          isTank: true,
+          col: BR_COLS[(state.enemies.length + i) % BR_COLS.length],
+          x: Math.cos(ang) * dist,
+          z: Math.sin(ang) * dist,
+          alt: 0,
+          rotY: ang + Math.PI,
+          hp: 100,
+          maxHp: 100,
+          cooldown: 20 + i * 5
+        });
+      }
+      if (typeof window.showToast === 'function') {
+        window.showToast('⚔️ КОРОЛЕВСКАЯ БИТВА: ' + (alivePlayers + state.enemies.length) + ' ТАНКОВ НА АРЕНЕ!');
+      }
+    }, 150);
+  };
+
+  // 2. Мгновенно убираем любой дельтаплан после приземления
+  setInterval(() => {
+    const onGround = !window._skyAlt || window._skyAlt <= 0.1;
+    if (!onGround) return;
+
+    if (window._soloGlider) {
+      window._soloGlider.visible = false;
+      if (typeof scene !== 'undefined') scene.remove(window._soloGlider);
+      window._soloGlider = null;
+    }
+    if (typeof gliderObj !== 'undefined' && gliderObj) {
+      gliderObj.visible = false;
+      if (typeof scene !== 'undefined') scene.remove(gliderObj);
+      gliderObj = null;
+    }
+    if (typeof tankMeshes !== 'undefined' && typeof myId !== 'undefined' && tankMeshes[myId]) {
+      const tm = tankMeshes[myId];
+      for (let i = tm.children.length - 1; i >= 0; i--) {
+        const ch = tm.children[i];
+        if ((ch.userData && (ch.userData.isGlider || ch.userData.isPlayerGlider)) || (ch.position && ch.position.y > 3.2)) {
+          tm.remove(ch);
+        }
+      }
+    }
+  }, 50);
+})();
+</script>
+
 </body></html>
