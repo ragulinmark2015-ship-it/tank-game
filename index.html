@@ -4714,4 +4714,128 @@ setTimeout(() => {
   if (ld) ld.style.display = 'none';
 }, 2500);
 </script>
+
+<div id="proMetaPanel" style="position:fixed;bottom:18px;left:18px;z-index:1280;width:305px;background:rgba(12,25,56,0.92);backdrop-filter:blur(8px);border:1.5px solid #38bdf8;border-radius:14px;padding:11px;color:#fff;font-family:sans-serif;font-size:11px;box-shadow:0 8px 24px rgba(0,0,0,0.65);">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    <b style="color:#facc15;font-size:12px;">🛡️ КЛАСС ТАНКА</b>
+    <div>
+      <span style="color:#94a3b8;font-size:10px;">Графика:</span>
+      <select id="gfxQualitySel" onchange="window.setGfxQuality(this.value)" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:5px;font-size:10px;font-weight:800;padding:1px 4px;">
+        <option value="ultra" selected>Ультра</option>
+        <option value="med">Средняя</option>
+        <option value="low">Низкая (60 FPS)</option>
+      </select>
+    </div>
+  </div>
+  <div style="display:flex;gap:5px;margin-bottom:9px;">
+    <button id="clsAssault" onclick="window.selectTankClass('assault')" style="flex:1;background:#0284c7;color:#fff;border:1.5px solid #fef08a;padding:5px 2px;border-radius:7px;font-weight:900;font-size:10px;cursor:pointer;">🛡️ Штурм<br><span style="font-weight:400;font-size:9px;">150 HP</span></button>
+    <button id="clsScout" onclick="window.selectTankClass('scout')" style="flex:1;background:#1e293b;color:#cbd5e1;border:1px solid #475569;padding:5px 2px;border-radius:7px;font-weight:900;font-size:10px;cursor:pointer;">⚡ Разведка<br><span style="font-weight:400;font-size:9px;">+35% Скор.</span></button>
+    <button id="clsSniper" onclick="window.selectTankClass('sniper')" style="flex:1;background:#1e293b;color:#cbd5e1;border:1px solid #475569;padding:5px 2px;border-radius:7px;font-weight:900;font-size:10px;cursor:pointer;">🎯 Снайпер<br><span style="font-weight:400;font-size:9px;">+50% Урон</span></button>
+  </div>
+  <div style="border-top:1px solid rgba(148,163,184,0.25);padding-top:7px;">
+    <b style="color:#4ade80;font-size:11px;">📋 ЕЖЕДНЕВНЫЙ КВЕСТ:</b>
+    <div id="dailyQuestText" style="color:#e2e8f0;margin:3px 0;">Уничтожь 5 танков в любом режиме (<span id="dqProg">0</span>/5)</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#facc15;font-weight:800;">Награда: +500 Монет и +250 RP</span>
+      <button id="claimQuestBtn" onclick="window.claimDailyQuest()" style="display:none;background:#22c55e;color:#020617;border:none;padding:3px 8px;border-radius:6px;font-weight:900;font-size:10px;cursor:pointer;">ЗАБРАТЬ!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  window._tankClass = localStorage.getItem('tank_class') || 'assault';
+  let dqKills = Number(localStorage.getItem('dq_kills') || 0);
+  let dqClaimed = localStorage.getItem('dq_claimed') === '1';
+
+  window.selectTankClass = function(cls) {
+    window._tankClass = cls;
+    localStorage.setItem('tank_class', cls);
+    ['assault', 'scout', 'sniper'].forEach(c => {
+      const btn = document.getElementById('cls' + c.charAt(0).toUpperCase() + c.slice(1));
+      if (!btn) return;
+      btn.style.background = c === cls ? '#0284c7' : '#1e293b';
+      btn.style.border = c === cls ? '1.5px solid #fef08a' : '1px solid #475569';
+      btn.style.color = c === cls ? '#fff' : '#cbd5e1';
+    });
+    if (window.showToast) {
+      const names = { assault: '🛡️ Штурмовик (150 HP Брони)', scout: '⚡ Разведчик (+35% Скорость)', sniper: '🎯 Снайпер (+50% Урон пушки)' };
+      window.showToast('Выбран класс: ' + names[cls]);
+    }
+  };
+  setTimeout(() => window.selectTankClass(window._tankClass), 100);
+
+  // Настройки качества графики (Низкая / Средняя / Ультра)
+  window.setGfxQuality = function(q) {
+    if (typeof renderer === 'undefined') return;
+    if (q === 'low') {
+      renderer.setPixelRatio(1);
+      renderer.shadowMap.enabled = false;
+    } else if (q === 'med') {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.shadowMap.enabled = true;
+    } else {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+    }
+    if (window.showToast) window.showToast('⚙️ Графика: ' + q.toUpperCase());
+  };
+
+  function syncQuestUI() {
+    const pEl = document.getElementById('dqProg');
+    const bEl = document.getElementById('claimQuestBtn');
+    const tEl = document.getElementById('dailyQuestText');
+    if (pEl) pEl.textContent = Math.min(5, dqKills);
+    if (dqClaimed && tEl) {
+      tEl.innerHTML = '✅ Ежедневный квест выполнен! Возвращайся завтра.';
+      if (bEl) bEl.style.display = 'none';
+    } else if (dqKills >= 5 && bEl) {
+      bEl.style.display = 'inline-block';
+    }
+  }
+  syncQuestUI();
+
+  window.claimDailyQuest = function() {
+    if (dqClaimed || dqKills < 5) return;
+    dqClaimed = true;
+    localStorage.setItem('dq_claimed', '1');
+    const curCoins = Number(localStorage.getItem('tank_coins') || 0) + 500;
+    localStorage.setItem('tank_coins', curCoins);
+    const rp = Number(localStorage.getItem('tk_rp') || 0) + 250;
+    localStorage.setItem('tk_rp', rp);
+    syncQuestUI();
+    if (window.showToast) window.showToast('🎁 ПОЛУЧЕНО: +500 МОНЕТ И +250 RP!');
+  };
+
+  // Применяем бонусы класса танка в бою и считаем прогресс ежедневного квеста
+  let lastEn = 0;
+  setInterval(() => {
+    const panel = document.getElementById('proMetaPanel');
+    const lob = document.getElementById('fnLobby');
+    if (panel && lob) panel.style.display = lob.style.display !== 'none' ? 'block' : 'none';
+
+    if (typeof state === 'undefined' || typeof myId === 'undefined' || !state.players[myId]) return;
+    const me = state.players[myId];
+
+    if (window._tankClass === 'assault' && me.maxHp !== 150) {
+      me.maxHp = 150; me.hp = Math.max(me.hp, 150);
+    } else if (window._tankClass === 'scout' && me.speed) {
+      me._clsSpd = me._clsSpd || me.speed;
+      me.speed = me._clsSpd * 1.35;
+    } else if (window._tankClass === 'sniper') {
+      window.BULLET_DMG = 60;
+    }
+
+    if (state.enemies) {
+      if (lastEn > 0 && state.enemies.length < lastEn && !dqClaimed) {
+        dqKills += (lastEn - state.enemies.length);
+        localStorage.setItem('dq_kills', dqKills);
+        syncQuestUI();
+      }
+      lastEn = state.enemies.length;
+    }
+  }, 250);
+})();
+</script>
+
 </body></html>

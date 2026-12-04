@@ -1,0 +1,107 @@
+nohup: ignoring input
+127.0.0.1 - - [04/Dec/2026 16:01:10] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:01:10] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:01:11] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:01:11] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:01:12] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:01:13] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:01:13] "GET /sw.js HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:01:13] "GET /icon.svg HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:01:13] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:01:13] "GET /icon.svg HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:01:13] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:01:13] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:01:13] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:01:13] "GET /icon.svg HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:01:13] "GET /icon.svg HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:01:14] "GET /icon.svg HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:01:14] "GET /icon.svg HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:03:38] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:03:39] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:03:39] "GET /icon.svg HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:03:39] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:03:39] "GET /icon-192.png HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:03:43] "GET /icon-192.png HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:03:43] "GET /icon-512.png HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:03:44] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:03:45] "GET /sw.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:03:53] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:03:53] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:03:53] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:03:53] "GET /icon.svg HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:04:38] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:04:38] "GET /tank-game/ HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:04:38] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:04:38] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:04:38] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:04:38] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:04:40] "GET /sw.js HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:04:43] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:04:44] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:04:44] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:04:44] "GET /icon.svg HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:04:46] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:04:46] "GET /tank-game/ HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:04:46] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:04:46] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:04:46] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:04:46] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:04:47] "GET /sw.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:05:13] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:05:13] "GET /tank-game/ HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:05:14] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:05:14] "GET /tank-game/ HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:05:14] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:05:14] "GET /tank-game/ HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:05:15] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:05:15] "GET /tank-game/ HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:05:15] "GET /sw.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:05:16] "GET /sw.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:05:16] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:05:17] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:05:17] "GET /icon.svg HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:05:17] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:05:17] "GET /icon-192.png HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:05:31] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:05:31] "GET /apple-touch-icon.png HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:05:31] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:05:31] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:05:32] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:05:32] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:05:32] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 16:05:32] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 16:05:34] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:05:35] "GET /sw.js HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:06:27] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:06:28] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:06:29] "GET /icon.svg HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:06:29] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:06:29] "GET /icon-192.png HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:06:33] "GET /icon-512.png HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:06:33] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:06:34] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:06:34] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:06:34] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:06:35] "GET /sw.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:08:26] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:08:26] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:08:27] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:08:27] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:08:28] "GET /sw.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:12:01] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:12:02] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:12:02] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:12:02] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:12:04] "GET /sw.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:15:50] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:15:51] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:15:52] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:15:52] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:15:52] "GET /icon.svg HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:15:52] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:15:54] "GET /sw.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 16:18:10] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:18:11] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:18:11] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:18:11] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 16:18:12] "GET /sw.js HTTP/1.1" 304 -
