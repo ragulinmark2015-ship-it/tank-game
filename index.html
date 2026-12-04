@@ -5603,6 +5603,91 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 })();
 </script>
 
+
+<script>
+(function(){
+  let heroPodium = null, heroTank = null;
+
+  function cleanTopWhiteArtifacts() {
+    const inLobby = !window.gameMode || window.gameMode === 'lobby';
+    // Скрываем старый радар и любые белые верхние полосы в лобби
+    document.querySelectorAll('canvas, div').forEach(el => {
+      if (el === renderer?.domElement) return;
+      if (el.closest('#fnTopNav, #hudTopLeft, #hudTopRight, #fnPlayDock, #fnBottomLobby, #fnLockerScreen, #fnPassScreen, #fnQuestsScreen')) return;
+      const r = el.getBoundingClientRect();
+      if (inLobby && r.top < 160 && r.height > 15 && r.height < 140 && r.width > 80) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
+  function ensureCenterHeroTank() {
+    if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    if (!heroPodium) {
+      heroPodium = new THREE.Group();
+      const pad = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.4, 3.8, 0.35, 36),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.2 })
+      );
+      pad.position.y = 0.18;
+
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(3.5, 0.08, 12, 48),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.38;
+
+      heroTank = typeof window.buildHighDetailTank3D === 'function'
+        ? window.buildHighDetailTank3D(window._selectedTankColor || 0xb45309, window._selectedTankAccent || 0xfacc15)
+        : (typeof createEnemyTank3D === 'function' ? createEnemyTank3D(0xb45309) : new THREE.Group());
+
+      heroTank.scale.set(0.95, 0.95, 0.95);
+      heroTank.position.y = 0.4;
+      heroPodium.add(pad, ring, heroTank);
+      heroPodium.position.set(0, -1.6, 0);
+      scene.add(heroPodium);
+    }
+  }
+
+  function renderCenterTankLoop() {
+    requestAnimationFrame(renderCenterTankLoop);
+    cleanTopWhiteArtifacts();
+    const inLobby = !window.gameMode || window.gameMode === 'lobby';
+
+    if (!inLobby) {
+      if (heroPodium) heroPodium.visible = false;
+      return;
+    }
+
+    ensureCenterHeroTank();
+    if (heroPodium && heroTank && typeof camera !== 'undefined') {
+      heroPodium.visible = true;
+      heroTank.rotation.y += 0.008;
+
+      const mainCol = window._selectedTankColor || 0xb45309;
+      const accCol = window._selectedTankAccent || 0xfacc15;
+      heroTank.traverse(ch => {
+        if (ch.isMesh && ch.material) {
+          if (ch.userData.isTankPaint) ch.material.color.setHex(mainCol);
+          if (ch.userData.isTankAccent) {
+            ch.material.color.setHex(accCol);
+            if (ch.material.emissive) ch.material.emissive.setHex(accCol);
+          }
+        }
+      });
+
+      const isSide = document.getElementById('fnLockerScreen')?.style.display === 'block' ||
+                     document.getElementById('fnPassScreen')?.style.display === 'flex';
+      // Ставим камеру прямо перед подиумом, чтобы танк всегда был крупно по центру (или справа в Гардеробе/БП)
+      camera.position.set(isSide ? -3.4 : 0, 2.2, 9.5);
+      camera.lookAt(isSide ? -2.2 : 0, 0.2, 0);
+    }
+  }
+  renderCenterTankLoop();
+})();
+</script>
+
 </body></html>
     <div style="text-align:right;width:260px;">
       <div style="font-size:18px;font-weight:900;margin-bottom:8px;">👑 УР. <span id="bpPassLvl">1</span> &nbsp; <span style="color:#fef08a;">★ <span id="bpStarsVal">25</span></span></div>
