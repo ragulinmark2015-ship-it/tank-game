@@ -4772,6 +4772,25 @@ setInterval(()=>{
 })();
 </script>
 
+
+<script>
+(function(){
+  const BAD_TEXT = ['ПРИНЯТЬ', 'Слежка врагов', 'Детектор врагов', 'приглашает в отряд', 'ОБЩЕНИЕ (1 В СЕТИ)'];
+  function sweepTop() {
+    document.querySelectorAll('div, button, span').forEach(el => {
+      if (el.closest('#fnTopNav, #hudTopRight, #fnBottomLobby, #fnLockerScreen, #fnPassScreen, #fnQuestsScreen')) return;
+      const t = (el.textContent || '').trim();
+      if (t.length < 60 && BAD_TEXT.some(b => t.includes(b))) {
+        const box = el.closest('div[style*="position:fixed"], div[style*="position: fixed"]') || el;
+        box.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+  sweepTop();
+  setInterval(sweepTop, 250);
+})();
+</script>
+
 </body></html>
 
 
