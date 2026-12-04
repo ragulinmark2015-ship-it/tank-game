@@ -897,58 +897,131 @@ function createEnemyTank3D(colHex) {
 
 function buildGiantBrCity() {
   clearMap();
-  cityCars.length = 0;
-  if (grid) { scene.remove(grid); grid = null; }
-  scene.background = new THREE.Color(0x1e1b4b);
-  scene.fog.color.setHex(0x2e1065);
-  scene.fog.near = 420; scene.fog.far = 1150;
+  if (typeof cityCars !== 'undefined') cityCars.length = 0;
+  if (typeof grid !== 'undefined' && grid) { scene.remove(grid); grid = null; }
+  if (typeof floor !== 'undefined' && floor) floor.scale.set(9.0, 9.0, 1);
 
-  // Увеличиваем плоскость земли до 1280x1280
-  if (typeof floor !== 'undefined' && floor) floor.scale.set(4.4, 4.4, 1);
-  floorMat.color.setHex(0x27272a); floorMat.roughness = 0.85;
-
-  const roadTex = makeAsphaltTex();
-  roadTex.repeat.set(1, 32);
-  const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.65 });
-  const roadTexEW = roadTex.clone(); roadTexEW.needsUpdate = true;
-  roadTexEW.center.set(0.5, 0.5); roadTexEW.rotation = Math.PI / 2;
-  const roadMatEW = new THREE.MeshStandardMaterial({ map: roadTexEW, roughness: 0.65 });
-
-  // 5 широких проспектов по вертикали и горизонтали (-400, -200, 0, +200, +400)
-  [-400, -200, 0, 200, 400].forEach(pos => {
-    const rNS = new THREE.Mesh(new THREE.PlaneGeometry(38, 1200), roadMat);
-    rNS.rotation.x = -Math.PI / 2; rNS.position.set(pos, 0.03, 0); scene.add(rNS); mapMeshes.push(rNS);
-    const rEW = new THREE.Mesh(new THREE.PlaneGeometry(1200, 38), roadMatEW);
-    rEW.rotation.x = -Math.PI / 2; rEW.position.set(0, 0.035, pos); scene.add(rEW); mapMeshes.push(rEW);
-  });
-
-  // 36 городских кварталов с небоскрёбами и домами по всей карте 1200x1200
-  const t1 = makeBuildingTex('#cbd5e1', '#fef08a');
-  const t2 = makeBuildingTex('#94a3b8', '#bae6fd');
-  const t3 = makeBuildingTex('#d97706', '#fef08a');
-  const texList = [t1, t2, t3];
-  const roofList = [0x1e293b, 0x0f172a, 0x7c2d12, 0x311042];
-  const blocks = [-500, -300, -100, 100, 300, 500];
-  let idx = 0;
-  for (const bx of blocks) {
-    for (const bz of blocks) {
-      const h = 34 + (idx % 5) * 11;
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(74, h, 74), new THREE.MeshStandardMaterial({ map: texList[idx % 3], roughness: 0.55 }));
-      mesh.position.set(bx, h / 2 + 2, bz); mesh.castShadow = true; mesh.receiveShadow = true;
-      scene.add(mesh); mapMeshes.push(mesh); obstacles.push({ x: bx, z: bz, hw: 38, hd: 38, roofY: h + 4.2 });
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(76, 2.2, 76), new THREE.MeshStandardMaterial({ color: roofList[idx % 4] }));
-      roof.position.set(bx, h + 3.1, bz); scene.add(roof); mapMeshes.push(roof);
-      addPalmTree(bx + 44, bz + 44);
-      addStreetLamp(bx - 43, bz - 43);
-      idx++;
-    }
+  scene.background = new THREE.Color(0x38bdf8);
+  scene.fog = new THREE.Fog(0xbae6fd, 450, 1800);
+  if (typeof floorMat !== 'undefined') {
+    floorMat.color.setHex(0x4d7c0f);
+    floorMat.roughness = 0.88;
   }
 
-  // Внешние границы мегаполиса 1200x1200 (-596 .. +596)
-  addBox(0, 596, 1200, 6, 12, 0x1e293b); addBox(0, -596, 1200, 6, 12, 0x1e293b);
-  addBox(-596, 0, 6, 1200, 12, 0x1e293b); addBox(596, 0, 6, 1200, 12, 0x1e293b);
-}
+  // Оптимизированные материалы (без тяжёлых теней для стабильных 60 FPS вдвоём)
+  const roadMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+  const brickMat = new THREE.MeshLambertMaterial({ color: 0x9a3412 });
+  const whiteMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+  const roofMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+  const glassMat = new THREE.MeshLambertMaterial({ color: 0x7dd3fc });
+  const grassFieldMat = new THREE.MeshLambertMaterial({ color: 0x16a34a });
+  const busMat = new THREE.MeshLambertMaterial({ color: 0xfacc15 });
 
+  // Сетка широких асфальтированных дорог по всему школьному острову
+  [-480, 0, 480].forEach(pos => {
+    const r1 = new THREE.Mesh(new THREE.PlaneGeometry(44, 2300), roadMat);
+    r1.rotation.x = -Math.PI / 2; r1.position.set(pos, 0.04, 0);
+    scene.add(r1); mapMeshes.push(r1);
+
+    const r2 = new THREE.Mesh(new THREE.PlaneGeometry(2300, 44), roadMat);
+    r2.rotation.x = -Math.PI / 2; r2.position.set(0, 0.05, pos);
+    scene.add(r2); mapMeshes.push(r2);
+  });
+
+  // 1. ЛОКАЦИЯ: ГЛАВНАЯ ШКОЛА (ЦЕНТР ОСТРОВА: x=0, z=-150)
+  const schoolMain = new THREE.Mesh(new THREE.BoxGeometry(160, 36, 76), brickMat);
+  schoolMain.position.set(0, 18, -150);
+  scene.add(schoolMain); mapMeshes.push(schoolMain);
+  obstacles.push({ x: 0, z: -150, hw: 81, hd: 39, roofY: 36 });
+
+  const schoolRoof = new THREE.Mesh(new THREE.BoxGeometry(166, 3, 82), roofMat);
+  schoolRoof.position.set(0, 37.5, -150);
+  scene.add(schoolRoof); mapMeshes.push(schoolRoof);
+
+  // Парадные белые колонны и школьные часы на фасаде
+  [-22, -8, 8, 22].forEach(cx => {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.0, 28, 10), whiteMat);
+    col.position.set(cx, 14, -110);
+    scene.add(col); mapMeshes.push(col);
+  });
+  const clockFace = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 1.2, 20), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+  clockFace.rotation.x = Math.PI / 2; clockFace.position.set(0, 28, -111.5);
+  scene.add(clockFace); mapMeshes.push(clockFace);
+
+  // 2. ЛОКАЦИЯ: СПОРТ-СТАДИОН И ФУТБОЛЬНОЕ ПОЛЕ (ВОСТОК: x=260, z=-130)
+  const field = new THREE.Mesh(new THREE.PlaneGeometry(150, 220), grassFieldMat);
+  field.rotation.x = -Math.PI / 2; field.position.set(260, 0.06, -130);
+  scene.add(field); mapMeshes.push(field);
+
+  const centerRing = new THREE.Mesh(new THREE.RingGeometry(18, 21, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+  centerRing.rotation.x = -Math.PI / 2; centerRing.position.set(260, 0.08, -130);
+  scene.add(centerRing); mapMeshes.push(centerRing);
+
+  [-235, -25].forEach(gz => {
+    const goal = new THREE.Mesh(new THREE.BoxGeometry(26, 9, 5), whiteMat);
+    goal.position.set(260, 4.5, gz);
+    scene.add(goal); mapMeshes.push(goal);
+  });
+
+  const stands = new THREE.Mesh(new THREE.BoxGeometry(24, 18, 190), roofMat);
+  stands.position.set(350, 9, -130);
+  scene.add(stands); mapMeshes.push(stands);
+  obstacles.push({ x: 350, z: -130, hw: 13, hd: 96, roofY: 18 });
+
+  // 3. ЛОКАЦИЯ: ШКОЛЬНЫЙ ДВОР И ЖЁЛТЫЕ ШКОЛЬНЫЕ АВТОБУСЫ (ЮГ)
+  [[-75, 110, 0.25], [85, 135, -0.35], [-125, 230, 1.4], [140, 250, -1.2], [-30, 320, 0.1]].forEach(([bx, bz, rot]) => {
+    const busGroup = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(9.5, 8.5, 25), busMat);
+    body.position.y = 4.6; busGroup.add(body);
+    const win = new THREE.Mesh(new THREE.BoxGeometry(9.8, 2.8, 21), glassMat);
+    win.position.y = 6.2; busGroup.add(win);
+    busGroup.position.set(bx, 0, bz); busGroup.rotation.y = rot;
+    scene.add(busGroup); mapMeshes.push(busGroup);
+    obstacles.push({ x: bx, z: bz, hw: 7.5, hd: 13, roofY: 9 });
+  });
+
+  // 4. ЛОКАЦИЯ: ЖИЛОЙ КВАРТАЛ И ДОМА ВОКРУГ ШКОЛЫ
+  const houseWalls = [0xfef3c7, 0xe2e8f0, 0xfed7aa, 0xdbeafe];
+  const houseRoofs = [0xb91c1c, 0x1e3a8a, 0x15803d, 0x78350f];
+  let idx = 0;
+  [-720, -280, 280, 720].forEach(hx => [-720, 360, 720].forEach(hz => {
+    const wMat = new THREE.MeshLambertMaterial({ color: houseWalls[idx % 4] });
+    const rMat = new THREE.MeshLambertMaterial({ color: houseRoofs[idx % 4] });
+    const house = new THREE.Mesh(new THREE.BoxGeometry(42, 20, 34), wMat);
+    house.position.set(hx, 10, hz);
+    scene.add(house); mapMeshes.push(house);
+
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(30, 13, 4), rMat);
+    roof.position.set(hx, 26.5, hz); roof.rotation.y = Math.PI / 4;
+    scene.add(roof); mapMeshes.push(roof);
+
+    obstacles.push({ x: hx, z: hz, hw: 22, hd: 18, roofY: 20 });
+    idx++;
+  }));
+
+  // 5. ПАРКОВЫЕ ДЕРЕВЬЯ ПО ВСЕМУ ОСТРОВУ (ОПТИМИЗИРОВАННЫЕ МЕШИ)
+  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+  const leafMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
+  for (let t = 0; t < 70; t++) {
+    const tx = ((t * 271) % 2000) - 1000;
+    const tz = ((t * 353) % 2000) - 1000;
+    if (Math.abs(tx) < 200 && Math.abs(tz) < 260) continue;
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.6, 10, 6), trunkMat);
+    tr.position.set(tx, 5, tz); scene.add(tr); mapMeshes.push(tr);
+    const cr = new THREE.Mesh(new THREE.DodecahedronGeometry(8, 0), leafMat);
+    cr.position.set(tx, 13.5, tz); scene.add(cr); mapMeshes.push(cr);
+  }
+
+  // Границы острова
+  addBox(0, 1200, 2420, 8, 20, 0x1e293b);
+  addBox(0, -1200, 2420, 8, 20, 0x1e293b);
+  addBox(-1200, 0, 8, 2420, 20, 0x1e293b);
+  addBox(1200, 0, 8, 2420, 20, 0x1e293b);
+
+  if (typeof window.showToast === 'function') {
+    window.showToast('СЕЗОН 1: ШКОЛА — ОГРОМНЫЙ ОСТРОВ ЗАГРУЖЕН (60 FPS)');
+  }
+}
 function buildPerfectCity(theme) {
   cityCars.length = 0;
   if (grid) { scene.remove(grid); grid = null; }
