@@ -148,6 +148,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0284c7">
+
+<style id="wipeLegacyUI">
+  /* Скрываем абсолютно все старые меню, оверлеи, дублирующие бары и стройку */
+  #fnLobby, #lobbyOverlay, #startScreen, #modeSelectModal, #fnLocker, #fnBp,
+  #fnBuildBar, #fnShieldBar, #fortQuickBuild, #proMetaPanel, #rankBadgeHud,
+  #rkHud, #ygRewardBtn, #worldControlPanel, #worldCtrl, #installAppBtn,
+  #menuWallpaperCvs, #deathOverlay, #winOverlay, #victoryRoyaleScreen, #vrScr,
+  #brRebootBanner, #fnTrailerOverlay, #fnBattlePassModal {
+    display: none !important;
+  }
+
+  /* Оставляем только наш чистый современный интерфейс ТАНКИ 3D */
+  #fnTopNav { display: flex !important; z-index: 2000 !important; }
+  #fnPlayDock { z-index: 2000 !important; }
+  #fnNewsWidget { z-index: 1950 !important; }
+  #fnLockerScreen, #fnPassScreen { z-index: 2100 !important; }
+  #fnBattleHud { z-index: 1800 !important; }
+</style>
+
 </head>
 <body>
 
@@ -5389,6 +5408,55 @@ setTimeout(() => {
   }
   purgeOldLocker();
   setInterval(purgeOldLocker, 300);
+})();
+</script>
+
+
+<script>
+(function(){
+  const LEGACY_MARKERS = [
+    'ШКАФЧИК (100 СКИНОВ)', 'Создать комнату', 'Учительница Истории',
+    'ВЫБЕРИ ПЕРК', 'КОРОБКА [G]', 'Стена [Z]', 'Подключение к лобби',
+    'СОЗДАНИЕ АККАУНТА', 'ОТРЯД В ЛОББИ', 'ВЫБЕРИТЕ РЕЖИМ'
+  ];
+
+  function cleanLegacyNodes() {
+    document.querySelectorAll('div, section, aside, form').forEach(el => {
+      if (
+        el.id === 'fnTopNav' || el.id === 'fnPlayDock' || el.id === 'fnNewsWidget' ||
+        el.id === 'fnLockerScreen' || el.id === 'fnPassScreen' || el.id === 'fnBattleHud' ||
+        el.closest('#fnTopNav, #fnPlayDock, #fnNewsWidget, #fnLockerScreen, #fnPassScreen, #fnBattleHud')
+      ) return;
+
+      const txt = el.textContent || '';
+      for (const marker of LEGACY_MARKERS) {
+        if (txt.includes(marker) && el.offsetParent !== null) {
+          el.style.setProperty('display', 'none', 'important');
+          break;
+        }
+      }
+    });
+  }
+
+  // Переводим игру сразу в чистое главное меню с 3D-сценой на фоне
+  window.gameMode = 'lobby';
+  cleanLegacyNodes();
+  setInterval(cleanLegacyNodes, 250);
+
+  // Синхронизируем видимость нового лобби и боевого HUD
+  setInterval(() => {
+    const inLobby = !window.gameMode || window.gameMode === 'lobby';
+    const lockerOpen = document.getElementById('fnLockerScreen')?.style.display === 'block';
+    const passOpen = document.getElementById('fnPassScreen')?.style.display === 'flex';
+
+    const dock = document.getElementById('fnPlayDock');
+    const news = document.getElementById('fnNewsWidget');
+    const hud = document.getElementById('fnBattleHud');
+
+    if (dock) dock.style.display = (inLobby && !lockerOpen && !passOpen) ? 'flex' : 'none';
+    if (news) news.style.display = (inLobby && !lockerOpen && !passOpen) ? 'block' : 'none';
+    if (hud) hud.style.display = !inLobby ? 'block' : 'none';
+  }, 150);
 })();
 </script>
 
