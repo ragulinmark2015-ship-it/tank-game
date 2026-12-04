@@ -5171,30 +5171,7 @@ setTimeout(() => {
     <!-- Правая колонка: Ангарный подиум с крупным танком в нашем стиле -->
     <div style="display:flex;flex-direction:column;justify-content:space-between;padding:8px 0 22px;">
       <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;">
-        <div id="lockerPreviewCard" style="width:100%;max-width:360px;height:260px;border-radius:16px;background:radial-gradient(circle at 50% 45%, rgba(245,158,11,0.22), rgba(15,23,42,0.88));border:2px solid #facc15;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 24px 60px rgba(0,0,0,0.75);position:relative;overflow:hidden;">
-          <!-- Векторный боевой танк в нашем стиле, перекрашиваемый под каждый скин -->
-          <svg id="lockerTankSvg" viewBox="0 0 320 180" style="width:270px;height:150px;filter:drop-shadow(0 14px 20px rgba(0,0,0,0.85));">
-            <!-- Тень под танком -->
-            <ellipse cx="160" cy="152" rx="115" ry="12" fill="rgba(0,0,0,0.65)"/>
-            <!-- Дуло и дульный тормоз -->
-            <rect id="svgBarrel" x="175" y="64" width="112" height="12" rx="4" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
-            <rect id="svgMuzzle" x="278" y="61" width="16" height="18" rx="3" fill="#334155" stroke="#0f172a" stroke-width="2"/>
-            <!-- Башня -->
-            <path id="svgTurret" d="M 95 86 L 112 52 L 188 52 L 204 86 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="3"/>
-            <rect id="svgAccent" x="122" y="62" width="54" height="8" rx="3" fill="#facc15"/>
-            <!-- Бронекорпус -->
-            <path id="svgHull" d="M 52 114 L 74 86 L 236 86 L 256 114 Z" fill="#0284c7" stroke="#0f172a" stroke-width="3"/>
-            <!-- Гусеницы и катки -->
-            <rect x="58" y="114" width="192" height="32" rx="15" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
-            <circle cx="80" cy="130" r="10" fill="#475569"/>
-            <circle cx="112" cy="130" r="10" fill="#475569"/>
-            <circle cx="144" cy="130" r="10" fill="#475569"/>
-            <circle cx="176" cy="130" r="10" fill="#475569"/>
-            <circle cx="208" cy="130" r="10" fill="#475569"/>
-            <circle cx="234" cy="130" r="9" fill="#475569"/>
-          </svg>
-          <div id="lockerSubDesc" style="font-size:11px;color:#cbd5e1;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:4px;">ТАКТИЧЕСКИЙ БОЕВОЙ ОКРАС</div>
-        </div>
+        <div style="flex:1;"></div>
       </div>
 
       <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px;">
@@ -5403,104 +5380,118 @@ setTimeout(() => {
 
 <script>
 (function(){
-  let lobbyBuilt = false, lobbyPodium = null, lobbyTank = null;
+  
+</script>
 
-  function buildSunnySchoolBackground() {
-    if (lobbyBuilt || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
-    lobbyBuilt = true;
 
-    // 1. Солнечное голубое небо и мягкий туман как на скриншоте LEGO Fortnite
-    scene.background = new THREE.Color(0x60a5fa);
-    scene.fog = new THREE.Fog(0x93c5fd, 80, 420);
+<!-- БОЕВОЙ ПРОПУСК С РЕАЛЬНЫМ 3D-ОСМОТРОМ НА ПОДИУМЕ (БЕЗ ЭМОДЗИ) -->
+<div id="fnPassScreen" style="display:none;position:fixed;inset:0;z-index:2700;background:linear-gradient(90deg, rgba(120,53,15,0.94) 0%, rgba(180,83,9,0.68) 42%, rgba(0,0,0,0) 75%);font-family:'Segoe UI',sans-serif;color:#fff;padding:74px 36px 24px;flex-direction:column;justify-content:space-between;pointer-events:none;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;max-width:1360px;width:100%;margin:0 auto;">
+    <div style="max-width:390px;pointer-events:auto;">
+      <div style="font-size:12px;font-weight:900;color:#fde047;letter-spacing:1.5px;">СЕЗОН 1: ШКОЛА</div>
+      <div style="font-size:40px;font-weight:900;line-height:1.05;margin:8px 0;text-shadow:0 4px 16px rgba(0,0,0,0.6);">НАГРАДЫ БОЕВОГО ПРОПУСКА</div>
+      <div style="font-size:13px;color:#fef3c7;">Выбери любую карточку награды снизу, чтобы рассмотреть реальную 3D-модель танка на подиуме справа!</div>
+    </div>
+    <div style="width:260px;text-align:right;pointer-events:auto;">
+      <div style="font-size:20px;font-weight:900;margin-bottom:8px;text-shadow:0 2px 8px #000;">УР. <span id="bpPassLvl">1</span> • 25 ЗВЁЗД</div>
+      <button onclick="window.buyBpLevel()" style="width:100%;background:#fde047;color:#090d16;border:none;padding:13px;border-radius:10px;font-weight:900;font-size:13px;cursor:pointer;margin-bottom:8px;box-shadow:0 6px 18px rgba(0,0,0,0.5);">КУПИТЬ УРОВНИ</button>
+      <button onclick="window.openFnPage('play')" style="width:100%;background:rgba(15,23,42,0.9);color:#fff;border:1.5px solid #fde047;padding:10px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;">[ESC] В ЛОББИ</button>
+    </div>
+  </div>
+  <div id="bpRewardsRow" style="pointer-events:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-width:1360px;width:100%;margin:0 auto;"></div>
+</div>
 
-    // 2. Ярко-зелёный луг + живописные холмы на горизонте
-    const grassMat = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.85 });
-    const hillMat = new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.9 });
-    const meadow = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), grassMat);
-    meadow.rotation.x = -Math.PI / 2;
-    meadow.receiveShadow = true;
-    scene.add(meadow);
+<script>
+(function(){
+  // Генератор высокодетализированного 3D-танка (12 элементов: корпус, наклонный лоб, бортовые экраны, 12 катков, башня, люк, ствол с дульным тормозом, фары)
+  window.buildHighDetailTank3D = function(mainHex, accentHex) {
+    const root = new THREE.Group();
+    const hullMat = new THREE.MeshStandardMaterial({ color: mainHex, roughness: 0.35, metalness: 0.45 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7, metalness: 0.5 });
+    const accMat = new THREE.MeshStandardMaterial({ color: accentHex || 0xfacc15, emissive: accentHex || 0xfacc15, emissiveIntensity: 0.35, roughness: 0.25 });
 
-    [[-95, -130, 55], [110, -145, 65], [0, -180, 80], [-160, -90, 48]].forEach(([hx, hz, hr]) => {
-      const hill = new THREE.Mesh(new THREE.SphereGeometry(hr, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), hillMat);
-      hill.scale.set(1.5, 0.45, 1.2);
-      hill.position.set(hx, -1, hz);
-      scene.add(hill);
+    // 1. Гусеницы и 12 опорных катков
+    [-1.65, 1.65].forEach(sideX => {
+      const trackBelt = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.95, 5.4), darkMat);
+      trackBelt.position.set(sideX, 0.5, 0);
+      trackBelt.castShadow = true;
+      root.add(trackBelt);
+
+      // Бортовой бронеэкран (красится в цвет скина)
+      const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.65, 5.2), hullMat);
+      skirt.position.set(sideX + (sideX > 0 ? 0.38 : -0.38), 0.85, 0);
+      skirt.userData.isTankPaint = true;
+      root.add(skirt);
+
+      for (let w = -2.1; w <= 2.1; w += 0.84) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.82, 14), accMat);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(sideX, 0.45, w);
+        wheel.userData.isTankAccent = true;
+        root.add(wheel);
+      }
     });
 
-    // 3. Здание Школы с синей крышей на среднем плане (как домик на скриншоте)
-    const schoolGroup = new THREE.Group();
-    const walls = new THREE.Mesh(new THREE.BoxGeometry(34, 14, 20), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8 }));
-    walls.position.y = 7; walls.castShadow = true;
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(24, 9, 4), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.6 }));
-    roof.position.y = 18.5; roof.rotation.y = Math.PI / 4;
-    const clock = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.5, 20), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-    clock.rotation.x = Math.PI / 2; clock.position.set(0, 11, 10.2);
-    schoolGroup.add(walls, roof, clock);
-    schoolGroup.position.set(-22, 0, -52);
-    scene.add(schoolGroup);
+    // 2. Нижний и верхний бронекорпус с наклонной лобовой плитой
+    const lowerHull = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.85, 5.0), hullMat);
+    lowerHull.position.set(0, 0.85, 0);
+    lowerHull.castShadow = true;
+    lowerHull.userData.isTankPaint = true;
+    root.add(lowerHull);
 
-    // 4. Грядки школьного двора слева и деревянный заборчик (как слева на картинке)
-    const soilMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.95 });
-    const plantMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
-    for (let r = 0; r < 3; r++) {
-      const bed = new THREE.Mesh(new THREE.BoxGeometry(12, 0.6, 2.4), soilMat);
-      bed.position.set(-26, 0.3, -12 + r * 4.2);
-      scene.add(bed);
-      for (let p = -4; p <= 4; p += 2.5) {
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.6, 6), plantMat);
-        stem.position.set(-26 + p, 1.6, -12 + r * 4.2);
-        scene.add(stem);
-      }
-    }
+    const upperHull = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.65, 4.6), hullMat);
+    upperHull.position.set(0, 1.35, -0.1);
+    upperHull.castShadow = true;
+    upperHull.userData.isTankPaint = true;
+    root.add(upperHull);
 
-    // 5. Голубой подиум по центру и наш 3D-танк (как персонаж на подиуме на картинке)
-    lobbyPodium = new THREE.Group();
-    const pad = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 7.6, 0.6, 32), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.5, roughness: 0.2 }));
-    pad.position.y = 0.3;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(7.0, 0.14, 12, 48), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
-    ring.rotation.x = Math.PI / 2; ring.position.y = 0.65;
+    // Неоновые фары спереди
+    [-0.95, 0.95].forEach(fx => {
+      const light = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.18, 0.15), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      light.position.set(fx, 1.35, 2.22);
+      root.add(light);
+    });
 
-    lobbyTank = typeof createEnemyTank3D === 'function' ? createEnemyTank3D(window._selectedTankColor || 0xb45309) : new THREE.Group();
-    lobbyTank.scale.set(1.45, 1.45, 1.45);
-    lobbyTank.position.y = 0.65;
-    lobbyPodium.add(pad, ring, lobbyTank);
-    lobbyPodium.position.set(4, 0, -8);
-    scene.add(lobbyPodium);
-  }
+    // 3. Детализированная башня, командирский люк, ствол и дульный тормоз
+    const turretGroup = new THREE.Group();
+    turretGroup.position.set(0, 1.95, -0.2);
 
-  function renderSunnyLobby() {
-    requestAnimationFrame(renderSunnyLobby);
-    const inLobby = !window.gameMode || window.gameMode === 'lobby';
-    if (!inLobby) {
-      if (lobbyPodium) lobbyPodium.visible = false;
-      return;
-    }
-    buildSunnySchoolBackground();
-    if (lobbyPodium && lobbyTank && typeof camera !== 'undefined') {
-      lobbyPodium.visible = true;
-      lobbyTank.rotation.y += 0.006;
-      const col = window._selectedTankColor || 0xb45309;
-      lobbyTank.traverse(ch => {
-        if (ch.isMesh && ch.material && ch.material.color && ch.geometry && ch.geometry.type === 'BoxGeometry') {
-          ch.material.color.setHex(col);
-        }
-      });
-      camera.position.set(0, 6.8, 14);
-      camera.lookAt(0, 3.2, -16);
-    }
-  }
-  renderSunnyLobby();
+    const turretMain = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 2.5), hullMat);
+    turretMain.castShadow = true;
+    turretMain.userData.isTankPaint = true;
+    turretGroup.add(turretMain);
+
+    const turretStripe = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.16, 2.56), accMat);
+    turretStripe.position.y = 0.15;
+    turretStripe.userData.isTankAccent = true;
+    turretGroup.add(turretStripe);
+
+    const cupola = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.32, 16), darkMat);
+    cupola.position.set(-0.45, 0.55, -0.35);
+    turretGroup.add(cupola);
+
+    const mantlet = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 0.5), darkMat);
+    mantlet.position.set(0, 0, 1.35);
+    turretGroup.add(mantlet);
+
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.21, 3.4, 16), darkMat);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.set(0, 0.05, 3.0);
+    barrel.castShadow = true;
+    turretGroup.add(barrel);
+
+    const muzzleBrake = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.65), accMat);
+    muzzleBrake.position.set(0, 0.05, 4.65);
+    muzzleBrake.userData.isTankAccent = true;
+    turretGroup.add(muzzleBrake);
+
+    root.add(turretGroup);
+    return root;
+  };
 })();
 </script>
 
-</body></html><div id="fnPassScreen" style="display:none;position:fixed;inset:0;z-index:1380;background:radial-gradient(circle at 55% 45%,#f59e0b 0%,#b45309 48%,#451a03 100%);font-family:sans-serif;color:#fff;padding:74px 30px 24px;flex-direction:column;justify-content:space-between;">
-  <div style="max-width:1200px;width:100%;margin:0 auto;display:flex;justify-content:space-between;">
-    <div>
-      <span style="background:rgba(0,0,0,0.45);padding:4px 12px;border-radius:16px;font-size:11px;font-weight:900;color:#fef08a;">⭐ СЕЗОН 1: ТАНКОВАЯ БУРЯ</span>
-      <h2 style="font-size:36px;font-weight:900;line-height:1.05;margin:8px 0;">НАГРАДЫ<br>БОЕВОГО ПРОПУСКА</h2>
-      <div style="font-size:13px;color:#fef3c7;">Получайте награды сезона за звёзды и победы!</div>
-    </div>
+</body></html>
     <div style="text-align:right;width:260px;">
       <div style="font-size:18px;font-weight:900;margin-bottom:8px;">👑 УР. <span id="bpPassLvl">1</span> &nbsp; <span style="color:#fef08a;">★ <span id="bpStarsVal">25</span></span></div>
       <button onclick="window.buyBpLevel()" style="width:100%;background:#fde047;color:#090d16;border:none;padding:11px;border-radius:10px;font-weight:900;cursor:pointer;margin-bottom:6px;">КУПИТЬ УРОВЕНЬ (200 🪙)</button>
