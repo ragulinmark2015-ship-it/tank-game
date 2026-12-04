@@ -5395,14 +5395,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 </script>
 
 
-<!-- БОЕВОЙ ПРОПУСК С РЕАЛЬНЫМ 3D-ОСМОТРОМ НА ПОДИУМЕ (БЕЗ ЭМОДЗИ) -->
-<div id="fnPassScreen" style="display:none;position:fixed;inset:0;z-index:2700;background:linear-gradient(90deg, rgba(120,53,15,0.94) 0%, rgba(180,83,9,0.68) 42%, rgba(0,0,0,0) 75%);font-family:'Segoe UI',sans-serif;color:#fff;padding:74px 36px 24px;flex-direction:column;justify-content:space-between;pointer-events:none;">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;max-width:1360px;width:100%;margin:0 auto;">
-    <div style="max-width:390px;pointer-events:auto;">
-      <div style="font-size:12px;font-weight:900;color:#fde047;letter-spacing:1.5px;">СЕЗОН 1: ШКОЛА</div>
-      <div style="font-size:40px;font-weight:900;line-height:1.05;margin:8px 0;text-shadow:0 4px 16px rgba(0,0,0,0.6);">НАГРАДЫ БОЕВОГО ПРОПУСКА</div>
-      <div style="font-size:13px;color:#fef3c7;">Выбери любую карточку награды снизу, чтобы рассмотреть реальную 3D-модель танка на подиуме справа!</div>
-    </div>
+
     <div style="width:260px;text-align:right;pointer-events:auto;">
       <div style="font-size:20px;font-weight:900;margin-bottom:8px;text-shadow:0 2px 8px #000;">УР. <span id="bpPassLvl">1</span> • 25 ЗВЁЗД</div>
       <button onclick="window.buyBpLevel()" style="width:100%;background:#fde047;color:#090d16;border:none;padding:13px;border-radius:10px;font-weight:900;font-size:13px;cursor:pointer;margin-bottom:8px;box-shadow:0 6px 18px rgba(0,0,0,0.5);">КУПИТЬ УРОВНИ</button>
@@ -5687,6 +5680,67 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderCenterTankLoop();
 })();
 </script>
+
+
+<div id="fnPassScreen" style="display:none;position:fixed;inset:0;z-index:2700;background:radial-gradient(circle at 50% 45%, rgba(245,158,11,0.18) 0%, rgba(180,83,9,0.78) 42%, rgba(92,38,6,0.96) 100%);font-family:'Segoe UI',sans-serif;color:#fff;padding:70px 36px 22px;flex-direction:column;justify-content:space-between;pointer-events:none;">
+  
+  <!-- Верхняя часть: Слева инфо сезона и галочки, По центру 3D-танк, Справа Уровень и жёлтая кнопка -->
+  <div style="max-width:1380px;width:100%;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;">
+    
+    <!-- Левая колонка как на фото #1 -->
+    <div style="max-width:340px;pointer-events:auto;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <span style="background:#facc15;color:#090d16;font-size:11px;font-weight:900;padding:2px 8px;border-radius:4px;">СЕЗОН 1: ШКОЛА</span>
+      </div>
+      <div style="font-size:38px;font-weight:900;line-height:1.02;text-transform:uppercase;text-shadow:0 4px 18px rgba(0,0,0,0.5);">НАГРАДЫ<br>БОЕВОГО<br>ПРОПУСКА</div>
+      <div style="font-size:12px;color:#fef3c7;margin:10px 0 16px;line-height:1.4;">Получайте награды первого сезона за боевые звёзды. Выбери карточку снизу для 3D-осмотра танка!</div>
+      
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:28px;height:28px;border-radius:50%;border:2px solid #4ade80;display:flex;align-items:center;justify-content:center;color:#4ade80;font-weight:900;font-size:13px;">✓</div>
+          <div>
+            <div style="font-size:16px;font-weight:900;"><span id="bpDoneCount">12</span>/100 <span style="color:#4ade80;">✓</span></div>
+            <div style="font-size:10px;color:#fde68a;font-weight:800;letter-spacing:0.5px;">ПОЛУЧЕННЫЕ НАГРАДЫ</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:28px;height:28px;border-radius:50%;border:2px solid #4ade80;display:flex;align-items:center;justify-content:center;color:#4ade80;font-weight:900;font-size:13px;">✓</div>
+          <div>
+            <div style="font-size:16px;font-weight:900;"><span id="bpPageCount">2</span>/14 <span style="color:#4ade80;">✓</span></div>
+            <div style="font-size:10px;color:#fde68a;font-weight:800;letter-spacing:0.5px;">ЗАВЕРШЁННЫЕ СТРАНИЦЫ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Правая колонка как на фото #1 -->
+    <div style="width:310px;pointer-events:auto;">
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;font-size:18px;font-weight:900;margin-bottom:8px;text-shadow:0 2px 8px #000;">
+        <span>УР. <span id="bpPassLvl">1</span></span>
+        <span style="color:#fde047;">★ <span id="bpStarsVal">25</span></span>
+      </div>
+      <div style="background:rgba(0,0,0,0.45);padding:8px 10px;border-radius:8px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#fef3c7;margin-bottom:4px;">
+          <span>УР. <span id="bpLvlSmall">1</span></span>
+          <span>12 400 ОП до след. ур.</span>
+        </div>
+        <div style="height:7px;background:rgba(255,255,255,0.2);border-radius:4px;overflow:hidden;">
+          <div id="bpXpBarFill" style="width:65%;height:100%;background:#fde047;"></div>
+        </div>
+      </div>
+
+      <button onclick="window.buyBpLevel()" style="width:100%;background:linear-gradient(180deg,#fef08a,#facc15);color:#090d16;border:none;padding:12px;border-radius:8px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.45);margin-bottom:8px;">
+        КУПИТЬ УРОВНИ<div style="font-size:9px;font-weight:800;opacity:0.85;">И ПОЛУЧИТЬ БОЕВЫЕ ЗВЁЗДЫ</div>
+      </button>
+      <button onclick="window.openFnPage('play')" style="width:100%;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;border:none;padding:10px;border-radius:8px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.4);">
+        [ESC] ВЕРНУТЬСЯ В ЛОББИ
+      </button>
+    </div>
+  </div>
+
+  <!-- Нижний ряд из 5 больших карточек наград как на фото #1 -->
+  <div id="bpRewardsRow" style="pointer-events:auto;max-width:1380px;width:100%;margin:0 auto;display:grid;grid-template-columns:repeat(5, 1fr);gap:12px;"></div>
+</div>
 
 </body></html>
     <div style="text-align:right;width:260px;">
