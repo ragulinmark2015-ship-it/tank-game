@@ -149,7 +149,7 @@
 </head>
 <body>
 
-<canvas id="menuWallpaperCvs" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:1190;pointer-events:none;transition:opacity 0.5s;"></canvas>
+<canvas id="menuWallpaperCvs" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;transition:opacity 0.5s;"></canvas>
 <script>
 (function(){
   const c = document.getElementById('menuWallpaperCvs');
@@ -227,7 +227,7 @@
   setInterval(() => {
     const lob = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay') || document.getElementById('startScreen');
     const inMenu = !window.gameMode || window.gameMode === 'lobby' || (lob && lob.style.display !== 'none');
-    c.style.opacity = inMenu ? '0.88' : '0';
+    const hasStart = document.getElementById('fnLobby') && document.getElementById('fnLobby').style.display !== 'none'; c.style.display = hasStart ? 'block' : 'none'; c.style.opacity = hasStart ? '0.45' : '0';
   }, 250);
 })();
 </script>
