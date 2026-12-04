@@ -1,0 +1,1 @@
+window.YaGames = { init: () => Promise.resolve({ features: { LoadingAPI: { ready: () => {} } } }) };

@@ -191,3 +191,22 @@ nohup: ignoring input
 127.0.0.1 - - [04/Dec/2026 18:16:42] "GET /manifest.json HTTP/1.1" 200 -
 127.0.0.1 - - [04/Dec/2026 18:16:43] "GET /manifest.json HTTP/1.1" 200 -
 127.0.0.1 - - [04/Dec/2026 18:16:44] "GET /sw.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 18:17:29] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:17:30] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 18:17:30] "GET /sdk.js HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 18:17:30] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:17:30] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:17:30] "GET /lobby_bg.jpg?v=1796408254026 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:17:30] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:17:30] "GET /icon.svg HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:17:39] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:17:40] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 18:17:40] "GET /sdk.js HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 18:17:40] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:17:40] "GET /lobby_bg.jpg?v=1796408263933 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:17:40] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:17:40] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:17:42] "GET /sw.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 18:18:21] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:18:33] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 18:18:33] "GET /sdk.js HTTP/1.1" 404 -
