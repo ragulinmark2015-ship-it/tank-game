@@ -4613,4 +4613,44 @@ setInterval(()=>{
 })();
 </script>
 
+
+<button id="fpsBoostBtn" onclick="window.toggleUltra60Fps()" style="position:fixed;top:14px;right:215px;z-index:2600;background:#16a34a;color:#fff;border:1.5px solid #86efac;padding:7px 12px;border-radius:10px;font-weight:900;font-size:11px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.5);">⚡ 60 FPS: ВКЛ</button>
+
+<script>
+(function(){
+  let turboOn = true;
+
+  function applyFpsSettings() {
+    if (typeof renderer !== 'undefined' && renderer) {
+      renderer.setPixelRatio(turboOn ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.shadowMap.enabled = !turboOn;
+    }
+    if (typeof camera !== 'undefined' && camera) {
+      camera.far = turboOn ? 750 : 2000;
+      camera.updateProjectionMatrix();
+    }
+    if (typeof scene !== 'undefined' && scene && scene.fog) {
+      scene.fog.far = turboOn ? 700 : 1900;
+    }
+  }
+
+  window.toggleUltra60Fps = function() {
+    turboOn = !turboOn;
+    applyFpsSettings();
+    const btn = document.getElementById('fpsBoostBtn');
+    if (btn) {
+      btn.textContent = turboOn ? '⚡ 60 FPS: ВКЛ' : '🎨 ГРАФИКА: МАКС';
+      btn.style.background = turboOn ? '#16a34a' : '#0284c7';
+    }
+    if (typeof window.showToast === 'function') {
+      window.showToast(turboOn ? '⚡ Режим 60 FPS включён (тени и лишние эффекты отключены)' : '🎨 Максимальная графика включена');
+    }
+  };
+
+  // Применяем оптимизацию сразу при загрузке и при старте любого матча
+  window.addEventListener('load', () => setTimeout(applyFpsSettings, 300));
+  setInterval(applyFpsSettings, 2000);
+})();
+</script>
+
 </body></html>
