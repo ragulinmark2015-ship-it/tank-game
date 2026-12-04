@@ -5585,6 +5585,24 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 })();
 </script>
 
+
+<script>
+(function(){
+  function syncLobbyFloor() {
+    requestAnimationFrame(syncLobbyFloor);
+    const inLobby = !window.gameMode || window.gameMode === 'lobby';
+    if (typeof floor !== 'undefined' && floor) floor.visible = !inLobby;
+    if (typeof grid !== 'undefined' && grid) grid.visible = !inLobby;
+    if (typeof mapMeshes !== 'undefined' && Array.isArray(mapMeshes)) {
+      for (let i = 0; i < mapMeshes.length; i++) {
+        if (mapMeshes[i]) mapMeshes[i].visible = !inLobby;
+      }
+    }
+  }
+  syncLobbyFloor();
+})();
+</script>
+
 </body></html>
     <div style="text-align:right;width:260px;">
       <div style="font-size:18px;font-weight:900;margin-bottom:8px;">👑 УР. <span id="bpPassLvl">1</span> &nbsp; <span style="color:#fef08a;">★ <span id="bpStarsVal">25</span></span></div>
