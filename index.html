@@ -5417,7 +5417,7 @@ setTimeout(() => {
   const LEGACY_MARKERS = [
     'ШКАФЧИК (100 СКИНОВ)', 'Создать комнату', 'Учительница Истории',
     'ВЫБЕРИ ПЕРК', 'КОРОБКА [G]', 'Стена [Z]', 'Подключение к лобби',
-    'СОЗДАНИЕ АККАУНТА', 'ОТРЯД В ЛОББИ', 'ВЫБЕРИТЕ РЕЖИМ'
+    'СОЗДАНИЕ АККАУНТА', 'ОТРЯД В ЛОББИ', 'ВЫБЕРИТЕ РЕЖИМ', 'ПРИНЯТЬ', 'Детектор', 'КАНАЛ КОМАНДЫ', 'ОБЩЕНИЕ', 'ПОВЕРНИТЕ ТЕЛЕФОН'
   ];
 
   function cleanLegacyNodes() {
@@ -5457,6 +5457,32 @@ setTimeout(() => {
     if (news) news.style.display = (inLobby && !lockerOpen && !passOpen) ? 'block' : 'none';
     if (hud) hud.style.display = !inLobby ? 'block' : 'none';
   }, 150);
+})();
+</script>
+
+
+<style>
+  canvas { display: block !important; position: fixed !important; inset: 0 !important; z-index: 1 !important; }
+</style>
+<script>
+(function(){
+  // Строим 3D-карту сразу при загрузке, чтобы на фоне главного меню была живая 3D-графика, а не пустота
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
+      else if (typeof buildPerfectCity === 'function') buildPerfectCity();
+    }, 300);
+  });
+
+  // Плавный облёт камеры вокруг 3D-танка и города в главном меню
+  let lobbyAngle = 0;
+  setInterval(() => {
+    if ((!window.gameMode || window.gameMode === 'lobby') && typeof camera !== 'undefined') {
+      lobbyAngle += 0.008;
+      camera.position.set(Math.cos(lobbyAngle) * 42, 18, Math.sin(lobbyAngle) * 42);
+      camera.lookAt(0, 4, 0);
+    }
+  }, 30);
 })();
 </script>
 
