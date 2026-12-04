@@ -5375,6 +5375,23 @@ setTimeout(() => {
 })();
 </script>
 
+
+<script>
+(function(){
+  function purgeOldLocker() {
+    document.querySelectorAll('div, section, aside').forEach(el => {
+      if (el.id === 'fnLockerScreen' || el.closest('#fnLockerScreen')) return;
+      const txt = el.textContent || '';
+      if ((txt.includes('ШКАФЧИК (100 СКИНОВ)') || txt.includes('#1 Кибер Штурм')) && el.offsetWidth > 0 && el.offsetWidth < 650) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+  purgeOldLocker();
+  setInterval(purgeOldLocker, 300);
+})();
+</script>
+
 </body></html><div id="fnPassScreen" style="display:none;position:fixed;inset:0;z-index:1380;background:radial-gradient(circle at 55% 45%,#f59e0b 0%,#b45309 48%,#451a03 100%);font-family:sans-serif;color:#fff;padding:74px 30px 24px;flex-direction:column;justify-content:space-between;">
   <div style="max-width:1200px;width:100%;margin:0 auto;display:flex;justify-content:space-between;">
     <div>
