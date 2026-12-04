@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<script>window.pm = window.pm || {};</script>
+<script>
+window.pm = new Proxy({}, {
+  get: function(t, p) {
+    if (p === "length") return 0;
+    if (!(p in t)) t[p] = [];
+    return t[p];
+  }
+});
+</script>
 <script src="/sdk.js"></script>
 
   <meta charset="UTF-8">
