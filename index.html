@@ -599,6 +599,7 @@ const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 16
 camera.position.set(0, 30, 40);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
@@ -4771,13 +4772,16 @@ setTimeout(() => {
   window.setGfxQuality = function(q) {
     if (typeof renderer === 'undefined') return;
     if (q === 'low') {
-      renderer.setPixelRatio(1);
+      renderer.setClearColor(0x000000, 0);
+renderer.setPixelRatio(1);
       renderer.shadowMap.enabled = false;
     } else if (q === 'med') {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setClearColor(0x000000, 0);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.shadowMap.enabled = true;
     } else {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setClearColor(0x000000, 0);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
     }
     if (window.showToast) window.showToast('⚙️ Графика: ' + q.toUpperCase());
@@ -5488,6 +5492,36 @@ setTimeout(() => {
     root.add(turretGroup);
     return root;
   };
+})();
+</script>
+
+
+<script>
+(function(){
+  const bgDiv = document.getElementById('customLobbyPhotoBg');
+  if (!bgDiv) return;
+  const testImg = new Image();
+  testImg.onload = () => {
+    bgDiv.style.backgroundImage = "url('./lobby_bg.jpg')";
+  };
+  testImg.onerror = () => {
+    // Если файл lobby_bg.jpg ещё не загружен в папку проекта — генерируем красивый закатный арт Школы
+    const c = document.createElement('canvas'); c.width = 1280; c.height = 720;
+    const x = c.getContext('2d');
+    const sky = x.createLinearGradient(0, 0, 0, 720);
+    sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.55, '#38bdf8'); sky.addColorStop(0.75, '#fde047'); sky.addColorStop(1, '#15803d');
+    x.fillStyle = sky; x.fillRect(0, 0, 1280, 720);
+    // Холмы и зелёная поляна
+    x.fillStyle = '#4d7c0f'; x.beginPath(); x.arc(320, 620, 340, Math.PI, 0); x.fill();
+    x.fillStyle = '#3f6212'; x.beginPath(); x.arc(980, 640, 380, Math.PI, 0); x.fill();
+    x.fillStyle = '#65a30d'; x.fillRect(0, 490, 1280, 230);
+    // Здание Школы на заднем плане
+    x.fillStyle = '#9a3412'; x.fillRect(220, 330, 260, 160);
+    x.fillStyle = '#0284c7'; x.beginPath(); x.moveTo(200, 330); x.lineTo(350, 250); x.lineTo(500, 330); x.fill();
+    x.fillStyle = '#fef08a'; x.beginPath(); x.arc(350, 370, 22, 0, Math.PI*2); x.fill();
+    bgDiv.style.backgroundImage = "url('" + c.toDataURL('image/jpeg', 0.92) + "')";
+  };
+  testImg.src = './lobby_bg.jpg?t=' + Date.now();
 })();
 </script>
 
