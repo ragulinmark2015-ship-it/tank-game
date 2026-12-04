@@ -266,3 +266,12 @@ nohup: ignoring input
 127.0.0.1 - - [04/Dec/2026 18:25:19] "GET /manifest.json HTTP/1.1" 200 -
 127.0.0.1 - - [04/Dec/2026 18:25:19] "GET /icon.svg HTTP/1.1" 200 -
 127.0.0.1 - - [04/Dec/2026 18:25:20] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:26:13] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:26:14] "GET /sdk.js HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:26:14] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:26:14] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:26:14] "GET /lobby_bg.jpg?v=1796408778207 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:26:14] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:26:14] "GET /icon.svg HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 18:26:29] code 404, message File not found
+127.0.0.1 - - [04/Dec/2026 18:26:29] "GET /robots.txt HTTP/1.1" 404 -
