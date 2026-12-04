@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<script src="/sdk.js"></script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>[SKY-400M] [SKY-400M] 3D Танки — Сюжет: 5 глав (P2P)</title>
@@ -140,8 +142,99 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"><link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0284c7">
+</head>
 <body>
+
+<canvas id="menuWallpaperCvs" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;transition:opacity 0.5s;"></canvas>
+<script>
+(function(){
+  const c = document.getElementById('menuWallpaperCvs');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  function drawWallpaper() {
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    const w = c.width, h = c.height;
+
+    // 1. Эпичное закатно-неоновое небо (в стиле Fortnite / FC Mobile)
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#090d24');
+    sky.addColorStop(0.45, '#1e3a8a');
+    sky.addColorStop(0.75, '#0284c7');
+    sky.addColorStop(1, '#0f172a');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Свечение солнца / луны на горизонте и лучи
+    const glow = ctx.createRadialGradient(w * 0.5, h * 0.58, 10, w * 0.5, h * 0.58, w * 0.45);
+    glow.addColorStop(0, 'rgba(250, 204, 21, 0.55)');
+    glow.addColorStop(0.4, 'rgba(56, 189, 248, 0.22)');
+    glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    // 3. Силуэты небоскрёбов и пирамид на горизонте
+    ctx.fillStyle = 'rgba(9, 13, 28, 0.82)';
+    for (let x = 0; x < w; x += 55) {
+      const bh = 70 + ((x * 17) % 130);
+      ctx.fillRect(x, h * 0.72 - bh, 48, bh);
+      // Светящиеся окна
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+      for (let wy = h * 0.72 - bh + 12; wy < h * 0.72 - 10; wy += 16) {
+        ctx.fillRect(x + 10, wy, 8, 8);
+        ctx.fillRect(x + 28, wy, 8, 8);
+      }
+      ctx.fillStyle = 'rgba(9, 13, 28, 0.82)';
+    }
+
+    // 4. Неоновая сетка земли в перспективе
+    ctx.fillStyle = '#070b19';
+    ctx.fillRect(0, h * 0.72, w, h * 0.28);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.lineWidth = 1.5;
+    for (let i = -10; i <= 10; i++) {
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5 + i * 45, h * 0.72);
+      ctx.lineTo(w * 0.5 + i * 190, h);
+      ctx.stroke();
+    }
+
+    // 5. Крупный силуэт боевого танка по центру экрана
+    const tx = w * 0.5, ty = h * 0.76;
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 3;
+    // Гусеницы и корпус
+    ctx.beginPath();
+    ctx.roundRect(tx - 110, ty - 28, 220, 46, 18);
+    ctx.fill(); ctx.stroke();
+    // Башня и дуло
+    ctx.beginPath();
+    ctx.roundRect(tx - 58, ty - 64, 116, 38, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(tx + 54, ty - 50, 95, 12);
+  }
+
+  drawWallpaper();
+  window.addEventListener('resize', drawWallpaper);
+
+  // Показываем обои только в главном меню/лобби и убираем во время боя
+  setInterval(() => {
+    const lob = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay') || document.getElementById('startScreen');
+    const inMenu = !window.gameMode || window.gameMode === 'lobby' || (lob && lob.style.display !== 'none');
+    const hasStart = document.getElementById('fnLobby') && document.getElementById('fnLobby').style.display !== 'none'; c.style.display = hasStart ? 'block' : 'none'; c.style.opacity = hasStart ? '0.45' : '0';
+  }, 250);
+})();
+</script>
+
+<div id="rkHud" style="position:fixed;top:14px;left:165px;z-index:1280;background:#0c1938;border:1.5px solid #facc15;border-radius:8px;padding:4px 10px;color:#fff;font-size:11px;font-weight:900;">🎖️ <span id="rkN">Новобранец</span> (<span id="rkP">0</span> RP)</div><div id="pkBar" style="display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:1400;background:#0f172a;border:2px solid #38bdf8;border-radius:10px;padding:8px;color:#fff;font-size:11px;text-align:center;"><b style="color:#facc15;">ВЫБЕРИ ПЕРК [1/2/3]:</b><div style="display:flex;gap:6px;margin-top:5px;"><button onclick="window.setPk('vamp')" style="background:#991b1b;color:#fff;border:none;padding:5px 8px;border-radius:6px;">[1] 🧛 Вампир</button><button onclick="window.setPk('twin')" style="background:#0369a1;color:#fff;border:none;padding:5px 8px;border-radius:6px;">[2] 🔫 2 Ствола</button><button onclick="window.setPk('spd')" style="background:#15803d;color:#fff;border:none;padding:5px 8px;border-radius:6px;">[3] ⚡ Турбо</button></div></div>
 
 <script>
 (function(){
@@ -4600,239 +4693,745 @@ setInterval(()=>{
 })();
 </script>
 
+<script>(function(){let ac=null,rp=Number(localStorage.getItem("tk_rp")||0),pk=null,pin=null,le=0,kl=0;const sfx=f=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(40,ac.currentTime+0.15);g.gain.setValueAtTime(0.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.16);o.start();o.stop(ac.currentTime+0.17);}catch(e){}};const upR=()=>{const n=rp>=1500?"Легенда":rp>=600?"Ветеран":rp>=200?"Боец":"Новобранец";document.getElementById("rkN").textContent=n;document.getElementById("rkP").textContent=rp;};upR();window.setPk=v=>{pk=v;document.getElementById("pkBar").style.display="none";sfx(720);if(window.showToast)window.showToast("⚡ ПЕРК АКТИВИРОВАН!");};window.addEventListener("keydown",e=>{if(document.activeElement.tagName==="INPUT")return;if(e.code==="Space"){sfx(210);if(pk==="twin"&&state.players[myId]){const p=state.players[myId];state.bullets.push({id:Math.random(),x:p.x+Math.cos(p.rotY)*1.6-Math.sin(p.rotY)*3.5,z:p.z-Math.sin(p.rotY)*1.6-Math.cos(p.rotY)*3.5,vx:-Math.sin(p.rotY)*2.1,vz:-Math.cos(p.rotY)*2.1,owner:myId,enemy:false,life:65});}}if(e.code==="KeyT"&&typeof scene!=="undefined"&&state.players[myId]){const p=state.players[myId];if(!pin){pin=new THREE.Mesh(new THREE.CylinderGeometry(0.5,1.5,90,10,1,true),new THREE.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:0.45,side:THREE.DoubleSide}));scene.add(pin);}pin.position.set(p.x-Math.sin(p.rotY)*75,45,p.z-Math.cos(p.rotY)*75);sfx(900);}if(document.getElementById("pkBar").style.display==="block"){if(e.code==="Digit1")window.setPk("vamp");if(e.code==="Digit2")window.setPk("twin");if(e.code==="Digit3")window.setPk("spd");}});setInterval(()=>{if(typeof state==="undefined"||!state.players[myId])return;const me=state.players[myId];if(pk==="spd"&&me.speed){me._bs=me._bs||me.speed;me.speed=me._bs*1.35;}if(state.enemies){if(le>0&&state.enemies.length<le){const d=le-state.enemies.length;kl+=d;rp+=d*50;localStorage.setItem("tk_rp",rp);upR();sfx(110);if(pk==="vamp")me.hp=Math.min(me.maxHp||100,me.hp+20);if(kl===1||kl===3)document.getElementById("pkBar").style.display="block";}le=state.enemies.length;}},150);})();</script>
+
+<button id="installAppBtn" style="display:none !important;position:fixed;bottom:18px;right:18px;z-index:2000;background:linear-gradient(90deg,#facc15,#f59e0b);color:#020617;border:2px solid #fff;padding:10px 16px;border-radius:12px;font-weight:900;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,0.7);cursor:pointer;">📲 УСТАНОВИТЬ ПРИЛОЖЕНИЕ</button>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('installAppBtn');
+  if (btn) {
+    btn.style.display = 'block';
+    btn.onclick = () => { deferredPrompt.prompt(); btn.style.display = 'none'; };
+  }
+});
+</script>
+
+<script>
+setTimeout(() => {
+  const ld = document.getElementById('loadingScreen') || document.getElementById('loader');
+  if (ld) ld.style.display = 'none';
+}, 2500);
+</script>
+
+<div id="proMetaPanel" style="position:fixed;bottom:18px;left:18px;z-index:1280;width:305px;background:rgba(12,25,56,0.92);backdrop-filter:blur(8px);border:1.5px solid #38bdf8;border-radius:14px;padding:11px;color:#fff;font-family:sans-serif;font-size:11px;box-shadow:0 8px 24px rgba(0,0,0,0.65);">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    <b style="color:#facc15;font-size:12px;">🛡️ КЛАСС ТАНКА</b>
+    <div>
+      <span style="color:#94a3b8;font-size:10px;">Графика:</span>
+      <select id="gfxQualitySel" onchange="window.setGfxQuality(this.value)" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:5px;font-size:10px;font-weight:800;padding:1px 4px;">
+        <option value="ultra" selected>Ультра</option>
+        <option value="med">Средняя</option>
+        <option value="low">Низкая (60 FPS)</option>
+      </select>
+    </div>
+  </div>
+  <div style="display:flex;gap:5px;margin-bottom:9px;">
+    <button id="clsAssault" onclick="window.selectTankClass('assault')" style="flex:1;background:#0284c7;color:#fff;border:1.5px solid #fef08a;padding:5px 2px;border-radius:7px;font-weight:900;font-size:10px;cursor:pointer;">🛡️ Штурм<br><span style="font-weight:400;font-size:9px;">150 HP</span></button>
+    <button id="clsScout" onclick="window.selectTankClass('scout')" style="flex:1;background:#1e293b;color:#cbd5e1;border:1px solid #475569;padding:5px 2px;border-radius:7px;font-weight:900;font-size:10px;cursor:pointer;">⚡ Разведка<br><span style="font-weight:400;font-size:9px;">+35% Скор.</span></button>
+    <button id="clsSniper" onclick="window.selectTankClass('sniper')" style="flex:1;background:#1e293b;color:#cbd5e1;border:1px solid #475569;padding:5px 2px;border-radius:7px;font-weight:900;font-size:10px;cursor:pointer;">🎯 Снайпер<br><span style="font-weight:400;font-size:9px;">+50% Урон</span></button>
+  </div>
+  <div style="border-top:1px solid rgba(148,163,184,0.25);padding-top:7px;">
+    <b style="color:#4ade80;font-size:11px;">📋 ЕЖЕДНЕВНЫЙ КВЕСТ:</b>
+    <div id="dailyQuestText" style="color:#e2e8f0;margin:3px 0;">Уничтожь 5 танков в любом режиме (<span id="dqProg">0</span>/5)</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#facc15;font-weight:800;">Награда: +500 Монет и +250 RP</span>
+      <button id="claimQuestBtn" onclick="window.claimDailyQuest()" style="display:none;background:#22c55e;color:#020617;border:none;padding:3px 8px;border-radius:6px;font-weight:900;font-size:10px;cursor:pointer;">ЗАБРАТЬ!</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
-  const fallbackImg = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3czLm9yZyIgdmlld0JveD0iMCAwIDY0IDY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iI2Q5NzcwNiIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMjQiIHI9IjEyIiBmaWxsPSIjZmVmMDhhIi8+PHBhdGggZD0iTTE0IDU0IEMxNCA0MCA1MCA0MCA1MCA1NCBaIiBmaWxsPSIjZmVmMDhhIi8+PHRleHQgeD0iMzIiIHk9IjI5IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZpbGw9IiMwZjE3MmEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPtCh0JE8L3RleHQ+PC9zdmc+";
-  function fixImgs() {
-    document.querySelectorAll('img').forEach(img => {
-      if (!img.src || img.src.includes('%F0%9F') || img.naturalWidth === 0) {
-        img.src = fallbackImg;
-      }
+  window._tankClass = localStorage.getItem('tank_class') || 'assault';
+  let dqKills = Number(localStorage.getItem('dq_kills') || 0);
+  let dqClaimed = localStorage.getItem('dq_claimed') === '1';
+
+  window.selectTankClass = function(cls) {
+    window._tankClass = cls;
+    localStorage.setItem('tank_class', cls);
+    ['assault', 'scout', 'sniper'].forEach(c => {
+      const btn = document.getElementById('cls' + c.charAt(0).toUpperCase() + c.slice(1));
+      if (!btn) return;
+      btn.style.background = c === cls ? '#0284c7' : '#1e293b';
+      btn.style.border = c === cls ? '1.5px solid #fef08a' : '1px solid #475569';
+      btn.style.color = c === cls ? '#fff' : '#cbd5e1';
     });
+    if (window.showToast) {
+      const names = { assault: '🛡️ Штурмовик (150 HP Брони)', scout: '⚡ Разведчик (+35% Скорость)', sniper: '🎯 Снайпер (+50% Урон пушки)' };
+      window.showToast('Выбран класс: ' + names[cls]);
+    }
+  };
+  setTimeout(() => window.selectTankClass(window._tankClass), 100);
+
+  // Настройки качества графики (Низкая / Средняя / Ультра)
+  window.setGfxQuality = function(q) {
+    if (typeof renderer === 'undefined') return;
+    if (q === 'low') {
+      renderer.setPixelRatio(1);
+      renderer.shadowMap.enabled = false;
+    } else if (q === 'med') {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.shadowMap.enabled = true;
+    } else {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+    }
+    if (window.showToast) window.showToast('⚙️ Графика: ' + q.toUpperCase());
+  };
+
+  function syncQuestUI() {
+    const pEl = document.getElementById('dqProg');
+    const bEl = document.getElementById('claimQuestBtn');
+    const tEl = document.getElementById('dailyQuestText');
+    if (pEl) pEl.textContent = Math.min(5, dqKills);
+    if (dqClaimed && tEl) {
+      tEl.innerHTML = '✅ Ежедневный квест выполнен! Возвращайся завтра.';
+      if (bEl) bEl.style.display = 'none';
+    } else if (dqKills >= 5 && bEl) {
+      bEl.style.display = 'inline-block';
+    }
   }
-  window.addEventListener('load', fixImgs);
-  setInterval(fixImgs, 1000);
+  syncQuestUI();
+
+  window.claimDailyQuest = function() {
+    if (dqClaimed || dqKills < 5) return;
+    dqClaimed = true;
+    localStorage.setItem('dq_claimed', '1');
+    const curCoins = Number(localStorage.getItem('tank_coins') || 0) + 500;
+    localStorage.setItem('tank_coins', curCoins);
+    const rp = Number(localStorage.getItem('tk_rp') || 0) + 250;
+    localStorage.setItem('tk_rp', rp);
+    syncQuestUI();
+    if (window.showToast) window.showToast('🎁 ПОЛУЧЕНО: +500 МОНЕТ И +250 RP!');
+  };
+
+  // Применяем бонусы класса танка в бою и считаем прогресс ежедневного квеста
+  let lastEn = 0;
+  setInterval(() => {
+    const panel = document.getElementById('proMetaPanel');
+    const lob = document.getElementById('fnLobby');
+    if (panel && lob) panel.style.display = lob.style.display !== 'none' ? 'block' : 'none';
+
+    if (typeof state === 'undefined' || typeof myId === 'undefined' || !state.players[myId]) return;
+    const me = state.players[myId];
+
+    if (window._tankClass === 'assault' && me.maxHp !== 150) {
+      me.maxHp = 150; me.hp = Math.max(me.hp, 150);
+    } else if (window._tankClass === 'scout' && me.speed) {
+      me._clsSpd = me._clsSpd || me.speed;
+      me.speed = me._clsSpd * 1.35;
+    } else if (window._tankClass === 'sniper') {
+      window.BULLET_DMG = 60;
+    }
+
+    if (state.enemies) {
+      if (lastEn > 0 && state.enemies.length < lastEn && !dqClaimed) {
+        dqKills += (lastEn - state.enemies.length);
+        localStorage.setItem('dq_kills', dqKills);
+        syncQuestUI();
+      }
+      lastEn = state.enemies.length;
+    }
+  }, 250);
 })();
 </script>
 
 
-<style id="proLayoutCss">
-  .fn-nav-pill {
-    background: rgba(15, 23, 42, 0.85); color: #fff; border: 1px solid rgba(255,255,255,0.18);
-    padding: 8px 16px; border-radius: 8px; font-weight: 900; font-size: 12px;
-    letter-spacing: 0.8px; cursor: pointer; text-transform: uppercase; transition: 0.15s;
+<script>
+(function(){
+  const BR_NAMES = ['ShadowTank', 'CyberWolf', 'SniperPro', 'Vortex99', 'IronFury', 'ApexHunter', 'NeonGhost', 'BlitzKrieg', 'StormRider', 'TitanX', 'NovaStrike', 'Phantom'];
+  const BR_COLS = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x06b6d4, 0x3b82f6, 0xa855f7, 0xec4899, 0x14b8a6, 0xf43f5e];
+
+  // 1. Гарантируем, что в Королевской битве минимум 10 участников (игроки + ИИ-танки)
+  const origInitBr = window.initBattleRoyale;
+  window.initBattleRoyale = function() {
+    if (typeof origInitBr === 'function') origInitBr.apply(this, arguments);
+    setTimeout(() => {
+      if (typeof state === 'undefined' || !state.enemies) return;
+      const alivePlayers = state.players ? Object.values(state.players).filter(p => p && !p.deadBr).length : 1;
+      const neededBots = Math.max(0, 10 - alivePlayers - state.enemies.length);
+      for (let i = 0; i < neededBots; i++) {
+        const ang = ((state.enemies.length + i) / 10) * Math.PI * 2;
+        const dist = 85 + (i % 4) * 45;
+        state.enemies.push({
+          id: 8800 + state.enemies.length + i,
+          name: BR_NAMES[(state.enemies.length + i) % BR_NAMES.length],
+          ufo: false,
+          isTank: true,
+          col: BR_COLS[(state.enemies.length + i) % BR_COLS.length],
+          x: Math.cos(ang) * dist,
+          z: Math.sin(ang) * dist,
+          alt: 0,
+          rotY: ang + Math.PI,
+          hp: 100,
+          maxHp: 100,
+          cooldown: 20 + i * 5
+        });
+      }
+      if (typeof window.showToast === 'function') {
+        window.showToast('⚔️ КОРОЛЕВСКАЯ БИТВА: ' + (alivePlayers + state.enemies.length) + ' ТАНКОВ НА АРЕНЕ!');
+      }
+    }, 150);
+  };
+
+  // 2. Мгновенно убираем любой дельтаплан после приземления
+  setInterval(() => {
+    const onGround = !window._skyAlt || window._skyAlt <= 0.1;
+    if (!onGround) return;
+
+    if (window._soloGlider) {
+      window._soloGlider.visible = false;
+      if (typeof scene !== 'undefined') scene.remove(window._soloGlider);
+      window._soloGlider = null;
+    }
+    if (typeof gliderObj !== 'undefined' && gliderObj) {
+      gliderObj.visible = false;
+      if (typeof scene !== 'undefined') scene.remove(gliderObj);
+      gliderObj = null;
+    }
+    if (typeof tankMeshes !== 'undefined' && typeof myId !== 'undefined' && tankMeshes[myId]) {
+      const tm = tankMeshes[myId];
+      for (let i = tm.children.length - 1; i >= 0; i--) {
+        const ch = tm.children[i];
+        if ((ch.userData && (ch.userData.isGlider || ch.userData.isPlayerGlider)) || (ch.position && ch.position.y > 3.2)) {
+          tm.remove(ch);
+        }
+      }
+    }
+  }, 50);
+})();
+</script>
+
+
+<!-- Кнопка рекламы за вознаграждение для Яндекс Игр -->
+<button id="ygRewardBtn" onclick="window.showYgRewarded()" style="position:fixed;top:14px;right:330px;z-index:1350;background:linear-gradient(90deg,#facc15,#f59e0b);color:#020617;border:2px solid #fff;padding:6px 12px;border-radius:10px;font-weight:900;font-size:11px;box-shadow:0 4px 12px rgba(0,0,0,0.6);cursor:pointer;">🎬 +500 МОНЕТ</button>
+
+<script>
+(function(){
+  window.ysdk = null;
+
+  // Инициализация Yandex Games SDK и отправка сигнала готовности игры (LoadingAPI.ready)
+  if (typeof YaGames !== 'undefined') {
+    YaGames.init().then(ysdk => {
+      window.ysdk = ysdk;
+      if (ysdk.features && ysdk.features.LoadingAPI) {
+        ysdk.features.LoadingAPI.ready();
+      }
+      console.log('Yandex Games SDK initialized & LoadingAPI.ready() sent');
+    }).catch(err => console.warn('YaGames init skipped:', err));
   }
-  .fn-nav-pill.active {
-    background: #fff; color: #090d16; border-color: #fff; box-shadow: 0 4px 14px rgba(255,255,255,0.35);
+
+  // Показ межстраничной рекламы (Fullscreen Adv)
+  window.showYgFullscreen = function(onDone) {
+    if (window.ysdk && window.ysdk.adv) {
+      window.ysdk.adv.showFullscreenAdv({
+        callbacks: {
+          onClose: function() { if (onDone) onDone(); },
+          onError: function() { if (onDone) onDone(); }
+        }
+      });
+    } else if (onDone) {
+      onDone();
+    }
+  };
+
+  // Показ рекламы за вознаграждение (+500 монет)
+  window.showYgRewarded = function() {
+    const grantReward = () => {
+      const cur = Number(localStorage.getItem('tank_coins') || 0) + 500;
+      localStorage.setItem('tank_coins', cur);
+      if (typeof window.showToast === 'function') window.showToast('🎬 НАГРАДА ПОЛУЧЕНА: +500 МОНЕТ!');
+    };
+    if (window.ysdk && window.ysdk.adv) {
+      window.ysdk.adv.showRewardedVideo({
+        callbacks: {
+          onRewarded: grantReward,
+          onError: grantReward
+        }
+      });
+    } else {
+      grantReward();
+    }
+  };
+
+  // Скрываем кнопку награды во время активного боя, чтобы не мешала прицеливанию
+  setInterval(() => {
+    const btn = document.getElementById('ygRewardBtn');
+    const lob = document.getElementById('fnLobby');
+    if (btn && lob) btn.style.display = lob.style.display !== 'none' ? 'block' : 'none';
+  }, 300);
+})();
+</script>
+
+
+<style id="fortniteCleanTheme">
+  /* Скрываем старые разрозненные плашки, чтобы на экране был только единый интерфейс Fortnite */
+  #proMetaPanel, #rankBadgeHud, #rkHud, #ygRewardBtn, #fortQuickBuild, #fnBuildBar, #fnShieldBar {
+    display: none !important;
+  }
+
+  /* Единый стиль лобби Fortnite */
+  #fnLobby {
+    background: radial-gradient(circle at 50% 45%, rgba(14, 116, 144, 0.25), rgba(2, 6, 23, 0.88)) !important;
+  }
+  #fnTopNav {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1400;
+    display: flex; gap: 6px; background: rgba(15, 23, 42, 0.88);
+    padding: 5px; border-radius: 14px; border: 1.5px solid rgba(56, 189, 248, 0.4);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6); font-family: 'Segoe UI', sans-serif;
+  }
+  .fn-tab-btn {
+    background: transparent; color: #cbd5e1; border: none; padding: 8px 16px;
+    border-radius: 10px; font-weight: 900; font-size: 12px; letter-spacing: 0.8px;
+    cursor: pointer; text-transform: uppercase; transition: 0.15s;
+  }
+  .fn-tab-btn.active {
+    background: #facc15; color: #090d16; box-shadow: 0 2px 10px rgba(250, 204, 21, 0.5);
+  }
+
+  /* Правый нижний угол лобби: выбор режима + большая жёлтая кнопка ИГРАТЬ! */
+  #fnPlayDock {
+    position: fixed; bottom: 24px; right: 24px; z-index: 1400;
+    width: 270px; display: flex; flex-direction: column; gap: 8px;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  #fnModeBox {
+    background: rgba(15, 23, 42, 0.92); border: 1.5px solid #38bdf8;
+    border-radius: 12px; padding: 10px 12px; color: #fff;
+  }
+  #fnBigPlayBtn {
+    width: 100%; padding: 16px; border: none; border-radius: 14px;
+    background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+    color: #090d16; font-size: 22px; font-weight: 900; letter-spacing: 1.5px;
+    cursor: pointer; box-shadow: 0 8px 25px rgba(234, 179, 8, 0.55);
+    text-transform: uppercase;
+  }
+  #fnBigPlayBtn:active { transform: scale(0.97); }
+
+  /* Боевой интерфейс (HUD) как в Fortnite */
+  #fnBattleHud {
+    display: none; position: fixed; inset: 0; pointer-events: none; z-index: 900;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  .fn-alive-box {
+    position: fixed; top: 16px; right: 16px; display: flex; gap: 10px;
+    background: rgba(15, 23, 42, 0.85); border: 1.5px solid rgba(255,255,255,0.18);
+    padding: 8px 14px; border-radius: 12px; color: #fff; font-weight: 900; font-size: 13px;
+  }
+  .fn-bars-bottom {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    width: 320px; display: flex; flex-direction: column; gap: 5px;
+    background: rgba(15, 23, 42, 0.85); padding: 10px 14px; border-radius: 14px;
+    border: 1.5px solid rgba(255,255,255,0.15);
+  }
+  .fn-bar-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 900; }
+  .fn-bar-track { flex: 1; height: 11px; background: #1e293b; border-radius: 6px; overflow: hidden; }
+  .fn-shield-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.2s; }
+  .fn-hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #16a34a, #4ade80); transition: width 0.2s; }
+  .fn-hotbar {
+    position: fixed; bottom: 20px; right: 20px; display: flex; gap: 8px; pointer-events: auto;
+  }
+  .fn-slot {
+    width: 62px; height: 62px; background: rgba(15, 23, 42, 0.88);
+    border: 2px solid #38bdf8; border-radius: 12px; color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 900; cursor: pointer;
   }
 </style>
 
-<!-- СВЕРХУ В ЛЕВОМ УГЛУ: ОБЩЕНИЕ + БАННЕР СЕЗОНА ШКОЛА -->
-<div id="hudTopLeft" style="position:fixed;top:14px;left:18px;z-index:2600;display:flex;flex-direction:column;gap:8px;font-family:'Segoe UI',sans-serif;">
-  <button onclick="window.toggleSocialBox()" style="background:rgba(15,23,42,0.9);color:#fff;border:1.5px solid #38bdf8;padding:8px 14px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;width:fit-content;">
-    <span style="width:9px;height:9px;border-radius:50%;background:#4ade80;display:inline-block;"></span>
-    <span>ОБЩЕНИЕ (1 В СЕТИ)</span>
-  </button>
-  <div id="socialPopup" style="display:none;background:rgba(15,23,42,0.96);border:1.5px solid #38bdf8;border-radius:12px;padding:12px;width:230px;color:#fff;font-size:12px;">
-    <div style="font-weight:900;color:#38bdf8;margin-bottom:6px;">ОТРЯД И ДРУЗЬЯ</div>
-    <div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.1);">● <b>Вы</b> (Лидер отряда)</div>
-    <div style="padding:6px 0;color:#94a3b8;">○ Соня Бобрик (В лобби)</div>
-  </div>
+<!-- Верхняя навигация лобби в стиле Fortnite -->
+<div id="fnTopNav">
+  <button class="fn-tab-btn active" onclick="window.fnSwitchTab('play', this)">ГЛАВНАЯ</button>
+  <button class="fn-tab-btn" onclick="window.fnSwitchTab('locker', this)">ШКАФЧИК</button>
+  <button class="fn-tab-btn" onclick="window.fnSwitchTab('bp', this)">БОЕВОЙ ПРОПУСК</button>
+  <button class="fn-tab-btn" onclick="window.fnSwitchTab('quests', this)">ЗАДАЧИ</button>
 </div>
 
-<!-- СВЕРХУ ПО ЦЕНТРУ: ВКЛАДКИ КАК В FORTNITE -->
-
-
-<!-- В НИЖНЕМ ПРАВОМ УГЛУ: ВЫБОР РЕЖИМА И КНОПКА ИГРАТЬ -->
-<div id="fnBottomLobby" style="position:fixed;bottom:22px;right:24px;z-index:2500;width:290px;display:flex;flex-direction:column;gap:10px;font-family:'Segoe UI',sans-serif;">
-  <div style="background:rgba(10,16,32,0.92);border:1.5px solid #38bdf8;border-radius:12px;padding:12px;color:#fff;box-shadow:0 10px 25px rgba(0,0,0,0.65);">
-    <div style="font-size:10px;font-weight:900;color:#38bdf8;letter-spacing:1px;">СЕЗОН 1: ШКОЛА • НУЛЕВАЯ ВЫСОТА</div>
-    <select id="schoolModeSel" style="width:100%;margin-top:5px;background:#0f172a;color:#fff;border:1px solid #334155;padding:7px 8px;border-radius:8px;font-size:13px;font-weight:900;outline:none;cursor:pointer;">
-      <option value="br">КОРОЛЕВСКАЯ БИТВА: ШКОЛА (25 ТАНКОВ)</option>
-      <option value="sniper">СНАЙПЕР НА СТАДИОНЕ [V]</option>
-      <option value="story">СЮЖЕТНАЯ КАМПАНИЯ</option>
+<!-- Правый нижний док Fortnite (Выбор режима + Кнопка ИГРАТЬ!) -->
+<div id="fnPlayDock">
+  <div id="fnModeBox">
+    <div style="font-size:10px;color:#38bdf8;font-weight:900;letter-spacing:1px;">ВЫБРАННЫЙ РЕЖИМ</div>
+    <select id="fnModeSelect" style="width:100%;margin-top:4px;background:#0f172a;color:#facc15;border:none;font-size:14px;font-weight:900;outline:none;cursor:pointer;">
+      <option value="br">👑 Королевская битва (10 танков)</option>
+      <option value="story">📖 Сюжетная кампания</option>
+      <option value="arena">⚔️ Быстрая арена</option>
     </select>
   </div>
-  <button onclick="window.launchSchoolBattle()" style="width:100%;padding:16px;border:none;border-radius:12px;background:linear-gradient(180deg,#fde047 0%,#eab308 100%);color:#090d16;font-size:24px;font-weight:900;letter-spacing:1.5px;cursor:pointer;box-shadow:0 8px 28px rgba(234,179,8,0.6);">ИГРАТЬ!</button>
+  <button id="fnBigPlayBtn" onclick="window.fnLaunchSelectedMode()">ИГРАТЬ!</button>
+</div>
+
+<!-- Минималистичный боевой интерфейс (HUD как в Fortnite) -->
+<div id="fnBattleHud">
+  <div class="fn-alive-box">
+    <span>👥 Живых: <b id="fnAliveCnt" style="color:#facc15;">10</b></span>
+    <span style="color:#475569;">|</span>
+    <span>🎯 Устранений: <b id="fnKillCnt" style="color:#38bdf8;">0</b></span>
+  </div>
+
+  <div class="fn-bars-bottom">
+    <div class="fn-bar-row">
+      <span style="color:#38bdf8;width:52px;">🛡️ <span id="fnShVal">0</span></span>
+      <div class="fn-bar-track"><div id="fnShFill" class="fn-shield-fill"></div></div>
+    </div>
+    <div class="fn-bar-row">
+      <span style="color:#4ade80;width:52px;">❤️ <span id="fnHpVal">100</span></span>
+      <div class="fn-bar-track"><div id="fnHpFill" class="fn-hp-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="fn-hotbar">
+    <div class="fn-slot" onclick="window.toggleSniper&&window.toggleSniper()"><span style="font-size:18px;">🎯</span><span>[V] ПРИЦЕЛ</span></div>
+    <div class="fn-slot" onclick="window.triggerDash&&window.triggerDash()"><span style="font-size:18px;">⚡</span><span>[SHIFT] РЫВОК</span></div>
+    <div class="fn-slot" onclick="window.placeTacticalPin&&state.players[myId]&&window.placeTacticalPin(state.players[myId].x-Math.sin(state.players[myId].rotY)*75,state.players[myId].z-Math.cos(state.players[myId].rotY)*75)"><span style="font-size:18px;">📍</span><span>[T] МЕТКА</span></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  window.fnSwitchTab = function(tab, btn) {
+    document.querySelectorAll('.fn-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (tab === 'bp' && typeof window.openBattlePass === 'function') window.openBattlePass();
+    if (tab === 'locker' && typeof window.showToast === 'function') window.showToast('🎨 Выбери цвет и класс танка в меню слева!');
+    if (tab === 'quests' && typeof window.showToast === 'function') window.showToast('📋 Задание дня: Уничтожь 5 танков (+500 монет)');
+  };
+
+  window.fnLaunchSelectedMode = function() {
+    const mode = document.getElementById('fnModeSelect').value;
+    const lob = document.getElementById('fnLobby');
+    if (lob) lob.style.display = 'none';
+    if (mode === 'br' && typeof window.initBattleRoyale === 'function') {
+      window.gameMode = 'br';
+      window.initBattleRoyale();
+    } else if (mode === 'story' && typeof window.startStoryMode === 'function') {
+      window.startStoryMode();
+    } else if (typeof window.startGame === 'function') {
+      window.startGame();
+    }
+  };
+
+  let startEnemies = 0;
+  setInterval(() => {
+    const lob = document.getElementById('fnLobby');
+    const inLobby = !window.gameMode || window.gameMode === 'lobby' || (lob && lob.style.display !== 'none');
+    const nav = document.getElementById('fnTopNav');
+    const dock = document.getElementById('fnPlayDock');
+    const hud = document.getElementById('fnBattleHud');
+
+    if (nav) nav.style.display = inLobby ? 'flex' : 'none';
+    if (dock) dock.style.display = inLobby ? 'flex' : 'none';
+    if (hud) hud.style.display = inLobby ? 'none' : 'block';
+
+    if (!inLobby && typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players && state.players[myId]) {
+      const me = state.players[myId];
+      const sh = Math.round(window._myShield || 0);
+      const hp = Math.max(0, Math.round(me.hp || 100));
+      const maxHp = me.maxHp || 100;
+
+      document.getElementById('fnShVal').textContent = sh;
+      document.getElementById('fnShFill').style.width = Math.min(100, sh) + '%';
+      document.getElementById('fnHpVal').textContent = hp;
+      document.getElementById('fnHpFill').style.width = Math.min(100, (hp / maxHp) * 100) + '%';
+
+      const enCnt = state.enemies ? state.enemies.length : 0;
+      if (enCnt > startEnemies) startEnemies = enCnt;
+      document.getElementById('fnAliveCnt').textContent = enCnt + 1;
+      document.getElementById('fnKillCnt').textContent = Math.max(0, startEnemies - enCnt);
+    } else {
+      startEnemies = 0;
+    }
+  }, 150);
+})();
+</script>
+
+
+<!-- ЭКРАН ШКАФЧИКА / АНГАР В СТИЛЕ ТАНКИ 3D (БЕЗ ЭМОДЗИ) -->
+<div id="fnLockerScreen" style="display:none;position:fixed;inset:0;z-index:1380;background:radial-gradient(circle at 72% 48%, rgba(234,88,12,0.38) 0%, rgba(30,27,24,0.96) 52%, #090b10 100%);font-family:'Segoe UI',sans-serif;color:#fff;padding:74px 32px 24px;overflow:hidden;">
+  <div style="max-width:1360px;margin:0 auto;display:grid;grid-template-columns:1.25fr 0.75fr;gap:28px;height:100%;">
+    
+    <!-- Левая колонка: Сетка 101 скина с процедурными иконками танков -->
+    <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;border-bottom:1px solid rgba(250,204,21,0.25);padding-bottom:8px;">
+        <div>
+          <div style="font-size:11px;color:#facc15;font-weight:900;letter-spacing:2px;text-transform:uppercase;">СЕЗОН 3 • КОЛЛЕКЦИЯ ТЕХНИКИ</div>
+          <div style="font-size:28px;font-weight:900;letter-spacing:1px;text-transform:uppercase;">ШКАФЧИК (101 СКИН)</div>
+        </div>
+        <div style="font-size:12px;color:#cbd5e1;font-weight:700;">ВЫБЕРИ ОКРАС КОРПУСА</div>
+      </div>
+
+      <div id="fnSkinsGrid100" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill, minmax(118px, 1fr));gap:10px;padding-right:8px;padding-bottom:24px;">
+        <!-- Карточки 101 скина с отрисованными танками -->
+      </div>
+    </div>
+
+    <!-- Правая колонка: Ангарный подиум с крупным танком в нашем стиле -->
+    <div style="display:flex;flex-direction:column;justify-content:space-between;padding:8px 0 22px;">
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;">
+        <div id="lockerPreviewCard" style="width:100%;max-width:360px;height:260px;border-radius:16px;background:radial-gradient(circle at 50% 45%, rgba(245,158,11,0.22), rgba(15,23,42,0.88));border:2px solid #facc15;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 24px 60px rgba(0,0,0,0.75);position:relative;overflow:hidden;">
+          <!-- Векторный боевой танк в нашем стиле, перекрашиваемый под каждый скин -->
+          <svg id="lockerTankSvg" viewBox="0 0 320 180" style="width:270px;height:150px;filter:drop-shadow(0 14px 20px rgba(0,0,0,0.85));">
+            <!-- Тень под танком -->
+            <ellipse cx="160" cy="152" rx="115" ry="12" fill="rgba(0,0,0,0.65)"/>
+            <!-- Дуло и дульный тормоз -->
+            <rect id="svgBarrel" x="175" y="64" width="112" height="12" rx="4" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+            <rect id="svgMuzzle" x="278" y="61" width="16" height="18" rx="3" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+            <!-- Башня -->
+            <path id="svgTurret" d="M 95 86 L 112 52 L 188 52 L 204 86 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="3"/>
+            <rect id="svgAccent" x="122" y="62" width="54" height="8" rx="3" fill="#facc15"/>
+            <!-- Бронекорпус -->
+            <path id="svgHull" d="M 52 114 L 74 86 L 236 86 L 256 114 Z" fill="#0284c7" stroke="#0f172a" stroke-width="3"/>
+            <!-- Гусеницы и катки -->
+            <rect x="58" y="114" width="192" height="32" rx="15" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="80" cy="130" r="10" fill="#475569"/>
+            <circle cx="112" cy="130" r="10" fill="#475569"/>
+            <circle cx="144" cy="130" r="10" fill="#475569"/>
+            <circle cx="176" cy="130" r="10" fill="#475569"/>
+            <circle cx="208" cy="130" r="10" fill="#475569"/>
+            <circle cx="234" cy="130" r="9" fill="#475569"/>
+          </svg>
+          <div id="lockerSubDesc" style="font-size:11px;color:#cbd5e1;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:4px;">ТАКТИЧЕСКИЙ БОЕВОЙ ОКРАС</div>
+        </div>
+      </div>
+
+      <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <span id="lockerRarityBadge" style="background:#facc15;color:#090d16;font-size:10px;font-weight:900;padding:3px 9px;border-radius:4px;letter-spacing:1px;">ЭКСКЛЮЗИВ</span>
+          <span style="font-size:11px;color:#94a3b8;font-weight:800;letter-spacing:1px;">КАМУФЛЯЖ КОРПУСА</span>
+        </div>
+        <div id="lockerSkinTitle" style="font-size:30px;font-weight:900;text-transform:uppercase;letter-spacing:1px;line-height:1.1;margin-bottom:14px;">БОБРИК</div>
+        <button onclick="window.saveTankLoadout100()" style="width:100%;background:linear-gradient(180deg,#fde047,#eab308);color:#090d16;border:none;padding:14px 20px;border-radius:10px;font-weight:900;font-size:14px;letter-spacing:1px;cursor:pointer;box-shadow:0 6px 20px rgba(234,179,8,0.45);text-transform:uppercase;">ЭКИПИРОВАТЬ И СОХРАНИТЬ</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <span id="lockerRarityBadge" style="background:#38bdf8;color:#020617;font-size:11px;font-weight:900;padding:3px 10px;border-radius:4px;">ЗВЁЗДНАЯ СЕРИЯ</span>
+          <span style="font-size:12px;color:#bfdbfe;font-weight:700;">ЭКИПИРОВКА ТАНКА</span>
+        </div>
+        <div id="lockerSkinTitle" style="font-size:34px;font-weight:900;text-transform:uppercase;letter-spacing:1px;line-height:1.1;margin-bottom:14px;">БОБРИК</div>
+        <div style="display:flex;gap:12px;">
+          <button onclick="window.saveTankLoadout100()" style="flex:1;background:#3b82f6;color:#fff;border:none;padding:14px 20px;border-radius:24px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 6px 20px rgba(59,130,246,0.5);">✅ ЭКИПИРОВАТЬ И СОХРАНИТЬ</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+      <div style="font-size:22px;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;">ЭМОЦИИ И СИГНАЛЫ</div>
+      <div style="display:grid;grid-template-columns:repeat(4, 92px);gap:10px;">
+        <div onclick="window.playSfx&&window.playSfx('loot')" style="background:rgba(15,23,42,0.55);border:1.5px solid rgba(147,197,253,0.4);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-size:26px;">🔥<div style="font-size:9px;margin-top:3px;">ПОБЕДА</div></div>
+        <div onclick="window.playSfx&&window.playSfx('shoot')" style="background:rgba(15,23,42,0.55);border:1.5px solid rgba(147,197,253,0.4);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-size:26px;">💥<div style="font-size:9px;margin-top:3px;">ЗАЛП</div></div>
+        <div onclick="window.playSfx&&window.playSfx('hit')" style="background:rgba(15,23,42,0.55);border:1.5px solid rgba(147,197,253,0.4);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-size:26px;">⚡<div style="font-size:9px;margin-top:3px;">ТУРБО</div></div>
+        <div onclick="window.playSfx&&window.playSfx('boom')" style="background:rgba(15,23,42,0.55);border:1.5px solid rgba(147,197,253,0.4);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-size:26px;">👑<div style="font-size:9px;margin-top:3px;">КОРОЛЬ</div></div>
+      </div>
+    </div>
+
+    <!-- Правая колонка: Превью танка, редкость и кнопки комплектов -->
+    <div style="display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:20px 0;">
+      <div id="lockerTankPreviewBox" style="flex:1;display:flex;align-items:center;justify-content:center;">
+        <div id="lockerTankCard" style="width:260px;height:210px;border-radius:22px;background:rgba(2,132,199,0.28);border:2px solid rgba(125,211,252,0.5);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
+          <div id="lockerTankEmoji" style="font-size:84px;filter:drop-shadow(0 10px 20px rgba(0,0,0,0.6));">🛡️</div>
+          <div id="lockerSubInfo" style="font-size:12px;color:#bae6fd;font-weight:800;margin-top:8px;">Нажми на слот слева для смены</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span style="background:#38bdf8;color:#020617;font-size:11px;font-weight:900;padding:2px 8px;border-radius:4px;">ЗВЁЗДНАЯ СЕРИЯ</span>
+          <span style="font-size:12px;color:#bfdbfe;font-weight:700;">ЭКИПИРОВКА — СТИЛЬ FORTNITE</span>
+        </div>
+        <div id="lockerSkinTitle" style="font-size:32px;font-weight:900;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">НЕОНОВЫЙ ТИТАН</div>
+        <div style="display:flex;gap:12px;">
+          <button onclick="window.saveTankLoadout()" style="background:#3b82f6;color:#fff;border:none;padding:12px 20px;border-radius:24px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 6px 18px rgba(59,130,246,0.5);">СОХРАНИТЬ КОМПЛЕКТ</button>
+          <button onclick="window.cycleLockerSlot('skin')" style="background:rgba(30,58,138,0.85);color:#fff;border:1.5px solid #60a5fa;padding:12px 20px;border-radius:24px;font-weight:900;font-size:12px;cursor:pointer;">СМЕНИТЬ СКИН ↻</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 
-<style id="cleanFortniteStyle">
-  /* Жестко прячем все старые оверлеи и дубликаты */
+<script>
+(function(){
+  const PREFIXES = [
+    { name: 'Кибер',     hull: '#0284c7', turret: '#38bdf8', accent: '#00f0ff', num: 0x00f0ff, rarity: 'ЭПИЧЕСКИЙ' },
+    { name: 'Неон',      hull: '#be123c', turret: '#f43f5e', accent: '#fda4af', num: 0xf43f5e, rarity: 'РЕДКИЙ' },
+    { name: 'Золотой',   hull: '#b45309', turret: '#facc15', accent: '#fef08a', num: 0xfacc15, rarity: 'ЛЕГЕНДАРНЫЙ' },
+    { name: 'Тень',      hull: '#1e293b', turret: '#475569', accent: '#94a3b8', num: 0x334155, rarity: 'РЕДКИЙ' },
+    { name: 'Дракон',    hull: '#991b1b', turret: '#ef4444', accent: '#facc15', num: 0xef4444, rarity: 'ЛЕГЕНДАРНЫЙ' },
+    { name: 'Титан',     hull: '#475569', turret: '#94a3b8', accent: '#e2e8f0', num: 0x94a3b8, rarity: 'ЭПИЧЕСКИЙ' },
+    { name: 'Галактика', hull: '#581c87', turret: '#a855f7', accent: '#e879f9', num: 0xa855f7, rarity: 'МИФИЧЕСКИЙ' },
+    { name: 'Школьный',  hull: '#0369a1', turret: '#0ea5e9', accent: '#fde047', num: 0x38bdf8, rarity: 'НЕОБЫЧНЫЙ' },
+    { name: 'Огненный',  hull: '#c2410c', turret: '#f97316', accent: '#fef08a', num: 0xf97316, rarity: 'ЭПИЧЕСКИЙ' },
+    { name: 'Ледяной',   hull: '#0284c7', turret: '#7dd3fc', accent: '#ffffff', num: 0x7dd3fc, rarity: 'РЕДКИЙ' }
+  ];
+  const SUFFIXES = ['Штурм', 'Призрак', 'Молот', 'Клинок', 'Вихрь', 'Страж', 'Император', 'Берсерк', 'Фантом', 'Легенда'];
+
+  const ALL_101_SKINS = [
+    { id: 0, title: 'Бобрик', hull: '#78350f', turret: '#b45309', accent: '#facc15', num: 0xb45309, rarity: 'ЭКСКЛЮЗИВ' }
+  ];
+
+  let idx = 1;
+  for (const suf of SUFFIXES) {
+    for (const pre of PREFIXES) {
+      ALL_101_SKINS.push({
+        id: idx,
+        title: `#${idx} ${pre.name} ${suf}`,
+        hull: pre.hull,
+        turret: pre.turret,
+        accent: pre.accent,
+        num: pre.num,
+        rarity: pre.rarity
+      });
+      idx++;
+    }
+  }
+
+  let selectedSkinId = Number(localStorage.getItem('fn_skin_101') || 0);
+
+  function miniTankSvg(hull, turret, accent) {
+    return `<svg viewBox="0 0 120 64" style="width:88px;height:46px;display:block;margin:0 auto;">
+      <rect x="64" y="21" width="44" height="5" rx="2" fill="#94a3b8"/>
+      <polygon points="36,30 43,16 72,16 79,30" fill="${turret}" stroke="#0f172a" stroke-width="1.5"/>
+      <rect x="46" y="20" width="22" height="3.5" rx="1.5" fill="${accent}"/>
+      <polygon points="20,42 29,30 88,30 96,42" fill="${hull}" stroke="#0f172a" stroke-width="1.5"/>
+      <rect x="22" y="42" width="72" height="13" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+      <circle cx="32" cy="48.5" r="4" fill="#64748b"/>
+      <circle cx="48" cy="48.5" r="4" fill="#64748b"/>
+      <circle cx="64" cy="48.5" r="4" fill="#64748b"/>
+      <circle cx="80" cy="48.5" r="4" fill="#64748b"/>
+    </svg>`;
+  }
+
+  function renderSkinsGrid() {
+    const grid = document.getElementById('fnSkinsGrid100');
+    if (!grid) return;
+    grid.innerHTML = ALL_101_SKINS.map(sk => {
+      const isSel = sk.id === selectedSkinId;
+      return `
+        <div onclick="window.selectLockerSkin101(${sk.id})"
+             style="background:linear-gradient(180deg, rgba(30,41,59,0.9), rgba(15,23,42,0.96));
+                    border:${isSel ? '2px solid #facc15' : '1px solid rgba(255,255,255,0.14)'};
+                    border-radius:10px; padding:8px 6px; text-align:center; cursor:pointer; transition:0.15s;
+                    box-shadow:${isSel ? '0 0 16px rgba(250,204,21,0.45)' : 'none'};">
+          ${miniTankSvg(sk.hull, sk.turret, sk.accent)}
+          <div style="font-size:10px; font-weight:800; color:${isSel ? '#facc15' : '#f1f5f9'}; margin-top:4px; line-height:1.2; height:24px; overflow:hidden;">${sk.title}</div>
+          <div style="height:3px; width:75%; margin:4px auto 0; border-radius:2px; background:${sk.accent};"></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.selectLockerSkin101 = function(id) {
+    selectedSkinId = id;
+    const sk = ALL_101_SKINS[id] || ALL_101_SKINS[0];
+
+    document.getElementById('lockerSkinTitle').textContent = sk.title;
+    document.getElementById('lockerRarityBadge').textContent = sk.rarity;
+    document.getElementById('lockerRarityBadge').style.background = sk.accent;
+    document.getElementById('lockerPreviewCard').style.borderColor = sk.accent;
+
+    const svgHull = document.getElementById('svgHull');
+    const svgTurret = document.getElementById('svgTurret');
+    const svgAccent = document.getElementById('svgAccent');
+    if (svgHull) svgHull.setAttribute('fill', sk.hull);
+    if (svgTurret) svgTurret.setAttribute('fill', sk.turret);
+    if (svgAccent) svgAccent.setAttribute('fill', sk.accent);
+
+    window._selectedTankColor = sk.num;
+    if (typeof window.playSfx === 'function') window.playSfx('hit');
+    renderSkinsGrid();
+  };
+
+  window.saveTankLoadout100 = function() {
+    localStorage.setItem('fn_skin_101', selectedSkinId);
+    const sk = ALL_101_SKINS[selectedSkinId] || ALL_101_SKINS[0];
+    window._selectedTankColor = sk.num;
+    if (typeof window.playSfx === 'function') window.playSfx('loot');
+    if (typeof window.showToast === 'function') window.showToast('ЭКИПИРОВАН КАМУФЛЯЖ: ' + sk.title.toUpperCase());
+  };
+
+  // Реальная перекраска твоего 3D-танка в бою и в лобби под выбранный скин
+  setInterval(() => {
+    const col = window._selectedTankColor;
+    if (!col || typeof tankMeshes === 'undefined' || typeof myId === 'undefined' || !tankMeshes[myId]) return;
+    tankMeshes[myId].traverse(child => {
+      if (child.isMesh && child.material && child.material.color && child.userData && child.userData.paintable) {
+        child.material.color.setHex(col);
+      }
+    });
+  }, 400);
+
+  renderSkinsGrid();
+  window.selectLockerSkin101(selectedSkinId);
+})();
+</script>
+
+
+<style id="cleanOverlayFix">
   #fnLobby, #lobbyOverlay, #startScreen, #fnLocker, #fnBp, #proMetaPanel, #rankBadgeHud, #rkHud, #ygRewardBtn, #fortQuickBuild, #fnBuildBar, #fnShieldBar {
     display: none !important;
   }
-  .fn-tab-item {
-    background: transparent; color: #fff; border: none; padding: 8px 16px;
-    border-radius: 8px; font-weight: 900; font-size: 13px; letter-spacing: 0.8px;
-    cursor: pointer; text-transform: uppercase; transition: 0.15s;
-  }
-  .fn-tab-item.active {
-    background: #fff; color: #090d16; box-shadow: 0 4px 14px rgba(255,255,255,0.4);
-  }
-  .slot-box {
-    width: 82px; height: 82px; border-radius: 12px;
-    background: linear-gradient(180deg, rgba(2,132,199,0.55), rgba(15,23,42,0.85));
-    border: 2px solid rgba(147,197,253,0.45); display: flex; flex-direction: column;
-    align-items: center; justify-content: center; cursor: pointer; transition: 0.15s;
-  }
-  .slot-box:hover, .slot-box.selected {
-    border-color: #facc15; transform: scale(1.05); box-shadow: 0 0 16px rgba(250,204,21,0.5);
-  }
 </style>
-
-<!-- ВЕРХНЯЯ НАВИГАЦИЯ ПО ЦЕНТРУ -->
-<div id="fnTopNav" style="position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2800;display:flex;gap:6px;background:rgba(10,16,32,0.85);padding:5px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);font-family:'Segoe UI',sans-serif;">
-  <button class="fn-tab-item active" data-tab="play" onclick="window.openFnPage('play')">ИГРАТЬ</button>
-  <button class="fn-tab-item" data-tab="locker" onclick="window.openFnPage('locker')">ГАРДЕРОБ</button>
-  <button class="fn-tab-item" data-tab="bp" onclick="window.openFnPage('bp')">БОЕВОЙ ПРОПУСК</button>
-  <button class="fn-tab-item" data-tab="quests" onclick="window.openFnPage('quests')">ЗАДАНИЯ</button>
-</div>
-
-<!-- ТОЧНЫЙ СИНИЙ ГАРДЕРОБ КАК НА 5-М СКРИНШОТЕ (СЛЕВА СЛОТЫ И СЕТКА 101 СКИНА, СПРАВА 3D-ТАНК) -->
-<div id="fnLockerScreen" style="display:none;position:fixed;inset:0;z-index:2700;background:linear-gradient(90deg, #03256c 0%, #1d4ed8 46%, rgba(2,132,199,0.12) 72%, rgba(2,132,199,0.05) 100%);font-family:'Segoe UI',sans-serif;color:#fff;padding:74px 36px 28px;">
-  <div style="max-width:1340px;margin:0 auto;display:grid;grid-template-columns:560px 1fr;gap:32px;height:100%;">
-    
-    <!-- Левая колонка как на 5-м скриншоте -->
-    <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
-      <div style="font-size:13px;color:#93c5fd;font-style:italic;font-weight:700;">Мой комплект снаряжения</div>
-      <div style="font-size:34px;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;">БОЕВОЙ ТАНК</div>
-
-      <!-- Сетка слотов снаряжения как на 5-м скриншоте -->
-      <div style="display:flex;gap:10px;margin-bottom:18px;">
-        <div class="slot-box selected" onclick="window.showToast&&window.showToast('Слот: Окрас корпуса (101 скин)')"><span style="font-size:11px;font-weight:900;color:#facc15;">КОРПУС</span><span style="font-size:9px;color:#bae6fd;margin-top:4px;">101 СКИН</span></div>
-        <div class="slot-box" onclick="window.showToast&&window.showToast('Слот: Башня и оптика [V]')"><span style="font-size:11px;font-weight:900;color:#fff;">БАШНЯ</span><span style="font-size:9px;color:#93c5fd;margin-top:4px;">ОПТИКА</span></div>
-        <div class="slot-box" onclick="window.showToast&&window.showToast('Слот: Реактивные гусеницы')"><span style="font-size:11px;font-weight:900;color:#fff;">ТРАКИ</span><span style="font-size:9px;color:#93c5fd;margin-top:4px;">ТУРБО</span></div>
-        <div class="slot-box" onclick="window.showToast&&window.showToast('Слот: Плазменные снаряды')"><span style="font-size:11px;font-weight:900;color:#fff;">СНАРЯДЫ</span><span style="font-size:9px;color:#93c5fd;margin-top:4px;">ПЛАЗМА</span></div>
-      </div>
-
-      <div style="font-size:13px;font-weight:900;color:#bfdbfe;letter-spacing:1px;margin-bottom:8px;">ВЫБЕРИ СКИН ТАНКА (101 ШТ.):</div>
-      <div id="fnSkinsGrid100" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-right:6px;"></div>
-    </div>
-
-    <!-- Правая колонка как на 5-м скриншоте (свободное место под 3D-танк + описание и 2 кнопки снизу) -->
-    <div style="display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:14px;">
-      <div style="max-width:460px;margin-left:auto;text-align:left;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-          <span id="lockerRarityBadge" style="background:#38bdf8;color:#090d16;font-size:11px;font-weight:900;padding:3px 10px;border-radius:4px;">ЗВЁЗДНАЯ СЕРИЯ</span>
-          <span style="font-size:12px;color:#bfdbfe;font-weight:800;">ЭКИПИРОВКА — СТИЛЬ FORTNITE</span>
-        </div>
-        <div id="lockerSkinTitle" style="font-size:38px;font-weight:900;text-transform:uppercase;line-height:1.05;margin-bottom:14px;text-shadow:0 4px 16px rgba(0,0,0,0.7);">БОБРИК</div>
-        <div style="display:flex;gap:12px;">
-          <button onclick="window.saveTankLoadout100()" style="background:#3b82f6;color:#fff;border:none;padding:13px 22px;border-radius:24px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 6px 20px rgba(59,130,246,0.5);">СОХРАНИТЬ КОМПЛЕКТ</button>
-          <button onclick="window.openFnPage('play')" style="background:rgba(30,58,138,0.85);color:#fff;border:1.5px solid #93c5fd;padding:13px 22px;border-radius:24px;font-weight:900;font-size:12px;cursor:pointer;">[ESC] В ЛОББИ</button>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-
-<!-- ОРАНЖЕВЫЙ БОЕВОЙ ПРОПУСК КАК НА 4-М СКРИНШОТЕ -->
-<div id="fnPassScreen" style="display:none;position:fixed;inset:0;z-index:2700;background:linear-gradient(90deg, #b45309 0%, #d97706 45%, rgba(245,158,11,0.12) 75%, rgba(15,23,42,0.1) 100%);font-family:'Segoe UI',sans-serif;color:#fff;padding:74px 36px 24px;flex-direction:column;justify-content:space-between;">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;max-width:1340px;width:100%;margin:0 auto;">
-    <div style="max-width:380px;">
-      <div style="font-size:13px;font-weight:900;color:#fef08a;">СЕЗОН 1: ШКОЛА</div>
-      <div style="font-size:42px;font-weight:900;line-height:1.05;margin:8px 0;text-shadow:0 4px 16px rgba(0,0,0,0.4);">НАГРАДЫ БОЕВОГО ПРОПУСКА</div>
-      <div style="font-size:13px;color:#fef3c7;">Получайте награды первого сезона за боевые звёзды. Нажми на карточку снизу для 3D-осмотра!</div>
-    </div>
-    <div style="width:270px;text-align:right;">
-      <div style="font-size:20px;font-weight:900;margin-bottom:8px;">УР. <span id="bpPassLvl">1</span> • ★ 25</div>
-      <button onclick="window.buyBpLevel()" style="width:100%;background:#fde047;color:#090d16;border:none;padding:13px;border-radius:10px;font-weight:900;font-size:13px;cursor:pointer;margin-bottom:8px;box-shadow:0 6px 18px rgba(0,0,0,0.4);">КУПИТЬ УРОВНИ</button>
-      <button onclick="window.openFnPage('play')" style="width:100%;background:rgba(15,23,42,0.85);color:#fff;border:1.5px solid #fde047;padding:10px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;">[ESC] В ЛОББИ</button>
-    </div>
-  </div>
-  <div id="bpRewardsRow" style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-width:1340px;width:100%;margin:0 auto;"></div>
-</div>
-
 <script>
 (function(){
-  // Гарантированное переключение всех вкладок (ИГРАТЬ / ГАРДЕРОБ / БОЕВОЙ ПРОПУСК / ЗАДАНИЯ)
-  window.openFnPage = function(tab) {
-    document.querySelectorAll('.fn-tab-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    const locker = document.getElementById('fnLockerScreen');
-    const pass = document.getElementById('fnPassScreen');
-    const quests = document.getElementById('fnQuestsScreen');
-    const bottom = document.getElementById('fnBottomLobby');
-
-    if (locker) locker.style.display = tab === 'locker' ? 'block' : 'none';
-    if (pass) pass.style.display = tab === 'bp' ? 'flex' : 'none';
-    if (quests) quests.style.display = tab === 'quests' ? 'block' : 'none';
-    if (bottom) bottom.style.display = tab === 'play' ? 'flex' : 'none';
-  };
-  window.fnOpenTab = window.openFnPage;
-  window.addEventListener('keydown', e => { if (e.code === 'Escape') window.openFnPage('play'); });
-
-  // Сразу строим 3D-карту Школы на фоне лобби при запуске
-  window.addEventListener('load', () => {
-    setTimeout(() => { if (typeof buildGiantBrCity === 'function') buildGiantBrCity(); }, 200);
-  });
-})();
-</script>
-
-
-<script>
-(function(){
-  const BAD_TEXT = ['ПРИНЯТЬ', 'Слежка врагов', 'Детектор врагов', 'приглашает в отряд', 'ОБЩЕНИЕ (1 В СЕТИ)'];
-  function sweepTop() {
-    document.querySelectorAll('div, button, span').forEach(el => {
-      if (el.closest('#fnTopNav, #hudTopRight, #fnBottomLobby, #fnLockerScreen, #fnPassScreen, #fnQuestsScreen')) return;
-      const t = (el.textContent || '').trim();
-      if (t.length < 60 && BAD_TEXT.some(b => t.includes(b))) {
+  const HIDE_LIST = ['ПРИНЯТЬ', 'Слежка врагов', 'Детектор врагов', 'приглашает в отряд', 'ШКАФЧИК (100 СКИНОВ)', '#1 Кибер Штурм'];
+  function cleanScreen() {
+    document.querySelectorAll('div, button, span, section').forEach(el => {
+      if (el.closest('#fnTopNav, #fnPlayDock, #fnLockerScreen, #fnPassScreen, #fnBattleHud')) return;
+      const txt = (el.textContent || '').trim();
+      if (txt.length > 0 && txt.length < 120 && HIDE_LIST.some(bad => txt.includes(bad))) {
         const box = el.closest('div[style*="position:fixed"], div[style*="position: fixed"]') || el;
         box.style.setProperty('display', 'none', 'important');
       }
     });
   }
-  sweepTop();
-  setInterval(sweepTop, 250);
+  window.gameMode = 'lobby';
+  cleanScreen();
+  setInterval(cleanScreen, 250);
 })();
 </script>
 
-</body></html>
-
-
-  <div id="bpRewardsRow" style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;max-width:1000px;"></div>
+</body></html><div id="fnPassScreen" style="display:none;position:fixed;inset:0;z-index:1380;background:radial-gradient(circle at 55% 45%,#f59e0b 0%,#b45309 48%,#451a03 100%);font-family:sans-serif;color:#fff;padding:74px 30px 24px;flex-direction:column;justify-content:space-between;">
+  <div style="max-width:1200px;width:100%;margin:0 auto;display:flex;justify-content:space-between;">
+    <div>
+      <span style="background:rgba(0,0,0,0.45);padding:4px 12px;border-radius:16px;font-size:11px;font-weight:900;color:#fef08a;">⭐ СЕЗОН 1: ТАНКОВАЯ БУРЯ</span>
+      <h2 style="font-size:36px;font-weight:900;line-height:1.05;margin:8px 0;">НАГРАДЫ<br>БОЕВОГО ПРОПУСКА</h2>
+      <div style="font-size:13px;color:#fef3c7;">Получайте награды сезона за звёзды и победы!</div>
+    </div>
+    <div style="text-align:right;width:260px;">
+      <div style="font-size:18px;font-weight:900;margin-bottom:8px;">👑 УР. <span id="bpPassLvl">1</span> &nbsp; <span style="color:#fef08a;">★ <span id="bpStarsVal">25</span></span></div>
+      <button onclick="window.buyBpLevel()" style="width:100%;background:#fde047;color:#090d16;border:none;padding:11px;border-radius:10px;font-weight:900;cursor:pointer;margin-bottom:6px;">КУПИТЬ УРОВЕНЬ (200 🪙)</button>
+      <button onclick="window.claimAllBpRewards()" style="width:100%;background:#0284c7;color:#fff;border:1px solid #7dd3fc;padding:8px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;">🎁 ЗАБРАТЬ НАГРАДЫ</button>
+    </div>
+  </div>
+  <div style="max-width:1200px;width:100%;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
+    <div onclick="window.claimBpCard(1,'Скин: Неоновый Титан')" style="background:#1e3a8a;border:2px solid #fef08a;border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><div style="font-size:38px;">🛡️</div><b>СКИН ТИТАН</b><div style="font-size:10px;color:#fde047;">УР. 1</div></div>
+    <div onclick="window.claimBpCard(2,'Плазменный след')" style="background:#581c87;border:2px solid #d8b4fe;border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><div style="font-size:38px;">☄️</div><b>ПЛАЗМА-СЛЕД</b><div style="font-size:10px;color:#e9d5ff;">УР. 2</div></div>
+    <div onclick="window.claimBpCard(3,'+500 Монет')" style="background:#115e59;border:2px solid #5eead4;border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><div style="font-size:38px;">🪙</div><b>+500 МОНЕТ</b><div style="font-size:10px;color:#99f6e4;">УР. 3</div></div>
+    <div onclick="window.claimBpCard(4,'Дельтаплан Орёл')" style="background:#78350f;border:2px solid #fcd34d;border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><div style="font-size:38px;">🪂</div><b>ДЕЛЬТАПЛАН</b><div style="font-size:10px;color:#fde68a;">УР. 4</div></div>
+    <div onclick="window.claimBpCard(5,'Золотой Король')" style="background:#881337;border:2px solid #fda4af;border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><div style="font-size:38px;">👑</div><b>ЗОЛОТОЙ КОРОЛЬ</b><div style="font-size:10px;color:#fecdd3;">УР. 5</div></div>
+  </div>
 </div>
-
-
 <script>
 (function(){
-  window.toggleSocialBox=()=>{const e=document.getElementById('socialPopup');if(e)e.style.display=e.style.display==='none'?'block':'none';};
-  window.toggleMainMenuBox=()=>{const e=document.getElementById('mainMenuPopup');if(e)e.style.display=e.style.display==='none'?'flex':'none';};
-  window.fnOpenTab=t=>{document.querySelectorAll('.fn-nav-pill').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.getElementById('fnLockerScreen').style.display=t==='locker'?'block':'none';document.getElementById('fnPassScreen').style.display=t==='bp'?'flex':'none';document.getElementById('fnQuestsScreen').style.display=t==='quests'?'block':'none';document.getElementById('fnBottomLobby').style.display=t==='play'?'flex':'none';if(t==='quests'){const c=document.getElementById('schoolMapCvs'),x=c.getContext('2d');x.fillStyle='#0284c7';x.fillRect(0,0,250,250);x.fillStyle='#4d7c0f';x.fillRect(20,20,210,210);x.fillStyle='#facc15';x.font='bold 10px sans-serif';x.fillText('ГЛАВНАЯ ШКОЛА',75,105);x.fillText('СТАДИОН',155,120);x.fillText('ШКОЛЬНЫЙ ДВОР',75,165);}};
-  window.addEventListener('keydown',e=>{if(e.code==='Escape')window.fnOpenTab('play');});
-  window.launchSchoolBattle=()=>{const m=document.getElementById('schoolModeSel').value;window.fnOpenTab('play');document.getElementById('fnBottomLobby').style.display='none';if(m==='story'&&window.startStoryMode)window.startStoryMode();else{window.gameMode='br';if(window.initBattleRoyale)window.initBattleRoyale();if(m==='sniper')setTimeout(()=>{if(window.toggleSniper)window.toggleSniper();},500);}};
-
-  const BP=[{l:1,n:'НЕОНОВЫЙ ТИТАН',c:0x38bdf8},{l:2,n:'КИБЕР-ПРИЗРАК',c:0xa855f7},{l:3,n:'ОГНЕННЫЙ МОЛОТ',c:0xf97316},{l:4,n:'ИЗУМРУДНЫЙ СТРАЖ',c:0x22c55e},{l:5,n:'ЗОЛОТОЙ КОРОЛЬ',c:0xfacc15}];
-  const bpR=document.getElementById('bpRewardsRow');if(bpR)bpR.innerHTML=BP.map(i=>`<div onclick="window._selectedTankColor=${i.c};" style="background:rgba(15,23,42,0.92);border:2px solid #fde047;border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><b style="color:#fde047;font-size:11px;">УР. ${i.l}</b><div style="font-size:12px;font-weight:900;margin-top:4px;">${i.n}</div></div>`).join('');
-
-  const QL={school:[{t:'Уничтожь 5 врагов у Главной Школы',x:'20Т.'},{t:'Займи Спорт-стадион',x:'20Т.'}],weekly:[{t:'Нанеси 1500 урона со снайперки [V]',x:'20Т.'}],daily:[{t:'Сыграй 2 матча в Сезоне 1: Школа',x:'15Т.'}]};
-  window.selQ=(k,el)=>{document.querySelectorAll('.q-cat').forEach(x=>{x.style.background='rgba(15,23,42,0.8)';x.style.color='#fff';});if(el){el.style.background='#fff';el.style.color='#090d16';}const b=document.getElementById('qTasksList');if(b)b.innerHTML=(QL[k]||QL.school).map(q=>`<div style="background:rgba(30,58,138,0.7);border:1.5px solid #38bdf8;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;"><b>${q.t}</b><span style="background:#1d4ed8;padding:6px 12px;border-radius:8px;font-weight:900;">XP ${q.x}</span></div>`).join('');};window.selQ('school');
-
-  let podG=null,podT=null;
-  function smoothLoop(){
-    requestAnimationFrame(smoothLoop);
-    const inLob=!window.gameMode||window.gameMode==='lobby';
-    ['hudTopLeft','hudTopRight','fnTopNav'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=inLob?'flex':'none';});
-    if(!inLob){if(podG)podG.visible=false;return;}
-    if(!podG&&typeof scene!=='undefined'){
-      podG=new THREE.Group();
-      const b=new THREE.Mesh(new THREE.CylinderGeometry(8,9,0.7,32),new THREE.MeshStandardMaterial({color:0x0f172a,metalness:0.8}));b.position.y=0.35;
-      const r=new THREE.Mesh(new THREE.TorusGeometry(8.2,0.16,12,48),new THREE.MeshBasicMaterial({color:0x38bdf8}));r.rotation.x=Math.PI/2;r.position.y=0.75;
-      podT=typeof createEnemyTank3D==='function'?createEnemyTank3D(window._selectedTankColor||0xb45309):new THREE.Group();
-      podT.scale.set(1.5,1.5,1.5);podT.position.y=0.75;podG.add(b,r,podT);podGroup=podG;podG.position.set(0,0,-40);scene.add(podG);
-    }
-    if(podG&&podT&&typeof camera!=='undefined'){
-      podG.visible=true;podT.rotation.y+=0.008;
-      const col=window._selectedTankColor||0xb45309;
-      podT.traverse(ch=>{if(ch.isMesh&&ch.material&&ch.material.color&&ch.geometry&&ch.geometry.type==='BoxGeometry')ch.material.color.setHex(col);});
-      const rs=document.getElementById('fnLockerScreen').style.display==='block'||document.getElementById('fnPassScreen').style.display==='flex';
-      camera.position.set(rs?-7:0,7.5,-18);camera.lookAt(rs?-4:0,4.5,-60);
-    }
-  }
-  smoothLoop();
+  const SKINS=[{name:'НЕОНОВЫЙ ТИТАН',color:0x38bdf8,emoji:'🛡️'},{name:'ЗОЛОТОЙ КОРОЛЬ',color:0xfacc15,emoji:'👑'},{name:'КИБЕР-ФАНТОМ',color:0xa855f7,emoji:'👾'},{name:'КРАСНЫЙ БАРОН',color:0xef4444,emoji:'🔥'}];
+  let si=Number(localStorage.getItem('fn_si')||0),lvl=Number(localStorage.getItem('fn_bpl')||1),st=Number(localStorage.getItem('fn_bps')||25);
+  window.cycleLockerSlot=s=>{if(s==='skin'){si=(si+1)%SKINS.length;const k=SKINS[si];document.getElementById('lockerSkinTitle').textContent=k.name;document.getElementById('lockerTankEmoji').textContent=k.emoji;window._selectedTankColor=k.color;}if(window.playSfx)window.playSfx('hit');};
+  window.saveTankLoadout=()=>{localStorage.setItem('fn_si',si);if(window.playSfx)window.playSfx('loot');if(window.showToast)window.showToast('✅ КОМПЛЕКТ СОХРАНЁН!');};
+  const sync=()=>{document.getElementById('bpPassLvl').textContent=lvl;document.getElementById('bpStarsVal').textContent=st;};sync();
+  window.buyBpLevel=()=>{lvl=Math.min(10,lvl+1);st+=15;localStorage.setItem('fn_bpl',lvl);localStorage.setItem('fn_bps',st);sync();if(window.playSfx)window.playSfx('loot');if(window.showToast)window.showToast('⭐ УРОВЕНЬ: '+lvl);};
+  window.claimBpCard=(r,n)=>{if(window.showToast)window.showToast(lvl<r?'🔒 Нужен '+r+' уровень!':'🎁 ПОЛУЧЕНО: '+n);};
+  window.claimAllBpRewards=()=>{if(window.showToast)window.showToast('🎁 ВСЕ НАГРАДЫ ЗАБРАНЫ!');};
+  window.fnSwitchTab=(t,b)=>{document.querySelectorAll('.fn-tab-btn').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');document.getElementById('fnLockerScreen').style.display=t==='locker'?'block':'none';document.getElementById('fnPassScreen').style.display=t==='bp'?'flex':'none';document.getElementById('fnPlayDock').style.display=t==='play'?'flex':'none';if(t==='quests'&&window.showToast)window.showToast('📋 Задание дня: Уничтожь 5 танков (+500 монет)');};
 })();
 </script>
+
