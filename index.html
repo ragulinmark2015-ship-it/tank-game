@@ -5525,6 +5525,59 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 })();
 </script>
 
+
+<script>
+(function(){
+  let lobbyBgTex = null;
+
+  // Создаём красивую процедурную текстуру Школы на закате как запасную
+  function makeSchoolTex() {
+    const c = document.createElement('canvas'); c.width = 1280; c.height = 720;
+    const x = c.getContext('2d');
+    const sky = x.createLinearGradient(0, 0, 0, 720);
+    sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.5, '#38bdf8'); sky.addColorStop(0.74, '#fde047'); sky.addColorStop(1, '#15803d');
+    x.fillStyle = sky; x.fillRect(0, 0, 1280, 720);
+    x.fillStyle = '#4d7c0f'; x.beginPath(); x.arc(300, 620, 350, Math.PI, 0); x.fill();
+    x.fillStyle = '#3f6212'; x.beginPath(); x.arc(980, 640, 390, Math.PI, 0); x.fill();
+    x.fillStyle = '#65a30d'; x.fillRect(0, 485, 1280, 235);
+    // Здание Школы
+    x.fillStyle = '#9a3412'; x.fillRect(210, 320, 270, 165);
+    x.fillStyle = '#0284c7'; x.beginPath(); x.moveTo(190, 320); x.lineTo(345, 240); x.lineTo(500, 320); x.fill();
+    x.fillStyle = '#fef08a'; x.beginPath(); x.arc(345, 365, 22, 0, Math.PI*2); x.fill();
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  // Пробуем загрузить твой файл lobby_bg.jpg из папки проекта, если нет — берём арт Школы
+  const img = new Image();
+  img.onload = () => {
+    const tex = new THREE.Texture(img);
+    tex.needsUpdate = true;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    lobbyBgTex = tex;
+  };
+  img.onerror = () => {
+    lobbyBgTex = makeSchoolTex();
+  };
+  img.src = './lobby_bg.jpg?v=' + Date.now();
+
+  // На каждом кадре в лобби принудительно держим эту картинку в scene.background (никакого серого цвета!)
+  function lockLobbyBg() {
+    requestAnimationFrame(lockLobbyBg);
+    const inLobby = !window.gameMode || window.gameMode === 'lobby';
+    if (inLobby && typeof scene !== 'undefined') {
+      if (!lobbyBgTex && typeof THREE !== 'undefined') lobbyBgTex = makeSchoolTex();
+      if (lobbyBgTex) {
+        scene.background = lobbyBgTex;
+        scene.fog = null;
+      }
+    }
+  }
+  lockLobbyBg();
+})();
+</script>
+
 </body></html>
     <div style="text-align:right;width:260px;">
       <div style="font-size:18px;font-weight:900;margin-bottom:8px;">👑 УР. <span id="bpPassLvl">1</span> &nbsp; <span style="color:#fef08a;">★ <span id="bpStarsVal">25</span></span></div>
