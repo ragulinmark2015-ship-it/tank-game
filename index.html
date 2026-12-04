@@ -148,6 +148,90 @@
 <meta name="theme-color" content="#0284c7">
 </head>
 <body>
+
+<canvas id="menuWallpaperCvs" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:1190;pointer-events:none;transition:opacity 0.5s;"></canvas>
+<script>
+(function(){
+  const c = document.getElementById('menuWallpaperCvs');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  function drawWallpaper() {
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    const w = c.width, h = c.height;
+
+    // 1. Эпичное закатно-неоновое небо (в стиле Fortnite / FC Mobile)
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#090d24');
+    sky.addColorStop(0.45, '#1e3a8a');
+    sky.addColorStop(0.75, '#0284c7');
+    sky.addColorStop(1, '#0f172a');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Свечение солнца / луны на горизонте и лучи
+    const glow = ctx.createRadialGradient(w * 0.5, h * 0.58, 10, w * 0.5, h * 0.58, w * 0.45);
+    glow.addColorStop(0, 'rgba(250, 204, 21, 0.55)');
+    glow.addColorStop(0.4, 'rgba(56, 189, 248, 0.22)');
+    glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    // 3. Силуэты небоскрёбов и пирамид на горизонте
+    ctx.fillStyle = 'rgba(9, 13, 28, 0.82)';
+    for (let x = 0; x < w; x += 55) {
+      const bh = 70 + ((x * 17) % 130);
+      ctx.fillRect(x, h * 0.72 - bh, 48, bh);
+      // Светящиеся окна
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+      for (let wy = h * 0.72 - bh + 12; wy < h * 0.72 - 10; wy += 16) {
+        ctx.fillRect(x + 10, wy, 8, 8);
+        ctx.fillRect(x + 28, wy, 8, 8);
+      }
+      ctx.fillStyle = 'rgba(9, 13, 28, 0.82)';
+    }
+
+    // 4. Неоновая сетка земли в перспективе
+    ctx.fillStyle = '#070b19';
+    ctx.fillRect(0, h * 0.72, w, h * 0.28);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.lineWidth = 1.5;
+    for (let i = -10; i <= 10; i++) {
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5 + i * 45, h * 0.72);
+      ctx.lineTo(w * 0.5 + i * 190, h);
+      ctx.stroke();
+    }
+
+    // 5. Крупный силуэт боевого танка по центру экрана
+    const tx = w * 0.5, ty = h * 0.76;
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 3;
+    // Гусеницы и корпус
+    ctx.beginPath();
+    ctx.roundRect(tx - 110, ty - 28, 220, 46, 18);
+    ctx.fill(); ctx.stroke();
+    // Башня и дуло
+    ctx.beginPath();
+    ctx.roundRect(tx - 58, ty - 64, 116, 38, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(tx + 54, ty - 50, 95, 12);
+  }
+
+  drawWallpaper();
+  window.addEventListener('resize', drawWallpaper);
+
+  // Показываем обои только в главном меню/лобби и убираем во время боя
+  setInterval(() => {
+    const lob = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay') || document.getElementById('startScreen');
+    const inMenu = !window.gameMode || window.gameMode === 'lobby' || (lob && lob.style.display !== 'none');
+    c.style.opacity = inMenu ? '0.88' : '0';
+  }, 250);
+})();
+</script>
+
 <div id="rkHud" style="position:fixed;top:14px;left:165px;z-index:1280;background:#0c1938;border:1.5px solid #facc15;border-radius:8px;padding:4px 10px;color:#fff;font-size:11px;font-weight:900;">🎖️ <span id="rkN">Новобранец</span> (<span id="rkP">0</span> RP)</div><div id="pkBar" style="display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:1400;background:#0f172a;border:2px solid #38bdf8;border-radius:10px;padding:8px;color:#fff;font-size:11px;text-align:center;"><b style="color:#facc15;">ВЫБЕРИ ПЕРК [1/2/3]:</b><div style="display:flex;gap:6px;margin-top:5px;"><button onclick="window.setPk('vamp')" style="background:#991b1b;color:#fff;border:none;padding:5px 8px;border-radius:6px;">[1] 🧛 Вампир</button><button onclick="window.setPk('twin')" style="background:#0369a1;color:#fff;border:none;padding:5px 8px;border-radius:6px;">[2] 🔫 2 Ствола</button><button onclick="window.setPk('spd')" style="background:#15803d;color:#fff;border:none;padding:5px 8px;border-radius:6px;">[3] ⚡ Турбо</button></div></div>
 
 <script>
