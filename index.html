@@ -5025,4 +5025,272 @@ setInterval(()=>{
 })();
 </script>
 
+
+<script>
+(function(){
+  let trafficCars = [], trafficLights = [], snowPoints = null;
+  let lightTimer = 0, lightPhase = 'green'; // 'green' | 'yellow' | 'red'
+
+  function initWinterTrafficAndSnow() {
+    if (typeof scene === 'undefined' || typeof THREE === 'undefined' || snowPoints) return;
+
+    // 1. Лёгкий 60 FPS снегопад (650 снежинок в воздухе)
+    const count = 650;
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 900;
+      pos[i * 3 + 1] = Math.random() * 140;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 900;
+    }
+    const snowGeo = new THREE.BufferGeometry();
+    snowGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const snowMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.4, transparent: true, opacity: 0.85 });
+    snowPoints = new THREE.Points(snowGeo, snowMat);
+    snowPoints.frustumCulled = false;
+    scene.add(snowPoints);
+
+    // 2. Интерактивные светофоры на перекрёстках у Школы (Красный / Жёлтый / Зелёный)
+    const poleMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+    const boxMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+    [[-26, -26], [26, 26], [-26, 26], [26, -26]].forEach(([lx, lz]) => {
+      const grp = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 13, 8), poleMat); pole.position.y = 6.5;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(1.8, 5.2, 1.8), boxMat); head.position.y = 11.2;
+      const rLamp = new THREE.Mesh(new THREE.CircleGeometry(0.6, 12), new THREE.MeshBasicMaterial({ color: 0x450a0a })); rLamp.position.set(0, 12.7, 0.95);
+      const yLamp = new THREE.Mesh(new THREE.CircleGeometry(0.6, 12), new THREE.MeshBasicMaterial({ color: 0x422006 })); yLamp.position.set(0, 11.2, 0.95);
+      const gLamp = new THREE.Mesh(new THREE.CircleGeometry(0.6, 12), new THREE.MeshBasicMaterial({ color: 0x22c55e })); gLamp.position.set(0, 9.7, 0.95);
+      grp.add(pole, head, rLamp, yLamp, gLamp);
+      grp.position.set(lx, 0, lz);
+      scene.add(grp);
+      trafficLights.push({ rLamp, yLamp, gLamp });
+    });
+
+    // 3. Едущие 3D-машины по проспектам и рейсовый школьный автобус с остановкой у павильона
+    const carColors = [0xef4444, 0x3b82f6, 0xe2e8f0, 0x10b981, 0xa855f7, 0xf97316];
+    for (let i = 0; i < 8; i++) {
+      const mesh = typeof window.createCar3DModel === 'function' ? window.createCar3DModel(carColors[i % carColors.length]) : new THREE.Group();
+      const axis = i < 4 ? 'z' : 'x';
+      const dir = i % 2 === 0 ? 1 : -1;
+      const lane = dir > 0 ? 10 : -10;
+      const startPos = -450 + i * 115;
+      mesh.position.set(axis === 'z' ? lane : startPos, 0, axis === 'z' ? startPos : lane);
+      mesh.rotation.y = axis === 'z' ? (dir > 0 ? 0 : Math.PI) : (dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+      scene.add(mesh);
+      trafficCars.push({ mesh, axis, dir, lane, speed: 38 + (i % 3) * 6, isBus: false, stopTimer: 0, didStop: false });
+    }
+
+    // Рейсовый автобус, который останавливается на остановке у школы (x = -65, z = -12)
+    const busMesh = typeof window.createBus3DModel === 'function' ? window.createBus3DModel() : new THREE.Group();
+    busMesh.position.set(-380, 0, -12);
+    busMesh.rotation.y = Math.PI / 2;
+    scene.add(busMesh);
+    trafficCars.push({ mesh: busMesh, axis: 'x', dir: 1, lane: -12, speed: 30, isBus: true, stopTimer: 0, didStop: false });
+  }
+
+  let lastTs = performance.now();
+  function updateCityLife() {
+    requestAnimationFrame(updateCityLife);
+    const now = performance.now();
+    const dt = Math.min((now - lastTs) / 1000, 0.05);
+    lastTs = now;
+
+    if (window.gameMode === 'lobby') return;
+    initWinterTrafficAndSnow();
+
+    // Анимация падающего снега
+    if (snowPoints) {
+      const arr = snowPoints.geometry.attributes.position.array;
+      for (let i = 0; i < arr.length; i += 3) {
+        arr[i + 1] -= 18 * dt;
+        arr[i] += Math.sin(now * 0.001 + i) * 3 * dt;
+        if (arr[i + 1] < 0) arr[i + 1] = 140;
+      }
+      snowPoints.geometry.attributes.position.needsUpdate = true;
+    }
+
+    // Переключение светофора: Зелёный (7с) -> Жёлтый (2.5с) -> Красный (6с)
+    lightTimer += dt;
+    let nextPhase = 'green';
+    const cycle = lightTimer % 15.5;
+    if (cycle < 7) nextPhase = 'green';
+    else if (cycle < 9.5) nextPhase = 'yellow';
+    else nextPhase = 'red';
+
+    if (nextPhase !== lightPhase) {
+      lightPhase = nextPhase;
+      trafficLights.forEach(tl => {
+        tl.rLamp.material.color.setHex(lightPhase === 'red' ? 0xef4444 : 0x450a0a);
+        tl.yLamp.material.color.setHex(lightPhase === 'yellow' ? 0xfacc15 : 0x422006);
+        tl.gLamp.material.color.setHex(lightPhase === 'green' ? 0x22c55e : 0x052e16);
+      });
+    }
+
+    // Движение машин, остановка на красный/жёлтый у перекрёстка и остановка автобуса у павильона
+    for (let i = 0; i < trafficCars.length; i++) {
+      const c = trafficCars[i];
+      let curSpd = c.speed;
+
+      // Остановка автобуса возле павильона школы (x ≈ -65)
+      if (c.isBus) {
+        if (c.stopTimer > 0) {
+          c.stopTimer -= dt;
+          curSpd = 0;
+        } else if (!c.didStop && Math.abs(c.mesh.position.x - (-65)) < 4) {
+          c.stopTimer = 4.0;
+          c.didStop = true;
+          curSpd = 0;
+          if (typeof window.showToast === 'function' && window._freeCamMapMode) {
+            window.showToast('🚌 Рейсовый автобус остановился на остановке у Школы!');
+          }
+        }
+      }
+
+      // Проверка светофора перед перекрёстком (координата ±34)
+      const coord = c.axis === 'z' ? c.mesh.position.z : c.mesh.position.x;
+      const distToStopLine = c.dir > 0 ? (-34 - coord) : (coord - 34);
+      const mustStopSignal = (c.axis === 'z' && (lightPhase === 'red' || lightPhase === 'yellow')) ||
+                             (c.axis === 'x' && lightPhase === 'green'); // перпендикулярный поток ждёт!
+      if (mustStopSignal && distToStopLine > 0 && distToStopLine < 26) {
+        curSpd = 0;
+      }
+
+      // Дистанция до впереди едущей машины (чтобы не врезались друг в друга)
+      for (let j = 0; j < trafficCars.length; j++) {
+        if (i === j) continue;
+        const other = trafficCars[j];
+        if (other.axis === c.axis && other.dir === c.dir) {
+          const d = (other.axis === 'z' ? other.mesh.position.z - c.mesh.position.z : other.mesh.position.x - c.mesh.position.x) * c.dir;
+          if (d > 0 && d < 24) { curSpd = 0; break; }
+        }
+      }
+
+      if (c.axis === 'z') {
+        c.mesh.position.z += c.dir * curSpd * dt;
+        if (c.mesh.position.z > 550) { c.mesh.position.z = -550; c.didStop = false; }
+        if (c.mesh.position.z < -550) { c.mesh.position.z = 550; c.didStop = false; }
+      } else {
+        c.mesh.position.x += c.dir * curSpd * dt;
+        if (c.mesh.position.x > 550) { c.mesh.position.x = -550; c.didStop = false; }
+        if (c.mesh.position.x < -550) { c.mesh.position.x = 550; c.didStop = false; }
+      }
+    }
+  }
+  updateCityLife();
+})();
+</script>
+
+
+<!-- ПАНЕЛЬ ВЫБОРА ЗИМНИХ ШАПОК И ШАРФОВ ДЛЯ ТАНКА -->
+<div id="winterTankDripBar" style="position:fixed;bottom:18px;left:18px;z-index:96000;background:rgba(15,23,42,0.92);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 14px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.7);">
+  <div style="font-weight:900;color:#38bdf8;letter-spacing:0.6px;">ЗИМНИЙ ОБРАЗ ТАНКА (ШАПКА И ШАРФ)</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button onclick="window.setTankHat('santa')" style="background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-weight:800;cursor:pointer;">Шапка Санты</button>
+    <button onclick="window.setTankHat('ushanka')" style="background:#78350f;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-weight:800;cursor:pointer;">Ушанка</button>
+    <button onclick="window.setTankHat('beanie')" style="background:#0284c7;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-weight:800;cursor:pointer;">Бини</button>
+    <button onclick="window.setTankHat('none')" style="background:#334155;color:#cbd5e1;border:none;padding:6px 10px;border-radius:7px;font-weight:800;cursor:pointer;">Без шапки</button>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button onclick="window.setTankScarf('red')" style="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-weight:800;cursor:pointer;">Красный шарф</button>
+    <button onclick="window.setTankScarf('blue')" style="background:#2563eb;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-weight:800;cursor:pointer;">Синий шарф</button>
+    <button onclick="window.setTankScarf('gold')" style="background:#eab308;color:#090d16;border:none;padding:6px 10px;border-radius:7px;font-weight:800;cursor:pointer;">Золотой шарф</button>
+    <button onclick="window.setTankScarf('none')" style="background:#334155;color:#cbd5e1;border:none;padding:6px 10px;border-radius:7px;font-weight:800;cursor:pointer;">Без шарфа</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  let curHat = localStorage.getItem('fn_tank_hat') || 'santa';
+  let curScarf = localStorage.getItem('fn_tank_scarf') || 'red';
+
+  function buildWinterAccessoriesGroup(hatType, scarfType) {
+    const grp = new THREE.Group();
+    grp.userData.isWinterDrip = true;
+
+    // 1. Шапки на башню танка
+    if (hatType === 'santa') {
+      const redMat = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
+      const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const brim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.24, 10, 24), whiteMat);
+      brim.rotation.x = Math.PI / 2; brim.position.set(0, 2.55, -0.15);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.8, 16), redMat);
+      cone.position.set(-0.15, 3.35, -0.25); cone.rotation.z = 0.28;
+      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), whiteMat);
+      pom.position.set(-0.55, 4.15, -0.25);
+      grp.add(brim, cone, pom);
+    } else if (hatType === 'ushanka') {
+      const furMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+      const topCap = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.95, 1.8), furMat);
+      topCap.position.set(0, 2.9, -0.15);
+      const earL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.1, 1.1), furMat);
+      earL.position.set(-0.95, 2.55, -0.15);
+      const earR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.1, 1.1), furMat);
+      earR.position.set(0.95, 2.55, -0.15);
+      const badge = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      badge.position.set(0, 2.95, 0.78);
+      grp.add(topCap, earL, earR, badge);
+    } else if (hatType === 'beanie') {
+      const knitMat = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
+      const stripeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), knitMat);
+      dome.position.set(0, 2.55, -0.15);
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 0.98, 0.35, 16), stripeMat);
+      cuff.position.set(0, 2.65, -0.15);
+      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), stripeMat);
+      pom.position.set(0, 3.55, -0.15);
+      grp.add(dome, cuff, pom);
+    }
+
+    // 2. Вязаный шарф вокруг основания башни с развевающимися концами сзади
+    if (scarfType !== 'none') {
+      const c1 = scarfType === 'red' ? 0xef4444 : (scarfType === 'blue' ? 0x2563eb : 0xeab308);
+      const c2 = 0xffffff;
+      const m1 = new THREE.MeshLambertMaterial({ color: c1 });
+      const m2 = new THREE.MeshBasicMaterial({ color: c2 });
+
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.24, 10, 24), m1);
+      collar.rotation.x = Math.PI / 2; collar.position.set(0, 1.72, -0.15);
+      const tail1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 1.8), m1);
+      tail1.position.set(-0.55, 1.55, -1.75); tail1.rotation.x = 0.22;
+      const tailStripe = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.16, 0.35), m2);
+      tailStripe.position.set(-0.55, 1.45, -2.25); tailStripe.rotation.x = 0.22;
+      grp.add(collar, tail1, tailStripe);
+    }
+
+    return grp;
+  }
+
+  function applyDripToTank(tankObj) {
+    if (!tankObj || typeof THREE === 'undefined') return;
+    for (let i = tankObj.children.length - 1; i >= 0; i--) {
+      if (tankObj.children[i].userData && tankObj.children[i].userData.isWinterDrip) {
+        tankObj.remove(tankObj.children[i]);
+      }
+    }
+    const drip = buildWinterAccessoriesGroup(curHat, curScarf);
+    tankObj.add(drip);
+  }
+
+  window.setTankHat = function(h) {
+    curHat = h; localStorage.setItem('fn_tank_hat', h);
+    if (typeof window.showToast === 'function') window.showToast('Шапка танка обновлена!');
+  };
+  window.setTankScarf = function(sc) {
+    curScarf = sc; localStorage.setItem('fn_tank_scarf', sc);
+    if (typeof window.showToast === 'function') window.showToast('Шарф танка обновлён!');
+  };
+
+  // Регулярно синхронизируем шапку и шарф на танке игрока (в меню и в бою)
+  setInterval(() => {
+    if (typeof tankMeshes !== 'undefined' && typeof myId !== 'undefined' && tankMeshes[myId]) {
+      applyDripToTank(tankMeshes[myId]);
+    }
+    if (typeof scene !== 'undefined') {
+      scene.traverse(obj => {
+        if (obj.userData && obj.userData.isLobbyHeroTank) applyDripToTank(obj);
+      });
+    }
+  }, 400);
+})();
+</script>
+
 </body></html>
