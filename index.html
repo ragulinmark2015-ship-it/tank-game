@@ -5648,4 +5648,74 @@ setInterval(()=>{
 })();
 </script>
 
+
+<script>
+(function(){
+  // Полный список твёрдых препятствий (стены домов, школа, заборы стадиона, трибуны, автобусы)
+  const SOLID_BOXES = [
+    // Школа №1 (главный корпус и 2 крыла)
+    { x: 0, z: -180, hw: 73, hd: 29 },
+    { x: -54, z: -140, hw: 19, hd: 25 },
+    { x: 54, z: -140, hw: 19, hd: 25 },
+    // Трибуны стадиона
+    { x: 392, z: -130, hw: 13, hd: 99 },
+    // Высокие заборы вокруг футбольного поля (оставлен открытый проход с запада z: -144..-116)
+    { x: 295, z: -240, hw: 75, hd: 2 },
+    { x: 295, z: -20,  hw: 75, hd: 2 },
+    { x: 369, z: -130, hw: 2,  hd: 110 },
+    { x: 221, z: -192, hw: 2,  hd: 48 },
+    { x: 221, z: -68,  hw: 2,  hd: 48 },
+    // Заборы баскетбольной площадки и школы
+    { x: 145, z: -202, hw: 44, hd: 2 },
+    { x: 145, z: -78,  hw: 44, hd: 2 },
+    { x: 188, z: -140, hw: 2,  hd: 62 },
+    { x: -123, z: -24, hw: 102, hd: 2 },
+    { x: 118,  z: -24, hw: 97,  hd: 2 },
+    // Парковка автобусов и машин
+    { x: -180, z: -190, hw: 13, hd: 6 },
+    { x: -180, z: -166, hw: 13, hd: 6 },
+    { x: -180, z: -142, hw: 13, hd: 6 },
+    // Все 5-этажные красные и жёлтые дома
+    { x: -230, z: 145,  hw: 40, hd: 17 },
+    { x: -370, z: 220,  hw: 17, hd: 40 },
+    { x: -230, z: 320,  hw: 40, hd: 17 },
+    { x: 230,  z: 145,  hw: 40, hd: 17 },
+    { x: 370,  z: 220,  hw: 17, hd: 40 },
+    { x: 230,  z: 320,  hw: 40, hd: 17 },
+    { x: -320, z: -130, hw: 17, hd: 40 },
+    { x: -240, z: -295, hw: 40, hd: 17 },
+    { x: 0,    z: -315, hw: 40, hd: 17 },
+    { x: 240,  z: -295, hw: 40, hd: 17 },
+    { x: 465,  z: -130, hw: 17, hd: 40 }
+  ];
+
+  function enforceTankCollisions() {
+    requestAnimationFrame(enforceTankCollisions);
+    if (!window.gameMode || window.gameMode === 'lobby' || window._freeCamMapMode) return;
+    if (window._skyAlt && window._skyAlt > 4) return; // в полёте с автобуса не тормозим
+
+    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+    if (!me) return;
+
+    const tankR = 3.2; // радиус корпуса танка
+    for (let i = 0; i < SOLID_BOXES.length; i++) {
+      const b = SOLID_BOXES[i];
+      const dx = me.x - b.x;
+      const dz = me.z - b.z;
+      const ox = (b.hw + tankR) - Math.abs(dx);
+      const oz = (b.hd + tankR) - Math.abs(dz);
+
+      if (ox > 0 && oz > 0) {
+        if (ox < oz) {
+          me.x += dx >= 0 ? ox : -ox;
+        } else {
+          me.z += dz >= 0 ? oz : -oz;
+        }
+      }
+    }
+  }
+  enforceTankCollisions();
+})();
+</script>
+
 </body></html>
