@@ -1275,6 +1275,81 @@ function buildGiantBrCity() {
   if (typeof window.triggerSchoolBellAndKids === 'function') setTimeout(() => window.triggerSchoolBellAndKids(), 1000);
 }
 
+
+  // --- НАСТОЯЩИЕ 3D-ВОРОТА НА ФУТБОЛЬНОМ ПОЛЕ (x=295, z=-235 и z=-25) ---
+  const gPostMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const gNetMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, wireframe: true, transparent: true, opacity: 0.65 });
+  [-235, -25].forEach(gz => {
+    const dir = gz < -130 ? 1 : -1;
+    const goal = new THREE.Group();
+
+    // Передние стойки и перекладина
+    const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 11, 12), gPostMat); p1.position.set(-15, 5.5, 0);
+    const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 11, 12), gPostMat); p2.position.set(15, 5.5, 0);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 31.3, 12), gPostMat); top.rotation.z = Math.PI/2; top.position.set(0, 11, 0);
+
+    // Задние штанги и верхняя перекладина каркаса
+    const bp1 = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 11, 10), gPostMat); bp1.position.set(-15, 5.5, -dir * 7);
+    const bp2 = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 11, 10), gPostMat); bp2.position.set(15, 5.5, -dir * 7);
+    const bTop = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 30.8, 10), gPostMat); bTop.rotation.z = Math.PI/2; bTop.position.set(0, 11, -dir * 7);
+
+    // Объёмная сетка ворот (задняя, верхняя и боковые стенки)
+    const net = new THREE.Mesh(new THREE.BoxGeometry(30, 11, 7, 14, 6, 4), gNetMat);
+    net.position.set(0, 5.5, -dir * 3.5);
+
+    goal.add(p1, p2, top, bp1, bp2, bTop, net);
+    goal.position.set(295, 0, gz);
+    scene.add(goal); mapMeshes.push(goal);
+  });
+
+  // --- РАССТАНОВКА ЖИЛЫХ КВАРТАЛОВ ВОКРУГ ШКОЛЫ И ДОРОГ ---
+  const qWall1 = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
+  const qWall2 = new THREE.MeshLambertMaterial({ color: 0x475569 });
+  const qWin = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  const qSnow = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const qYard = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+
+  const quarters = [
+    // Квартал №1 (Юго-Западный — вдоль дороги маршрута 154)
+    { cx: -240, cz: 190 }, { cx: -400, cz: 190 }, { cx: -240, cz: 380 }, { cx: -400, cz: 380 },
+    // Квартал №2 (Юго-Восточный — вдоль дороги маршрута 23)
+    { cx: 240,  cz: 190 }, { cx: 400,  cz: 190 }, { cx: 240,  cz: 380 }, { cx: 400,  cz: 380 },
+    // Квартал №3 (Северо-Западный — за школой слева)
+    { cx: -260, cz: -380 }, { cx: -420, cz: -380 }, { cx: -580, cz: -220 }, { cx: -580, cz: 120 },
+    // Квартал №4 (Северо-Восточный — за стадионом справа)
+    { cx: 260,  cz: -380 }, { cx: 420,  cz: -380 }, { cx: 580,  cz: -220 }, { cx: 580,  cz: 120 }
+  ];
+
+  quarters.forEach((q, idx) => {
+    const h = 58 + (idx % 3) * 18;
+    const isHorizontal = (idx % 2 === 0);
+    const w = isHorizontal ? 86 : 36;
+    const d = isHorizontal ? 36 : 86;
+
+    // Дворовая площадка квартала
+    const yard = new THREE.Mesh(new THREE.PlaneGeometry(w + 26, d + 26), qYard);
+    yard.rotation.x = -Math.PI/2; yard.position.set(q.cx, 0.05, q.cz);
+    scene.add(yard); mapMeshes.push(yard);
+
+    // Жилой корпус квартала со вставками, окнами и снежной крышей
+    const bld = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), qWall1);
+    bld.position.set(q.cx, h/2, q.cz); scene.add(bld); mapMeshes.push(bld);
+
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(isHorizontal ? w*0.35 : w+1, h-4, isHorizontal ? d+1 : d*0.35), qWall2);
+    stripe.position.set(q.cx, h/2, q.cz); scene.add(stripe); mapMeshes.push(stripe);
+
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 2, 2.2, d + 2), qSnow);
+    roof.position.set(q.cx, h + 1.1, q.cz); scene.add(roof); mapMeshes.push(roof);
+
+    for (let fy = 12; fy < h - 6; fy += 13) {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(w + 1.4, 4.5, d + 1.4), qWin);
+      win.position.set(q.cx, fy, q.cz); scene.add(win); mapMeshes.push(win);
+    }
+
+    obstacles.push({ x: q.cx, z: q.cz, hw: w/2 + 1, hd: d/2 + 1, roofY: h });
+  });
+}
+
 function buildPerfectCity(theme) {
   cityCars.length = 0;
   if (grid) { scene.remove(grid); grid = null; }
