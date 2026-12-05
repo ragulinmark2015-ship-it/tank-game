@@ -243,6 +243,47 @@ if (typeof THREE !== 'undefined' && THREE.Texture && !THREE.Texture.prototype.se
 })();
 </script>
 
+
+<script>
+window.createSpbBus3D = function(routeNum) {
+  const g = new THREE.Group();
+  const azure = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
+  const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+  const glass = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+
+  // Лазурный кузов автобуса СПб + белая полоса
+  const body = new THREE.Mesh(new THREE.BoxGeometry(8.8, 7.2, 23), azure);
+  body.position.set(0, 4.8, 0); g.add(body);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(9.0, 1.3, 23.2), white);
+  stripe.position.set(0, 3.2, 0); g.add(stripe);
+  const wins = new THREE.Mesh(new THREE.BoxGeometry(9.05, 2.5, 20.5), glass);
+  wins.position.set(0, 6.2, 0); g.add(wins);
+  const snow = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.4, 22.2), white);
+  snow.position.set(0, 8.6, 0); g.add(snow);
+
+  // Электронное табло с номером маршрута (154 или 23) спереди и сбоку
+  const cvs = document.createElement('canvas'); cvs.width = 256; cvs.height = 96;
+  const ctx = cvs.getContext('2d');
+  ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, 256, 96);
+  ctx.fillStyle = '#facc15'; ctx.font = 'bold 64px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(String(routeNum), 128, 70);
+  const signTex = new THREE.CanvasTexture(cvs);
+  const signMat = new THREE.MeshBasicMaterial({ map: signTex });
+
+  const frontSign = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.0), signMat);
+  frontSign.position.set(0, 7.3, 11.55); g.add(frontSign);
+  const sideSign = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.7), signMat);
+  sideSign.rotation.y = Math.PI / 2; sideSign.position.set(4.45, 7.2, 5.5); g.add(sideSign);
+
+  [[-4.3, 8.5], [4.3, 8.5], [-4.3, -7.5], [4.3, -7.5]].forEach(([wx, wz]) => {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1.1, 14), dark);
+    w.rotation.z = Math.PI / 2; w.position.set(wx, 1.5, wz); g.add(w);
+  });
+  return g;
+};
+</script>
+
 </head>
 <body>
 
@@ -1019,6 +1060,16 @@ function buildGiantBrCity() {
   [-480, 0, 480].forEach(p => {
     addM(new THREE.Mesh(new THREE.PlaneGeometry(48, 2300), roadMat), p, 0.04, 0, -Math.PI/2);
     addM(new THREE.Mesh(new THREE.PlaneGeometry(2300, 48), roadMat), 0, 0.05, p, -Math.PI/2);
+  });
+  // Дорога к двум жилым домам ЖК «Чистое Небо» (x=-320 и x=320, z=10..265) + остановки у домов
+  [-320, 320].forEach(hx => {
+    addM(new THREE.Mesh(new THREE.PlaneGeometry(32, 260), roadMat), hx, 0.055, 135, -Math.PI/2);
+    addM(new THREE.Mesh(new THREE.PlaneGeometry(54, 42), roadMat), hx, 0.06, 255, -Math.PI/2);
+    // Остановочный павильон возле дома
+    addM(new THREE.Mesh(new THREE.BoxGeometry(1.0, 6.5, 14), glassMat), hx + 18, 3.25, 245);
+    addM(new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.7, 15), roofMat), hx + 16, 6.8, 245);
+  });
+  [0].forEach(() => {
   });
   for (let zS = -18; zS <= 18; zS += 6) mkLine(4.2, 22, zS, 0, 0.08);
   [[-26, -26], [26, 26]].forEach(([sx, sz]) => {
@@ -5300,6 +5351,93 @@ setInterval(()=>{
       });
     }
   }, 400);
+})();
+</script>
+
+
+<script>
+(function(){
+  let spbBuses = [];
+
+  function spawnSpbBuses() {
+    if (spbBuses.length || typeof scene === 'undefined' || typeof window.createSpbBus3D !== 'function') return;
+
+    // Маршрут 154 (СПб): едет по проспекту мимо Школы и поворачивает по дороге к Дому №1 (x = -320, z = 250)
+    const b154 = window.createSpbBus3D('154');
+    b154.position.set(160, 0, -10);
+    scene.add(b154);
+    spbBuses.push({
+      mesh: b154, num: '154', stopTimer: 0, lastStopIdx: -1,
+      pts: [
+        { x: 160, z: -10, stop: false },
+        { x: -65, z: -10, stop: true, label: 'Школа №1' },
+        { x: -320, z: -10, stop: false },
+        { x: -320, z: 245, stop: true, label: 'Дом №1 (ЖК Чистое Небо)' },
+        { x: -320, z: 10, stop: false },
+        { x: 160, z: 10, stop: false }
+      ],
+      idx: 0
+    });
+
+    // Маршрут 23 (СПб): едет от Школы к Стадиону и поворачивает по дороге к Дому №2 (x = 320, z = 250)
+    const b23 = window.createSpbBus3D('23');
+    b23.position.set(-160, 0, 10);
+    scene.add(b23);
+    spbBuses.push({
+      mesh: b23, num: '23', stopTimer: 0, lastStopIdx: -1,
+      pts: [
+        { x: -160, z: 10, stop: false },
+        { x: 320, z: 10, stop: false },
+        { x: 320, z: 245, stop: true, label: 'Дом №2 (ЖК Чистое Небо)' },
+        { x: 320, z: -10, stop: false },
+        { x: -65, z: -10, stop: true, label: 'Школа №1' },
+        { x: -160, z: -10, stop: false }
+      ],
+      idx: 0
+    });
+  }
+
+  let prevTs = performance.now();
+  function tickSpbRoutes() {
+    requestAnimationFrame(tickSpbRoutes);
+    const now = performance.now();
+    const dt = Math.min((now - prevTs) / 1000, 0.05);
+    prevTs = now;
+
+    if (window.gameMode === 'lobby') return;
+    spawnSpbBuses();
+
+    for (let i = 0; i < spbBuses.length; i++) {
+      const b = spbBuses[i];
+      if (b.stopTimer > 0) {
+        b.stopTimer -= dt;
+        continue;
+      }
+
+      const target = b.pts[b.idx];
+      const dx = target.x - b.mesh.position.x;
+      const dz = target.z - b.mesh.position.z;
+      const dist = Math.hypot(dx, dz);
+
+      if (dist < 4) {
+        if (target.stop && b.lastStopIdx !== b.idx) {
+          b.stopTimer = 4.0;
+          b.lastStopIdx = b.idx;
+          if (typeof window.showToast === 'function' && window._freeCamMapMode) {
+            window.showToast('Автобус СПб №' + b.num + ': остановка «' + target.label + '»');
+          }
+        }
+        b.idx = (b.idx + 1) % b.pts.length;
+        if (b.idx === 0) b.lastStopIdx = -1;
+      } else {
+        const spd = 34;
+        b.mesh.position.x += (dx / dist) * spd * dt;
+        b.mesh.position.z += (dz / dist) * spd * dt;
+        b.mesh.rotation.y = Math.atan2(dx, dz);
+      }
+    }
+  }
+  tickSpbRoutes();
 })();
 </script>
 
