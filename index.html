@@ -164,7 +164,7 @@ if (typeof THREE !== 'undefined' && THREE.Texture && !THREE.Texture.prototype.se
 
   window.addEventListener('pointerdown', e => {
     
-    if ((!window._skyAlt || window._skyAlt <= 0) && pm) {
+    if ((!window._skyAlt || window._skyAlt <= 0) && pm && Array.isArray(pm.children)) {
       for (let ci = pm.children.length - 1; ci >= 0; ci--) {
         if (pm.children[ci].userData && pm.children[ci].userData.isPlayerGlider) {
           pm.remove(pm.children[ci]);
@@ -4024,7 +4024,7 @@ setInterval(()=>{
         let landH = 0;
         if (typeof obstacles !== 'undefined') {
           for (const ob of obstacles) {
-            if (ob.roofY && Math.abs((window.state?.players?.[window.myId] || window.me).x - ob.x) <= ob.hw + 2.2 && Math.abs((window.state?.players?.[window.myId] || window.me).z - ob.z) <= ob.hd + 2.2) {
+            if (ob.roofY && Math.abs((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x - ob.x) <= ob.hw + 2.2 && Math.abs((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z - ob.z) <= ob.hd + 2.2) {
               landH = Math.max(landH, ob.roofY);
             }
           }
@@ -4041,21 +4041,21 @@ setInterval(()=>{
         }
         if (!window._soloGlider) { window._soloGlider = buildGlider(); scene.add(window._soloGlider); }
         window._soloGlider.visible = true;
-        window._soloGlider.position.set((window.state?.players?.[window.myId] || window.me).x, window._skyAlt, (window.state?.players?.[window.myId] || window.me).z);
-        window._soloGlider.rotation.y = (window.state?.players?.[window.myId] || window.me).rotY;
+        window._soloGlider.position.set((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x, window._skyAlt, (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z);
+        window._soloGlider.rotation.y = (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).rotY;
       }
       pm.visible = true;
-      pm.position.set((window.state?.players?.[window.myId] || window.me).x, window._skyAlt, (window.state?.players?.[window.myId] || window.me).z);
+      pm.position.set((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x, window._skyAlt, (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z);
       if (typeof camera !== 'undefined') {
         const yaw = window._busYaw || 0;
         const pitch = window._busPitch || 0.55;
         const dist = window._skyGliding ? 36 : 56;
         camera.position.set(
-          (window.state?.players?.[window.myId] || window.me).x + Math.sin(yaw) * Math.cos(pitch) * dist,
+          (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x + Math.sin(yaw) * Math.cos(pitch) * dist,
           window._skyAlt + Math.sin(pitch) * dist + 6,
-          (window.state?.players?.[window.myId] || window.me).z + Math.cos(yaw) * Math.cos(pitch) * dist
+          (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z + Math.cos(yaw) * Math.cos(pitch) * dist
         );
-        camera.lookAt((window.state?.players?.[window.myId] || window.me).x, window._skyAlt, (window.state?.players?.[window.myId] || window.me).z);
+        camera.lookAt((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x, window._skyAlt, (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z);
       }
       if (window._skyAlt === 0) {
         window._skyGliding = false;
@@ -4091,10 +4091,10 @@ setInterval(()=>{
       pm.visible = true;
       if (typeof keys !== 'undefined') {
         const glideSpd = 2.6;
-        if (keys.up) { (window.state?.players?.[window.myId] || window.me).x -= Math.sin((window.state?.players?.[window.myId] || window.me).rotY) * glideSpd; (window.state?.players?.[window.myId] || window.me).z -= Math.cos((window.state?.players?.[window.myId] || window.me).rotY) * glideSpd; }
-        if (keys.down) { (window.state?.players?.[window.myId] || window.me).x += Math.sin((window.state?.players?.[window.myId] || window.me).rotY) * glideSpd * 0.6; (window.state?.players?.[window.myId] || window.me).z += Math.cos((window.state?.players?.[window.myId] || window.me).rotY) * glideSpd * 0.6; }
-        if (keys.left) (window.state?.players?.[window.myId] || window.me).rotY += 0.065;
-        if (keys.right) (window.state?.players?.[window.myId] || window.me).rotY -= 0.065;
+        if (keys.up) { (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x -= Math.sin((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).rotY) * glideSpd; (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z -= Math.cos((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).rotY) * glideSpd; }
+        if (keys.down) { (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x += Math.sin((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).rotY) * glideSpd * 0.6; (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z += Math.cos((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).rotY) * glideSpd * 0.6; }
+        if (keys.left) (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).rotY += 0.065;
+        if (keys.right) (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).rotY -= 0.065;
       }
     }
   }, 33);
@@ -4438,7 +4438,7 @@ setInterval(()=>{
           let onRoof = 0;
           if (typeof obstacles !== 'undefined') {
             for (const ob of obstacles) {
-              if (ob.roofY && Math.abs((window.state?.players?.[window.myId] || window.me).x - ob.x) < ob.hw + 1.8 && Math.abs((window.state?.players?.[window.myId] || window.me).z - ob.z) < ob.hd + 1.8) {
+              if (ob.roofY && Math.abs((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x - ob.x) < ob.hw + 1.8 && Math.abs((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z - ob.z) < ob.hd + 1.8) {
                 if ((window._myTankY || 0) >= ob.roofY - 3.5) {
                   onRoof = Math.max(onRoof, ob.roofY);
                 }
@@ -4465,7 +4465,7 @@ setInterval(()=>{
       let targetRoof = 0;
       if (typeof obstacles !== 'undefined') {
         for (const ob of obstacles) {
-          if (ob.roofY && Math.abs((window.state?.players?.[window.myId] || window.me).x - ob.x) <= ob.hw + 1.5 && Math.abs((window.state?.players?.[window.myId] || window.me).z - ob.z) <= ob.hd + 1.5) {
+          if (ob.roofY && Math.abs((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x - ob.x) <= ob.hw + 1.5 && Math.abs((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z - ob.z) <= ob.hd + 1.5) {
             targetRoof = Math.max(targetRoof, ob.roofY);
           }
         }
@@ -4560,11 +4560,11 @@ setInterval(()=>{
       if (cam && cam.far > 500 && window.gameMode === 'br' && window._skyAlt > 0 && typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players[myId]) {
         const me = state.players[myId];
         const dist = window._skyGliding ? 34 : 52;
-        const cx = (window.state?.players?.[window.myId] || window.me).x + Math.sin(busYaw) * Math.cos(busPitch) * dist;
+        const cx = (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x + Math.sin(busYaw) * Math.cos(busPitch) * dist;
         const cy = window._skyAlt + Math.sin(busPitch) * dist + 6;
-        const cz = (window.state?.players?.[window.myId] || window.me).z + Math.cos(busYaw) * Math.cos(busPitch) * dist;
+        const cz = (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z + Math.cos(busYaw) * Math.cos(busPitch) * dist;
         cam.position.set(cx, cy, cz);
-        cam.lookAt((window.state?.players?.[window.myId] || window.me).x, window._skyAlt, (window.state?.players?.[window.myId] || window.me).z);
+        cam.lookAt((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x, window._skyAlt, (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z);
       }
       return _origR(sc, cam);
     };
@@ -4589,9 +4589,9 @@ setInterval(()=>{
     padMeshes.forEach(m => scene.remove(m));
     padMeshes = [];
     pads.forEach(pd => {
-      if (Math.hypot((window.state?.players?.[window.myId] || window.me).x - pd.x, (window.state?.players?.[window.myId] || window.me).z - pd.z) < 6.5 && (!window._skyAlt || window._skyAlt <= 0) && (window._myTankY || 0) < 6) {
-        (window.state?.players?.[window.myId] || window.me).x = pd.tx;
-        (window.state?.players?.[window.myId] || window.me).z = pd.tz;
+      if (Math.hypot((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x - pd.x, (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z - pd.z) < 6.5 && (!window._skyAlt || window._skyAlt <= 0) && (window._myTankY || 0) < 6) {
+        (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x = pd.tx;
+        (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z = pd.tz;
         me._onRoofY = pd.th;
         me._curY = pd.th + 8;
         window._myTankY = pd.th + 8;
@@ -4607,9 +4607,9 @@ setInterval(()=>{
     const me = state.players[myId];
     if (!me || window._skyAlt > 0) return;
     pads.forEach(pd => {
-      if (Math.hypot((window.state?.players?.[window.myId] || window.me).x - pd.x, (window.state?.players?.[window.myId] || window.me).z - pd.z) < 5.2 && (window._myTankY || 0) < 5) {
-        (window.state?.players?.[window.myId] || window.me).x = pd.tx;
-        (window.state?.players?.[window.myId] || window.me).z = pd.tz;
+      if (Math.hypot((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x - pd.x, (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z - pd.z) < 5.2 && (window._myTankY || 0) < 5) {
+        (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x = pd.tx;
+        (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z = pd.tz;
         me._onRoofY = pd.th;
         me._curY = pd.th;
         window._myTankY = pd.th;
@@ -4652,9 +4652,9 @@ setInterval(()=>{
     const vanSpots = [{x:-200,z:-200},{x:200,z:-200},{x:-200,z:200},{x:200,z:200}];
     const pick = vanSpots[Math.floor(Math.random() * vanSpots.length)];
     me.deadBr = false;
-    (window.state?.players?.[window.myId] || window.me).hp = (window.state?.players?.[window.myId] || window.me).maxHp || 100;
-    (window.state?.players?.[window.myId] || window.me).x = pick.x + 10;
-    (window.state?.players?.[window.myId] || window.me).z = pick.z + 10;
+    (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).hp = (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).maxHp || 100;
+    (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).x = pick.x + 10;
+    (window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).z = pick.z + 10;
     me._curY = 0;
     me._onRoofY = 0;
     window._myTankY = 0;
@@ -4672,7 +4672,7 @@ setInterval(()=>{
     const ban = document.getElementById('brRebootBanner');
     const btn = document.getElementById('brSelfRebootBtn');
     const desc = document.getElementById('brRebootDesc');
-    if ((window.state?.players?.[window.myId] || window.me).hp <= 0 || me.deadBr) {
+    if ((window.state?.players?.[window.myId] || window.me || {x:0, z:0, rotY:0}).hp <= 0 || me.deadBr) {
       me.deadBr = true;
       if (ban && ban.style.display !== 'flex') {
         ban.style.display = 'flex';
