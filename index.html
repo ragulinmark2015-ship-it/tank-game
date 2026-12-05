@@ -5841,4 +5841,31 @@ setInterval(()=>{
 })();
 </script>
 
+
+<script>
+(function(){
+  // Автоматически строим единый зимний город (Школа + стадион FIFA + ЖК Чистое Небо + трафик) и в Сюжете, и в PvP!
+  const origStartStory = window.startStoryMode;
+  window.startStoryMode = function() {
+    if (typeof origStartStory === 'function') origStartStory();
+    setTimeout(() => {
+      if (typeof floor !== 'undefined' && floor) floor.visible = true;
+      if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
+      if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
+      if (typeof window.showToast === 'function') {
+        window.showToast('СЮЖЕТНАЯ КАМПАНИЯ В ЕДИНОМ ГОРОДЕ: ШКОЛА №1 И ЖК ЧИСТОЕ НЕБО!');
+      }
+    }, 150);
+  };
+
+  // Гарантируем, что при любом старте PvP или Сюжета город и 5-этажки с подъездами на месте
+  setInterval(() => {
+    if (window.gameMode === 'story' || window.gameMode === 'br' || window.gameMode === 'pvp') {
+      if (typeof floor !== 'undefined' && floor && !floor.visible) floor.visible = true;
+      if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
+    }
+  }, 800);
+})();
+</script>
+
 </body></html>
