@@ -4731,4 +4731,111 @@ setInterval(()=>{
 })();
 </script>
 
+
+<button id="mapViewerBtn" onclick="window.startFreeCamMapViewer()" style="position:fixed;top:14px;left:18px;z-index:98000;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;border:1.5px solid #7dd3fc;padding:9px 15px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.6);">🎥 ОБЗОР КАРТЫ (БЕЗ ТАНКОВ)</button>
+
+<div id="mapViewerHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99000;background:rgba(15,23,42,0.9);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 18px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;align-items:center;gap:14px;box-shadow:0 8px 25px rgba(0,0,0,0.75);">
+  <span><b>СВОБОДНАЯ КАМЕРА:</b> WASD — полёт • Пробел / Shift — высота • Мышь / Стрелки — обзор</span>
+  <button onclick="window.stopFreeCamMapViewer()" style="background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:900;cursor:pointer;">❌ ВЫЙТИ</button>
+</div>
+
+<script>
+(function(){
+  window._freeCamMapMode = false;
+  const keys = {};
+  let camYaw = 0, camPitch = -0.35, dragging = false, lastX = 0, lastY = 0;
+
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'Escape' && window._freeCamMapMode) window.stopFreeCamMapViewer();
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  window.addEventListener('mousedown', e => { if (window._freeCamMapMode) { dragging = true; lastX = e.clientX; lastY = e.clientY; } });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('mousemove', e => {
+    if (!window._freeCamMapMode || !dragging) return;
+    camYaw -= (e.clientX - lastX) * 0.004;
+    camPitch = Math.max(-1.4, Math.min(1.2, camPitch - (e.clientY - lastY) * 0.004));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+
+  window.startFreeCamMapViewer = function() {
+    window._freeCamMapMode = true;
+    window.gameMode = 'map_viewer';
+
+    // Скрываем все танки и меню
+    if (typeof tankMeshes !== 'undefined') {
+      Object.values(tankMeshes).forEach(m => { if (m) m.visible = false; });
+    }
+    ['fnLobby', 'lobbyOverlay', 'startScreen', 'fnTopNav', 'fnBottomLobby', 'fnPlayDock', 'hudTopLeft', 'hudTopRight', 'mapViewerBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+
+    const hud = document.getElementById('mapViewerHud');
+    if (hud) hud.style.display = 'flex';
+
+    // Строим детализированную карту Сезон 1: Школа и показываем пол
+    if (typeof floor !== 'undefined' && floor) floor.visible = true;
+    if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
+
+    if (typeof camera !== 'undefined') {
+      camera.position.set(0, 65, 95);
+      camYaw = 0; camPitch = -0.38;
+    }
+  };
+
+  window.stopFreeCamMapViewer = function() {
+    window._freeCamMapMode = false;
+    window.gameMode = 'lobby';
+    const hud = document.getElementById('mapViewerHud');
+    if (hud) hud.style.display = 'none';
+    const btn = document.getElementById('mapViewerBtn');
+    if (btn) btn.style.display = 'block';
+    if (typeof tankMeshes !== 'undefined') {
+      Object.values(tankMeshes).forEach(m => { if (m) m.visible = true; });
+    }
+  };
+
+  let prevTime = performance.now();
+  function freeCamTick() {
+    requestAnimationFrame(freeCamTick);
+    const now = performance.now();
+    const dt = Math.min((now - prevTime) / 1000, 0.05);
+    prevTime = now;
+
+    if (!window._freeCamMapMode || typeof camera === 'undefined') return;
+
+    // Прячем любые случайно появившиеся меши танков в режиме осмотра карты
+    if (typeof tankMeshes !== 'undefined') {
+      Object.values(tankMeshes).forEach(m => { if (m && m.visible) m.visible = false; });
+    }
+
+    const turnSpd = 1.8 * dt;
+    if (keys['ArrowLeft']) camYaw += turnSpd;
+    if (keys['ArrowRight']) camYaw -= turnSpd;
+    if (keys['ArrowUp']) camPitch = Math.min(1.2, camPitch + turnSpd);
+    if (keys['ArrowDown']) camPitch = Math.max(-1.4, camPitch - turnSpd);
+
+    const moveSpd = (keys['ControlLeft'] ? 220 : 110) * dt;
+    const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
+    const rightX = Math.cos(camYaw), rightZ = -Math.sin(camYaw);
+
+    if (keys['KeyW']) { camera.position.x += fwdX * moveSpd; camera.position.z += fwdZ * moveSpd; }
+    if (keys['KeyS']) { camera.position.x -= fwdX * moveSpd; camera.position.z -= fwdZ * moveSpd; }
+    if (keys['KeyD']) { camera.position.x += rightX * moveSpd; camera.position.z += rightZ * moveSpd; }
+    if (keys['KeyA']) { camera.position.x -= rightX * moveSpd; camera.position.z -= rightZ * moveSpd; }
+    if (keys['Space'] || keys['KeyE']) camera.position.y += moveSpd * 0.8;
+    if (keys['ShiftLeft'] || keys['KeyQ']) camera.position.y = Math.max(4, camera.position.y - moveSpd * 0.8);
+
+    const lookX = camera.position.x - Math.sin(camYaw) * Math.cos(camPitch) * 20;
+    const lookY = camera.position.y + Math.sin(camPitch) * 20;
+    const lookZ = camera.position.z - Math.cos(camYaw) * Math.cos(camPitch) * 20;
+    camera.lookAt(lookX, lookY, lookZ);
+  }
+  freeCamTick();
+})();
+</script>
+
 </body></html>
