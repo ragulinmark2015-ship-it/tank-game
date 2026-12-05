@@ -5554,8 +5554,23 @@ setInterval(()=>{
       const roofSnow = new THREE.Mesh(new THREE.BoxGeometry(w + 2.5, 1.8, d + 2.5), snowCap);
       roofSnow.position.y = 3 + h + 0.6; grp.add(roofSnow);
 
-      // 3 подъезда с козырьками, дверями и ступеньками
-      [-24, 0, 24].forEach(px => {
+      // Открытый центральный подъезд как в GTA (внутренний холл, ступени и лестничный марш) + боковые подъезды
+      const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(10, 0.4, 14), new THREE.MeshLambertMaterial({ color: 0x64748b }));
+      hallFloor.position.set(0, 0.25, d / 2 - 4); grp.add(hallFloor);
+
+      const hallBackWall = new THREE.Mesh(new THREE.BoxGeometry(10.4, 8.5, 0.8), new THREE.MeshLambertMaterial({ color: 0x15803d }));
+      hallBackWall.position.set(0, 4.25, d / 2 - 11); grp.add(hallBackWall);
+
+      const stairs = new THREE.Mesh(new THREE.BoxGeometry(4.5, 5.5, 8), new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
+      stairs.position.set(0, 2.75, d / 2 - 7.5); stairs.rotation.x = -0.52; grp.add(stairs);
+
+      const hallLight = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.3, 1.2), winLit);
+      hallLight.position.set(0, 8.1, d / 2 - 4); grp.add(hallLight);
+
+      const mainVisor = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.9, 4.2), snowCap);
+      mainVisor.position.set(0, 8.8, d / 2 + 1.8); grp.add(mainVisor);
+
+      [-26, 26].forEach(px => {
         const door = new THREE.Mesh(new THREE.BoxGeometry(4.5, 6.5, 1.2), roofDark);
         door.position.set(px, 4.5, d / 2 + 0.4); grp.add(door);
         const visor = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.8, 3.2), snowCap);
@@ -5706,15 +5721,123 @@ setInterval(()=>{
       const oz = (b.hd + tankR) - Math.abs(dz);
 
       if (ox > 0 && oz > 0) {
-        if (ox < oz) {
-          me.x += dx >= 0 ? ox : -ox;
-        } else {
-          me.z += dz >= 0 ? oz : -oz;
+        // Проверяем, не заезжает ли игрок в открытый центральный подъезд 5-этажного дома (hw===40 или hd===40)
+        const inEntranceZ = (b.hw === 40 && Math.abs(dx) < 4.2 && dz > 0);
+        const inEntranceX = (b.hd === 40 && Math.abs(dz) < 4.2);
+        if (!inEntranceZ && !inEntranceX) {
+          if (ox < oz) me.x += dx >= 0 ? ox : -ox;
+          else me.z += dz >= 0 ? oz : -oz;
         }
       }
     }
   }
   enforceTankCollisions();
+})();
+</script>
+
+
+<button id="busRouteMapBtn" onclick="window.toggleBusRouteMap()" style="position:fixed;top:56px;left:18px;z-index:98000;background:#0284c7;color:#fff;border:1.5px solid #7dd3fc;padding:8px 14px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.6);">🗺️ КАРТА МАРШРУТОВ 154 / 23 [M]</button>
+
+<div id="busRouteMapModal" style="display:none;position:fixed;inset:0;z-index:99500;background:rgba(9,13,22,0.82);align-items:center;justify-content:center;font-family:'Segoe UI',sans-serif;">
+  <div style="background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:18px;width:540px;max-width:94vw;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,0.85);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div>
+        <div style="font-size:11px;font-weight:900;color:#38bdf8;letter-spacing:1px;">САНКТ-ПЕТЕРБУРГ • ЖК «ЧИСТОЕ НЕБО»</div>
+        <div style="font-size:18px;font-weight:900;">СХЕМА МАРШРУТОВ АВТОБУСОВ № 154 И № 23</div>
+      </div>
+      <button onclick="window.toggleBusRouteMap()" style="background:#ef4444;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:900;cursor:pointer;">✕</button>
+    </div>
+    <canvas id="spbRouteCanvas" width="500" height="360" style="width:100%;border-radius:10px;border:1.5px solid #1e293b;display:block;background:#e2e8f0;"></canvas>
+    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;font-weight:800;">
+      <span style="color:#38bdf8;">● Маршрут № 154: Школа №1 → Дом №1 (Запад)</span>
+      <span style="color:#facc15;">● Маршрут № 23: Школа №1 → Дом №2 (Восток)</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Добавляем синие знаки остановок СПб на карту (возле Школы и у обоих жилых домов)
+  let stopsPlaced = false;
+  function placeSpbStopSigns() {
+    if (stopsPlaced || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    stopsPlaced = true;
+    const poleMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+    const signBlue = new THREE.MeshBasicMaterial({ color: 0x0284c7 });
+    const signWhite = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+    [[-65, -24, '154 / 23'], [-304, 245, '154'], [336, 245, '23']].forEach(([sx, sz]) => {
+      const g = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 10, 8), poleMat); pole.position.y = 5;
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.0, 0.25), signBlue); plate.position.y = 8.6;
+      const busIcon = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 0.3), signWhite); busIcon.position.y = 9.0;
+      g.add(pole, plate, busIcon);
+      g.position.set(sx, 0, sz);
+      scene.add(g);
+    });
+  }
+
+  window.toggleBusRouteMap = function() {
+    const m = document.getElementById('busRouteMapModal');
+    if (!m) return;
+    m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+    if (m.style.display === 'flex') drawSpbRouteScheme();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'KeyM') window.toggleBusRouteMap();
+  });
+
+  function drawSpbRouteScheme() {
+    const c = document.getElementById('spbRouteCanvas');
+    if (!c) return;
+    const x = c.getContext('2d');
+    const toX = wx => 250 + wx * 0.48;
+    const toY = wz => 165 + wz * 0.45;
+
+    x.fillStyle = '#f1f5f9'; x.fillRect(0, 0, 500, 360);
+
+    // Дороги
+    x.strokeStyle = '#334155'; x.lineWidth = 14;
+    x.beginPath();
+    x.moveTo(20, toY(0)); x.lineTo(480, toY(0)); // Главный проспект
+    x.moveTo(toX(0), 20); x.lineTo(toX(0), 340); // Центральная улица
+    x.moveTo(toX(-320), toY(0)); x.lineTo(toX(-320), toY(255)); // Дорога к Дому №1
+    x.moveTo(toX(320), toY(0)); x.lineTo(toX(320), toY(255));   // Дорога к Дому №2
+    x.stroke();
+
+    // Линия маршрута 154 (синяя)
+    x.strokeStyle = '#0284c7'; x.lineWidth = 4; x.setLineDash([8, 5]);
+    x.beginPath(); x.moveTo(toX(160), toY(-6)); x.lineTo(toX(-320), toY(-6)); x.lineTo(toX(-320), toY(245)); x.stroke();
+
+    // Линия маршрута 23 (оранжевая)
+    x.strokeStyle = '#d97706';
+    x.beginPath(); x.moveTo(toX(-160), toY(6)); x.lineTo(toX(320), toY(6)); x.lineTo(toX(320), toY(245)); x.stroke();
+    x.setLineDash([]);
+
+    // Объекты: Школа №1, Стадион, Дом №1 и Дом №2
+    x.fillStyle = '#9a3412'; x.fillRect(toX(-70), toY(-200), 70, 32);
+    x.fillStyle = '#16a34a'; x.fillRect(toX(225), toY(-230), 65, 95);
+    x.fillStyle = '#b91c1c'; x.fillRect(toX(-265), toY(130), 40, 18);
+    x.fillStyle = '#eab308'; x.fillRect(toX(195), toY(130), 40, 18);
+
+    x.fillStyle = '#0f172a'; x.font = 'bold 10px sans-serif'; x.textAlign = 'center';
+    x.fillText('ШКОЛА №1', toX(-35), toY(-206));
+    x.fillText('СТАДИОН FIFA', toX(258), toY(-236));
+    x.fillText('ДОМ №1 (Ост. 154)', toX(-320), toY(275));
+    x.fillText('ДОМ №2 (Ост. 23)', toX(320), toY(275));
+
+    // Остановки (синие кружки)
+    [[-65, -10, 'Ост. Школа'], [-320, 245, 'Ост. 154'], [320, 245, 'Ост. 23']].forEach(([sx, sz, lbl]) => {
+      x.fillStyle = '#0284c7'; x.beginPath(); x.arc(toX(sx), toY(sz), 6, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke();
+    });
+  }
+
+  setInterval(() => {
+    if (window.gameMode && window.gameMode !== 'lobby') placeSpbStopSigns();
+    if (document.getElementById('busRouteMapModal')?.style.display === 'flex') drawSpbRouteScheme();
+  }, 500);
 })();
 </script>
 
