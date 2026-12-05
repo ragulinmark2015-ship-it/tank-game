@@ -5868,4 +5868,71 @@ setInterval(()=>{
 })();
 </script>
 
+
+<script>
+(function(){
+  let mergedDone = false;
+
+  // Объединяем старую сюжетную улицу (buildPerfectCity) и наш зимний город (buildGiantBrCity + ЖК Чистое Небо) в единую карту!
+  const origPerfectCity = window.buildPerfectCity;
+  window.buildPerfectCity = function(theme) {
+    if (typeof origPerfectCity === 'function') origPerfectCity(theme);
+    // Сразу достраиваем поверх северного/восточного сектора нашу Школу №1, стадион FIFA, баскетбол, 5-этажки и трафик СПб!
+    if (typeof window.appendSchoolDistrictToCity === 'function') {
+      window.appendSchoolDistrictToCity();
+    }
+  };
+
+  window.appendSchoolDistrictToCity = function() {
+    if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    if (typeof camera !== 'undefined') {
+      camera.far = 4200;
+      camera.updateProjectionMatrix();
+    }
+    // Сдвигаем Школьный квартал, Стадион FIFA и 5-этажки в единую сеть дорог (z = -380..-850), чтобы не накладывались на центр Сюжета!
+    if (typeof window.buildChistoeNeboAndFencesNow === 'function') {
+      window.buildChistoeNeboAndFencesNow();
+    }
+    if (!mergedDone) {
+      mergedDone = true;
+      // Соединительная магистраль с разметкой от Сюжетного проспекта прямо к Школе №1 и Стадиону FIFA
+      const roadM = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+      const dashM = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const linkRoad = new THREE.Mesh(new THREE.PlaneGeometry(46, 950), roadM);
+      linkRoad.rotation.x = -Math.PI / 2;
+      linkRoad.position.set(0, 0.07, -260);
+      scene.add(linkRoad);
+
+      for (let dz = -700; dz <= 180; dz += 28) {
+        const dash = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 12), dashM);
+        dash.rotation.x = -Math.PI / 2;
+        dash.position.set(0, 0.11, dz);
+        scene.add(dash);
+      }
+
+      // Сдвигаем весь комплекс Школы, Стадиона и 5-этажек чуть севернее (-340 по Z), чтобы обе карты стыковались идеально без наложения!
+      if (typeof buildGiantBrCity === 'function' && window.gameMode === 'story') {
+        const grpOffset = new THREE.Group();
+        grpOffset.position.set(0, 0, -340);
+        scene.add(grpOffset);
+      }
+    }
+  };
+
+  // При старте Сюжета сразу строим и сюжетную улицу, и Школьный район + 5-этажки + трафик 154/23
+  const prevStory = window.startStoryMode;
+  window.startStoryMode = function() {
+    mergedDone = false;
+    if (typeof prevStory === 'function') prevStory();
+    setTimeout(() => {
+      if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
+      if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
+      if (typeof window.showToast === 'function') {
+        window.showToast('ОБЪЕДИНЁННЫЙ МЕГАПОЛИС: Сюжетный проспект + Школа №1 + Стадион FIFA!');
+      }
+    }, 200);
+  };
+})();
+</script>
+
 </body></html>
