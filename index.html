@@ -901,115 +901,207 @@ function buildGiantBrCity() {
   if (typeof grid !== 'undefined' && grid) { scene.remove(grid); grid = null; }
   if (typeof floor !== 'undefined' && floor) floor.scale.set(9.5, 9.5, 1);
 
-  // Зимнее пасмурное небо и дымка как на фото ЖК «Чистое Небо»
+  // Зимняя городская атмосфера со снегом
   scene.background = new THREE.Color(0xcbd5e1);
-  scene.fog = new THREE.Fog(0xdbeafe, 450, 1950);
+  scene.fog = new THREE.Fog(0xdbeafe, 550, 2150);
   if (typeof floorMat !== 'undefined') { floorMat.color.setHex(0xf1f5f9); floorMat.roughness = 0.9; }
 
   const snowMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
   const roadMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
-  const schoolWallMat = new THREE.MeshLambertMaterial({ color: 0xe0f2fe });
-  const schoolOrangeMat = new THREE.MeshLambertMaterial({ color: 0xd97706 });
-  const kinderMat = new THREE.MeshLambertMaterial({ color: 0xbae6fd });
+  const sidewalkMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+  const brickMat = new THREE.MeshLambertMaterial({ color: 0x9a3412 });
+  const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const roofMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+  const glassMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+  const metalMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
+  const woodMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+  const busMat = new THREE.MeshLambertMaterial({ color: 0xfacc15 });
   const jkWhiteMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
   const jkDarkMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
-  const glassMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-  const fenceWireMat = new THREE.MeshBasicMaterial({ color: 0x475569, wireframe: true });
 
   const addM = (m, x, y, z, rx=0, ry=0, rz=0) => {
     m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
     scene.add(m); mapMeshes.push(m); return m;
   };
+  const mkLine = (w, d, x, z, y=0.11) => addM(new THREE.Mesh(new THREE.PlaneGeometry(w, d), whiteMat), x, y, z, -Math.PI/2);
 
-  // 1. РАСЧИЩЕННЫЕ ДОРОГИ И ДЛИННАЯ ВЕРЕНИЦА ПРИПАРКОВАННЫХ МАШИН (КАК В ЦЕНТРЕ ФОТО)
-  addM(new THREE.Mesh(new THREE.PlaneGeometry(36, 2200), roadMat), 55, 0.05, 0, -Math.PI/2, 0.18);
-  addM(new THREE.Mesh(new THREE.PlaneGeometry(2200, 36), roadMat), 0, 0.06, -115, -Math.PI/2);
-  addM(new THREE.Mesh(new THREE.PlaneGeometry(2200, 32), roadMat), 0, 0.06, 165, -Math.PI/2);
+  // 1. ДЕТАЛИЗИРОВАННЫЕ ГОРОДСКИЕ ДОРОГИ, ПЕРЕКРЁСТКИ, ЗЕБРЫ И СВЕТОФОРЫ
+  [-480, 0, 480].forEach(p => {
+    addM(new THREE.Mesh(new THREE.PlaneGeometry(48, 2300), roadMat), p, 0.04, 0, -Math.PI/2);
+    addM(new THREE.Mesh(new THREE.PlaneGeometry(2300, 48), roadMat), 0, 0.05, p, -Math.PI/2);
+  });
+  for (let zS = -18; zS <= 18; zS += 6) mkLine(4.2, 22, zS, 0, 0.08);
+  [[-26, -26], [26, 26]].forEach(([sx, sz]) => {
+    addM(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 11, 8), metalMat), sx, 5.5, sz);
+    addM(new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.6, 1.4), roofMat), sx, 9.5, sz);
+    addM(new THREE.Mesh(new THREE.CircleGeometry(0.45, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 })), sx, 10.5, sz + 0.75);
+    addM(new THREE.Mesh(new THREE.CircleGeometry(0.45, 10), new THREE.MeshBasicMaterial({ color: 0x22c55e })), sx, 8.5, sz + 0.75);
+  });
 
-  // Вереница машин вдоль центральной дороги и парковки
-  const carPalette = [0x0f172a, 0xe2e8f0, 0x64748b, 0x1d4ed8, 0xb91c1c];
-  for (let i = -24; i <= 24; i++) {
-    const cz = i * 16;
-    const cx = 55 - cz * 0.18;
-    [-13, 13].forEach((side, sIdx) => {
-      const car = new THREE.Mesh(new THREE.BoxGeometry(5.5, 3.8, 10.5), new THREE.MeshLambertMaterial({ color: carPalette[(Math.abs(i) + sIdx) % 5] }));
-      addM(car, cx + side, 1.9, cz, 0, 0.18, 0);
-    });
+  // 2. ПРОШЛАЯ ПАРАДНАЯ ШКОЛА №1 В ЗИМНЕМ ОФОРМЛЕНИИ (П-ОБРАЗНАЯ, КОЛОННЫ, ЧАСЫ, СНЕГ НА КРЫШЕ)
+  addM(new THREE.Mesh(new THREE.BoxGeometry(144, 38, 56), brickMat), 0, 19, -180);
+  addM(new THREE.Mesh(new THREE.BoxGeometry(148, 2, 60), snowMat), 0, 39, -180);
+  obstacles.push({ x: 0, z: -180, hw: 73, hd: 29, roofY: 38 });
+
+  [-54, 54].forEach(wx => {
+    addM(new THREE.Mesh(new THREE.BoxGeometry(36, 34, 48), brickMat), wx, 17, -140);
+    addM(new THREE.Mesh(new THREE.BoxGeometry(38, 2, 50), snowMat), wx, 35, -140);
+    obstacles.push({ x: wx, z: -140, hw: 19, hd: 25, roofY: 34 });
+  });
+
+  // Парадное крыльцо, козырёк, двери, колонны и часы
+  addM(new THREE.Mesh(new THREE.BoxGeometry(38, 1.5, 18), sidewalkMat), 0, 0.75, -145);
+  addM(new THREE.Mesh(new THREE.BoxGeometry(30, 3, 12), whiteMat), 0, 1.5, -148);
+  addM(new THREE.Mesh(new THREE.BoxGeometry(36, 2.2, 14), roofMat), 0, 14, -147);
+  addM(new THREE.Mesh(new THREE.BoxGeometry(14, 10, 1.5), woodMat), 0, 6.5, -151.5);
+  [-14, -6, 6, 14].forEach(cx => addM(new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, 13, 10), whiteMat), cx, 7.5, -141));
+  addM(new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 1.2, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a })), 0, 30, -151.5, Math.PI/2);
+  [-58, -44, -30, 30, 44, 58].forEach(wx => [9, 19, 29].forEach(wy => addM(new THREE.Mesh(new THREE.BoxGeometry(7.2, 5.6, 0.8), glassMat), wx, wy, -151.7)));
+
+  // 3. ШКОЛЬНЫЙ ДВОР, ФОНАРИ, СКАМЕЙКИ И ПАРКОВКА СО ШКОЛЬНЫМИ АВТОБУСАМИ
+  addM(new THREE.Mesh(new THREE.PlaneGeometry(180, 115), sidewalkMat), 0, 0.06, -82, -Math.PI/2);
+  addM(new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 24, 8), whiteMat), -26, 12, -90);
+  addM(new THREE.Mesh(new THREE.BoxGeometry(8, 4.5, 0.4), busMat), -22, 21, -90);
+  [-45, 45].forEach(bx => [-105, -70, -40].forEach(bz => {
+    addM(new THREE.Mesh(new THREE.BoxGeometry(8, 1.2, 2.5), woodMat), bx, 1.4, bz);
+    addM(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 14, 8), metalMat), bx + (bx < 0 ? -6 : 6), 7, bz);
+    addM(new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a })), bx + (bx < 0 ? -6 : 6), 14.2, bz);
+  }));
+
+  addM(new THREE.Mesh(new THREE.PlaneGeometry(116, 156), roadMat), -165, 0.06, -130, -Math.PI/2);
+  const cCols = [0xef4444, 0x3b82f6, 0xe2e8f0, 0x10b981];
+  for (let sl = 0; sl < 6; sl++) {
+    const pz = -190 + sl * 24;
+    mkLine(34, 1.2, -180, pz - 11, 0.09);
+    if (sl < 3) {
+      addM(new THREE.Mesh(new THREE.BoxGeometry(24, 8.5, 9.5), busMat), -180, 4.6, pz);
+      addM(new THREE.Mesh(new THREE.BoxGeometry(20, 2.8, 9.8), glassMat), -180, 6.2, pz);
+      obstacles.push({ x: -180, z: pz, hw: 12.5, hd: 5.5, roofY: 9 });
+    } else {
+      addM(new THREE.Mesh(new THREE.BoxGeometry(13, 4.5, 6.5), new THREE.MeshLambertMaterial({ color: cCols[sl % 4] })), -182, 2.4, pz);
+      obstacles.push({ x: -182, z: pz, hw: 7, hd: 4, roofY: 5 });
+    }
   }
 
-  // 2. СОВРЕМЕННАЯ ШКОЛА (СЛЕВА-ПО ЦЕНТРУ, КАК НА ФОТО: СВЕТЛЫЕ КОРПУСА + ОРАНЖЕВЫЕ ВСТАВКИ)
-  const schoolBlocks = [
-    { x: -135, z: 35,  w: 36, h: 26, d: 110 }, // Передний длинный корпус
-    { x: -95,  z: -25, w: 95, h: 26, d: 34 },  // Центральный перешеек
-    { x: -55,  z: -75, w: 36, h: 26, d: 95 },  // Правое крыло ближе к дороге
-    { x: -155, z: -65, w: 65, h: 26, d: 34 }   // Левое крыло
-  ];
-  schoolBlocks.forEach((b, idx) => {
-    addM(new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), schoolWallMat), b.x, b.h/2, b.z);
-    // Снежная крыша и вентшахты на крыше школы (как на фото)
-    addM(new THREE.Mesh(new THREE.BoxGeometry(b.w + 1, 1.5, b.d + 1), snowMat), b.x, b.h + 0.75, b.z);
-    addM(new THREE.Mesh(new THREE.BoxGeometry(6, 3.5, 6), jkWhiteMat), b.x - 6, b.h + 2.5, b.z + 8);
-    addM(new THREE.Mesh(new THREE.BoxGeometry(6, 3.5, 6), jkWhiteMat), b.x + 8, b.h + 2.5, b.z - 10);
-    // Оранжевые фасадные вставки и окна
-    addM(new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.8, b.h - 2, 14), schoolOrangeMat), b.x, b.h/2, b.z);
-    [7, 15, 22].forEach(wy => addM(new THREE.Mesh(new THREE.BoxGeometry(b.w + 1.2, 3.2, b.d - 8), glassMat), b.x, wy, b.z));
-    obstacles.push({ x: b.x, z: b.z, hw: b.w/2 + 1, hd: b.d/2 + 1, roofY: b.h });
+  // 4. ФУТБОЛЬНОЕ ПОЛЕ КАК В FIFA (ПОЛОСАТЫЙ ГАЗОН, ДУГИ ШТРАФНЫХ, УГЛОВЫЕ ФЛАЖКИ, 3D-ВОРОТА И СКАМЕЙКИ)
+  const grass1 = new THREE.MeshLambertMaterial({ color: 0x16a34a });
+  const grass2 = new THREE.MeshLambertMaterial({ color: 0x15803d });
+  const rimMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+  const netMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true });
+
+  // Снежная бровка вокруг очищенного футбольного поля FIFA
+  addM(new THREE.Mesh(new THREE.PlaneGeometry(164, 236), snowMat), 295, 0.055, -130, -Math.PI/2);
+  addM(new THREE.Mesh(new THREE.PlaneGeometry(144, 216), grass1), 295, 0.065, -130, -Math.PI/2);
+  for (let sI = -5; sI <= 5; sI += 2) {
+    addM(new THREE.Mesh(new THREE.PlaneGeometry(142, 18), grass2), 295, 0.075, -130 + sI * 18, -Math.PI/2);
+  }
+
+  // Линии FIFA: боковые, лицевые, центральная, центральный круг и точка
+  mkLine(138, 1.4, 295, -235); mkLine(138, 1.4, 295, -25);
+  mkLine(1.4, 210, 226, -130); mkLine(1.4, 210, 364, -130);
+  mkLine(138, 1.4, 295, -130);
+  addM(new THREE.Mesh(new THREE.RingGeometry(17.5, 19.1, 36), whiteMat), 295, 0.11, -130, -Math.PI/2);
+  addM(new THREE.Mesh(new THREE.CircleGeometry(1.5, 16), whiteMat), 295, 0.12, -130, -Math.PI/2);
+
+  // 4 угловых сектора (дуги) и угловые флажки FIFA
+  [[226, -235, 0], [364, -235, -Math.PI/2], [226, -25, Math.PI/2], [364, -25, Math.PI]].forEach(([cx, cz, ang]) => {
+    const cArc = new THREE.Mesh(new THREE.RingGeometry(3.2, 4.3, 16, 1, 0, Math.PI/2), whiteMat);
+    cArc.position.set(cx, 0.11, cz); cArc.rotation.set(-Math.PI/2, 0, ang);
+    scene.add(cArc); mapMeshes.push(cArc);
+    addM(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 4.5, 6), whiteMat), cx, 2.25, cz);
+    addM(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, 0.15), rimMat), cx + 0.7, 4.0, cz);
   });
 
-  // 3. ОГРАЖДЁННЫЙ ВЫСОКОЙ СЕТКОЙ ШКОЛЬНЫЙ СТАДИОН И СПОРТПЛОЩАДКА (СЛЕВА СНИЗУ, КАК НА ФОТО)
-  addM(new THREE.Mesh(new THREE.PlaneGeometry(130, 95), snowMat), -225, 0.08, 115, -Math.PI/2);
-  addM(new THREE.Mesh(new THREE.BoxGeometry(130, 12, 95, 16, 2, 12), fenceWireMat), -225, 6, 115);
+  // Штрафные, вратарские, дуги штрафных (полукруги FIFA), точки пенальти и 3D-ворота с сеткой
+  [-235, -25].forEach(gz => {
+    const dir = gz < -130 ? 1 : -1;
+    // Большая штрафная (68 x 34)
+    mkLine(68, 1.3, 295, gz + dir * 34);
+    mkLine(1.3, 34, 261, gz + dir * 17);
+    mkLine(1.3, 34, 329, gz + dir * 17);
+    // Вратарская (32 x 12)
+    mkLine(32, 1.2, 295, gz + dir * 12);
+    mkLine(1.2, 12, 279, gz + dir * 6);
+    mkLine(1.2, 12, 311, gz + dir * 6);
+    // Точка пенальти и дуга штрафной (полукруг FIFA)
+    addM(new THREE.Mesh(new THREE.CircleGeometry(1.1, 14), whiteMat), 295, 0.12, gz + dir * 22, -Math.PI/2);
+    const penArc = new THREE.Mesh(new THREE.RingGeometry(13.5, 14.8, 28, 1, 0.35, Math.PI - 0.7), whiteMat);
+    penArc.position.set(295, 0.11, gz + dir * 27);
+    penArc.rotation.set(-Math.PI/2, 0, dir > 0 ? 0 : Math.PI);
+    scene.add(penArc); mapMeshes.push(penArc);
 
-  // 4. ДЕТСКИЙ САД СПРАВА ЧЕРЕЗ ДОРОГУ (2 ЭТАЖА, СВЕТЛО-ЗЕЛЁНЫЙ/ГОЛУБОЙ ФАСАД + ВЕРАНДЫ, КАК НА ФОТО)
-  addM(new THREE.Mesh(new THREE.BoxGeometry(88, 17, 46), kinderMat), 185, 8.5, -20);
-  addM(new THREE.Mesh(new THREE.BoxGeometry(90, 1.5, 48), snowMat), 185, 17.7, -20);
-  obstacles.push({ x: 185, z: -20, hw: 45, hd: 24, roofY: 17 });
-  // Веранды и спортивная коробка на участке детского сада (справа внизу на фото)
-  [[145, 35], [185, 35], [225, 35]].forEach(([vx, vz]) => {
-    addM(new THREE.Mesh(new THREE.BoxGeometry(14, 7, 10), jkWhiteMat), vx, 3.5, vz);
-    addM(new THREE.Mesh(new THREE.BoxGeometry(15, 1.2, 11), snowMat), vx, 7.5, vz);
+    // Настоящие 3D-ворота FIFA (штанги, перекладина, дуги крепления и сетка)
+    const g3d = new THREE.Group();
+    const pG = new THREE.CylinderGeometry(0.55, 0.55, 10, 10);
+    g3d.add(Object.assign(new THREE.Mesh(pG, whiteMat), { position: new THREE.Vector3(-14.5, 5, 0) }));
+    g3d.add(Object.assign(new THREE.Mesh(pG, whiteMat), { position: new THREE.Vector3(14.5, 5, 0) }));
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 29.8, 10), whiteMat); bar.rotation.z = Math.PI/2; bar.position.set(0, 10, 0); g3d.add(bar);
+    const netBox = new THREE.Mesh(new THREE.BoxGeometry(29, 10, 6.2, 12, 5, 4), netMat); netBox.position.set(0, 5, -dir * 3.1); g3d.add(netBox);
+    g3d.position.set(295, 0, gz); scene.add(g3d); mapMeshes.push(g3d);
   });
-  addM(new THREE.Mesh(new THREE.BoxGeometry(65, 10, 55, 10, 2, 8), fenceWireMat), 195, 5, 95);
 
-  // 5. ОГРОМНЫЙ ЖИЛОЙ КОМПЛЕКС «ЧИСТОЕ НЕБО» (СЛЕВА И НА ЗАДНЕМ ПЛАНЕ ПОЛУКОЛЬЦОМ, КАК НА ФОТО)
-  const towers = [
-    // Левый массив высоток (как слева на фото)
-    { x: -340, z: -40,  w: 48, h: 135, d: 140 },
-    { x: -270, z: -155, w: 54, h: 155, d: 120 },
-    { x: -350, z: -260, w: 120, h: 145, d: 52 },
-    // Центральный задний план и строящаяся башня вдалеке
-    { x: -165, z: -290, w: 110, h: 120, d: 46 },
-    { x: -45,  z: -360, w: 55,  h: 175, d: 55 },
-    { x: 65,   z: -310, w: 115, h: 115, d: 46 },
-    // Правый массив огромных корпусов-стен (как справа на фото)
-    { x: 185,  z: -275, w: 135, h: 150, d: 52 },
-    { x: 315,  z: -245, w: 120, h: 155, d: 52 },
-    { x: 245,  z: -145, w: 48,  h: 130, d: 95 },
-    { x: 365,  z: -120, w: 52,  h: 150, d: 130 }
-  ];
+  // Скамейки запасных у бровки, трибуны со снегом на крыше и 4 мачты прожекторов
+  [-165, -95].forEach(bz => {
+    addM(new THREE.Mesh(new THREE.BoxGeometry(5, 6.5, 22), glassMat), 218, 3.25, bz);
+    addM(new THREE.Mesh(new THREE.BoxGeometry(6, 1, 23), snowMat), 218, 6.8, bz);
+  });
+  addM(new THREE.Mesh(new THREE.BoxGeometry(24, 18, 196), roofMat), 392, 9, -130);
+  addM(new THREE.Mesh(new THREE.BoxGeometry(26, 1.5, 198), snowMat), 392, 18.8, -130);
+  obstacles.push({ x: 392, z: -130, hw: 13, hd: 99, roofY: 18 });
+  [[212, -245], [378, -245], [212, -15], [378, -15]].forEach(([lx, lz]) => {
+    addM(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.2, 42, 8), metalMat), lx, 21, lz);
+    addM(new THREE.Mesh(new THREE.BoxGeometry(9, 4.5, 2.5), whiteMat), lx, 42, lz);
+  });
 
-  towers.forEach((tw, idx) => {
-    // Основной белый корпус с тёмно-графитовыми вертикальными секциями (фирменный стиль ЖК «Чистое Небо»)
-    addM(new THREE.Mesh(new THREE.BoxGeometry(tw.w, tw.h, tw.d), jkWhiteMat), tw.x, tw.h/2, tw.z);
-    addM(new THREE.Mesh(new THREE.BoxGeometry(tw.w + 1.2, tw.h - 4, tw.d * 0.45), jkDarkMat), tw.x, tw.h/2, tw.z);
-    addM(new THREE.Mesh(new THREE.BoxGeometry(tw.w * 0.45, tw.h - 4, tw.d + 1.2), jkDarkMat), tw.x, tw.h/2, tw.z);
-    // Снежная шапка на крыше
-    addM(new THREE.Mesh(new THREE.BoxGeometry(tw.w + 2, 2.5, tw.d + 2), snowMat), tw.x, tw.h + 1.2, tw.z);
+  // 5. БАСКЕТБОЛЬНАЯ ПЛОЩАДКА С 2 СТОЙКАМИ И КОЛЬЦАМИ
+  const blueCourt = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
+  const darkBlueZone = new THREE.MeshLambertMaterial({ color: 0x1d4ed8 });
+  addM(new THREE.Mesh(new THREE.PlaneGeometry(84, 122), blueCourt), 145, 0.07, -140, -Math.PI/2);
+  mkLine(80, 1.3, 145, -198); mkLine(80, 1.3, 145, -82);
+  mkLine(1.3, 116, 105, -140); mkLine(1.3, 116, 185, -140);
+  mkLine(80, 1.3, 145, -140);
+  addM(new THREE.Mesh(new THREE.RingGeometry(9, 10.4, 28), whiteMat), 145, 0.11, -140, -Math.PI/2);
 
-    // Полосы окон по этажам
-    for (let fy = 14; fy < tw.h - 8; fy += 14) {
-      addM(new THREE.Mesh(new THREE.BoxGeometry(tw.w + 1.6, 4.5, tw.d + 1.6), glassMat), tw.x, fy, tw.z);
+  [-196, -84].forEach(bz => {
+    const dir = bz < -140 ? 1 : -1;
+    addM(new THREE.Mesh(new THREE.PlaneGeometry(24, 22), darkBlueZone), 145, 0.09, bz + dir * 11, -Math.PI/2);
+    const hoop = new THREE.Group();
+    hoop.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(1.8, 16, 1.8), roofMat), { position: new THREE.Vector3(0, 8, 0) }));
+    hoop.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 4.6), roofMat), { position: new THREE.Vector3(0, 14.5, dir * 2.2) }));
+    hoop.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(11.6, 6.8, 0.6), glassMat), { position: new THREE.Vector3(0, 14.5, dir * 4.55) }));
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.28, 10, 24), rimMat); rim.rotation.x = Math.PI/2; rim.position.set(0, 12.6, dir * 6.8); hoop.add(rim);
+    const net = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 1.3, 2.8, 12, 2, true), netMat); net.position.set(0, 11.1, dir * 6.8); hoop.add(net);
+    hoop.position.set(145, 0, bz); scene.add(hoop); mapMeshes.push(hoop);
+  });
+
+  // 6. ДЕТАЛИЗИРОВАННЫЙ ЗИМНИЙ ГОРОД ЖК «ЧИСТОЕ НЕБО» ВОКРУГ ШКОЛЫ (ДОМА СО СНЕГОМ, МАГАЗИНЫ И ДВОРЫ)
+  [-680, -320, 320, 680].forEach((hx, xi) => [-680, 310, 680].forEach((hz, zi) => {
+    const h = 76 + ((xi + zi) % 3) * 26;
+    addM(new THREE.Mesh(new THREE.BoxGeometry(62, h, 42), jkWhiteMat), hx, h/2, hz);
+    addM(new THREE.Mesh(new THREE.BoxGeometry(64, h - 4, 18), jkDarkMat), hx, h/2, hz);
+    addM(new THREE.Mesh(new THREE.BoxGeometry(26, h - 4, 44), jkDarkMat), hx, h/2, hz);
+    // Снежная крыша дома
+    addM(new THREE.Mesh(new THREE.BoxGeometry(65, 2.5, 45), snowMat), hx, h + 1.2, hz);
+    // Светящиеся окна по этажам
+    for (let fy = 14; fy < h - 8; fy += 14) {
+      addM(new THREE.Mesh(new THREE.BoxGeometry(64.5, 4.8, 44.5), glassMat), hx, fy, hz);
     }
-    obstacles.push({ x: tw.x, z: tw.z, hw: tw.w/2 + 1, hd: tw.d/2 + 1, roofY: tw.h });
-  });
+    obstacles.push({ x: hx, z: hz, hw: 33, hd: 23, roofY: h });
+  }));
 
-  // Границы зимнего района
+  // Заснеженные ёлки и деревья по всему городу
+  const tM = new THREE.MeshLambertMaterial({ color: 0x78350f }), lM = new THREE.MeshLambertMaterial({ color: 0x15803d });
+  for (let t = 0; t < 75; t++) {
+    const tx = ((t * 277) % 1950) - 975, tz = ((t * 359) % 1950) - 975;
+    if (Math.abs(tx) < 260 && Math.abs(tz) < 280) continue;
+    addM(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.5, 10, 6), tM), tx, 5, tz);
+    addM(new THREE.Mesh(new THREE.ConeGeometry(7, 15, 7), lM), tx, 14, tz);
+    addM(new THREE.Mesh(new THREE.ConeGeometry(4.5, 6, 7), snowMat), tx, 18.5, tz);
+  }
+
   addBox(0, 1200, 2420, 8, 20, 0x334155); addBox(0, -1200, 2420, 8, 20, 0x334155);
   addBox(-1200, 0, 8, 2420, 20, 0x334155); addBox(1200, 0, 8, 2420, 20, 0x334155);
-
-  if (typeof window.triggerSchoolBellAndKids === 'function') {
-    setTimeout(() => window.triggerSchoolBellAndKids(), 1000);
-  }
+  if (typeof window.triggerSchoolBellAndKids === 'function') setTimeout(() => window.triggerSchoolBellAndKids(), 1000);
 }
 
 function buildPerfectCity(theme) {
