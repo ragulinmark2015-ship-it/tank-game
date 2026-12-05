@@ -5482,4 +5482,120 @@ setInterval(()=>{
 })();
 </script>
 
+
+<script>
+(function(){
+  let jkBuilt = false;
+
+  window.buildChistoeNeboAndFencesNow = function() {
+    if (typeof scene === 'undefined' || typeof THREE === 'undefined' || jkBuilt) return;
+    jkBuilt = true;
+
+    if (typeof camera !== 'undefined') {
+      camera.far = 4000;
+      camera.updateProjectionMatrix();
+    }
+    scene.fog = new THREE.Fog(0xdbeafe, 1200, 3800);
+
+    const jkWhite = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+    const jkDark = new THREE.MeshLambertMaterial({ color: 0x334155 });
+    const jkOrange = new THREE.MeshLambertMaterial({ color: 0xb45309 });
+    const jkGlass = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const jkSnow = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const yardMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+
+    // 14 высотных корпусов ЖК «Чистое Небо» прямо вокруг школы, стадиона и дорог маршрутов 154/23
+    const buildings = [
+      { x: -230, z: 145,  w: 92,  h: 115, d: 38, acc: jkDark },
+      { x: -370, z: 220,  w: 42,  h: 135, d: 105, acc: jkOrange },
+      { x: -230, z: 320,  w: 108, h: 125, d: 42, acc: jkDark },
+      { x: 230,  z: 145,  w: 92,  h: 120, d: 38, acc: jkDark },
+      { x: 370,  z: 220,  w: 42,  h: 140, d: 105, acc: jkOrange },
+      { x: 230,  z: 320,  w: 108, h: 115, d: 42, acc: jkDark },
+      { x: -320, z: -130, w: 44,  h: 145, d: 120, acc: jkDark },
+      { x: -240, z: -295, w: 110, h: 130, d: 44, acc: jkOrange },
+      { x: 0,    z: -315, w: 128, h: 150, d: 46, acc: jkDark },
+      { x: 240,  z: -295, w: 110, h: 135, d: 44, acc: jkOrange },
+      { x: 465,  z: -130, w: 44,  h: 140, d: 125, acc: jkDark }
+    ];
+
+    buildings.forEach(b => {
+      const grp = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), jkWhite);
+      body.position.y = b.h / 2; grp.add(body);
+
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.42, b.h + 10, b.d + 2), b.acc);
+      stripe.position.y = (b.h + 10) / 2; grp.add(stripe);
+
+      const snow = new THREE.Mesh(new THREE.BoxGeometry(b.w + 2, 2.5, b.d + 2), jkSnow);
+      snow.position.y = b.h + 1.2; grp.add(snow);
+
+      for (let fy = 14; fy < b.h - 6; fy += 14) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(b.w + 1.5, 5, b.d + 1.5), jkGlass);
+        win.position.y = fy; grp.add(win);
+      }
+
+      grp.position.set(b.x, 0, b.z);
+      scene.add(grp);
+
+      const yard = new THREE.Mesh(new THREE.PlaneGeometry(b.w + 30, b.d + 30), yardMat);
+      yard.rotation.x = -Math.PI / 2; yard.position.set(b.x, 0.08, b.z);
+      scene.add(yard);
+
+      if (typeof obstacles !== 'undefined') {
+        obstacles.push({ x: b.x, z: b.z, hw: b.w / 2 + 1, hd: b.d / 2 + 1, roofY: b.h });
+      }
+    });
+
+    // Высокие металлические заборы вокруг стадиона (высота 18), баскетбола (14) и школы (8)
+    const postMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+    const wireMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, wireframe: true });
+
+    const drawFence = (x1, z1, x2, z2, h) => {
+      const dx = x2 - x1, dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+      const ang = Math.atan2(dx, dz);
+
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.8, h, len, 1, 5, Math.max(4, Math.floor(len / 8))), wireMat);
+      mesh.position.set(cx, h / 2, cz); mesh.rotation.y = ang;
+      scene.add(mesh);
+
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, len), postMat);
+      rail.position.set(cx, h, cz); rail.rotation.y = ang;
+      scene.add(rail);
+
+      const steps = Math.max(2, Math.floor(len / 14));
+      for (let i = 0; i <= steps; i++) {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, h + 0.6, 8), postMat);
+        p.position.set(x1 + dx * (i / steps), (h + 0.6) / 2, z1 + dz * (i / steps));
+        scene.add(p);
+      }
+    };
+
+    // Забор стадиона FIFA
+    drawFence(221, -240, 369, -240, 18);
+    drawFence(221, -20,  369, -20,  18);
+    drawFence(369, -240, 369, -20,  18);
+    drawFence(221, -240, 221, -144, 18);
+    drawFence(221, -116, 221, -20,  18);
+
+    // Забор баскетбольной площадки
+    drawFence(102, -202, 188, -202, 14);
+    drawFence(102, -78,  188, -78,  14);
+    drawFence(188, -202, 188, -78,  14);
+
+    // Забор территории Школы №1 вдоль проспекта
+    drawFence(-225, -24, -22, -24, 8);
+    drawFence(22,   -24, 215, -24, 8);
+  };
+
+  setInterval(() => {
+    if (window.gameMode && window.gameMode !== 'lobby') {
+      window.buildChistoeNeboAndFencesNow();
+    }
+  }, 500);
+})();
+</script>
+
 </body></html>
