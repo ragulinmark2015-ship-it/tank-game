@@ -1147,6 +1147,16 @@ function buildGiantBrCity() {
   addM(new THREE.Mesh(new THREE.BoxGeometry(24, 18, 196), roofMat), 392, 9, -130);
   addM(new THREE.Mesh(new THREE.BoxGeometry(26, 1.5, 198), snowMat), 392, 18.8, -130);
   obstacles.push({ x: 392, z: -130, hw: 13, hd: 99, roofY: 18 });
+  const fP = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+  const fM = new THREE.MeshBasicMaterial({ color: 0x94a3b8, wireframe: true, transparent: true, opacity: 0.55 });
+  const mkF = (x1, z1, x2, z2) => {
+    const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz), cx = (x1 + x2) / 2, cz = (z1 + z2) / 2, ang = Math.atan2(dx, dz);
+    addM(new THREE.Mesh(new THREE.BoxGeometry(0.4, 16, len, 1, 5, 16), fM), cx, 8, cz, 0, ang, 0);
+    addM(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, len), fP), cx, 16, cz, 0, ang, 0);
+    for (let i = 0; i <= 10; i++) addM(new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 16.5, 6), fP), x1 + dx * (i / 10), 8.25, z1 + dz * (i / 10));
+  };
+  mkF(221, -240, 369, -240); mkF(221, -20, 369, -20); mkF(369, -240, 369, -20); mkF(221, -240, 221, -142); mkF(221, -118, 221, -20);
+
   [[212, -245], [378, -245], [212, -15], [378, -15]].forEach(([lx, lz]) => {
     addM(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.2, 42, 8), metalMat), lx, 21, lz);
     addM(new THREE.Mesh(new THREE.BoxGeometry(9, 4.5, 2.5), whiteMat), lx, 42, lz);
@@ -5164,7 +5174,7 @@ setInterval(()=>{
         }
       }
 
-      if (c.axis === 'z') {
+      if (c.axis === 'z') { if (c.dir < 0 && c.mesh.position.z <= 12 && c.mesh.position.z > -40) { c.axis = 'x'; c.dir = 1; c.mesh.position.z = 10; c.mesh.rotation.y = Math.PI / 2; }
         c.mesh.position.z += c.dir * curSpd * dt;
         if (c.mesh.position.z > 550) { c.mesh.position.z = -550; c.didStop = false; }
         if (c.mesh.position.z < -550) { c.mesh.position.z = 550; c.didStop = false; }
