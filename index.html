@@ -153,6 +153,96 @@ if (typeof THREE !== 'undefined' && THREE.Texture && !THREE.Texture.prototype.se
     background: linear-gradient(180deg, rgba(9,13,22,0.35), rgba(9,13,22,0.72)), url('./lobby_bg.jpg') center/cover no-repeat !important;
   }
 </style>
+
+<script>
+(function(){
+  // Детализированная 3D-модель легкового автомобиля (кузов, кабина, стёкла, 4 колеса с дисками, фары, стопы, снег)
+  window.createCar3DModel = function(bodyHex) {
+    const g = new THREE.Group();
+    const paint = new THREE.MeshLambertMaterial({ color: bodyHex });
+    const glass = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+    const tireMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+    const rimMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+    const headMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const snowMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+
+    // Нижняя база и капот/багажник
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.1, 13.6), paint);
+    chassis.position.y = 1.75; g.add(chassis);
+
+    // Верхняя кабина со скошенными стойками
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.9, 7.2), paint);
+    cabin.position.set(0, 3.65, -0.4); g.add(cabin);
+
+    // Лобовое, заднее и боковые стёкла
+    const windshields = new THREE.Mesh(new THREE.BoxGeometry(5.72, 1.45, 7.5), glass);
+    windshields.position.set(0, 3.6, -0.4); g.add(windshields);
+
+    // Снежная шапка на крыше авто
+    const roofSnow = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.35, 6.6), snowMat);
+    roofSnow.position.set(0, 4.7, -0.4); g.add(roofSnow);
+
+    // Бамперы, фары и задние фонари
+    [-2.1, 2.1].forEach(fx => {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.65, 0.3), headMat);
+      hl.position.set(fx, 1.9, 6.85); g.add(hl);
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.65, 0.3), tailMat);
+      tl.position.set(fx, 1.9, -6.85); g.add(tl);
+    });
+
+    // 4 колеса с дисками
+    [[-3.2, 4.2], [3.2, 4.2], [-3.2, -4.2], [3.2, -4.2]].forEach(([wx, wz]) => {
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.9, 16), tireMat);
+      tire.rotation.z = Math.PI / 2; tire.position.set(wx, 1.15, wz); g.add(tire);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.96, 12), rimMat);
+      rim.rotation.z = Math.PI / 2; rim.position.set(wx, 1.15, wz); g.add(rim);
+    });
+
+    return g;
+  };
+
+  // Детализированная 3D-модель жёлтого школьного автобуса (капот, 6 колёс, панорамные окна, мигалки, снег)
+  window.createBus3DModel = function() {
+    const g = new THREE.Group();
+    const yellow = new THREE.MeshLambertMaterial({ color: 0xfacc15 });
+    const black = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+    const glass = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const snow = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+
+    // Основной салон
+    const body = new THREE.Mesh(new THREE.BoxGeometry(8.6, 6.8, 21), yellow);
+    body.position.set(0, 4.8, -1.2); g.add(body);
+
+    // Выступающий передний капот автобуса
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(7.8, 4.0, 4.5), yellow);
+    nose.position.set(0, 3.4, 11.2); g.add(nose);
+
+    // Чёрные боковые молдинги и бамперы
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(8.85, 0.6, 21.2), black);
+    stripe.position.set(0, 3.6, -1.2); g.add(stripe);
+
+    // Ряд боковых окон и лобовое стекло
+    const sideWins = new THREE.Mesh(new THREE.BoxGeometry(8.8, 2.4, 18.5), glass);
+    sideWins.position.set(0, 6.2, -1.2); g.add(sideWins);
+    const frontWin = new THREE.Mesh(new THREE.BoxGeometry(7.4, 2.2, 0.4), glass);
+    frontWin.position.set(0, 6.4, 9.35); g.add(frontWin);
+
+    // Снег на крыше автобуса и проблесковые маячки
+    const roofSnow = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.45, 20.2), snow);
+    roofSnow.position.set(0, 8.4, -1.2); g.add(roofSnow);
+
+    // 6 колёс (передние + спаренные задние)
+    [[-4.2, 9.5], [4.2, 9.5], [-4.2, -5.5], [4.2, -5.5], [-4.2, -8.2], [4.2, -8.2]].forEach(([wx, wz]) => {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1.1, 16), black);
+      wheel.rotation.z = Math.PI / 2; wheel.position.set(wx, 1.5, wz); g.add(wheel);
+    });
+
+    return g;
+  };
+})();
+</script>
+
 </head>
 <body>
 
@@ -974,14 +1064,23 @@ function buildGiantBrCity() {
     const pz = -190 + sl * 24;
     mkLine(34, 1.2, -180, pz - 11, 0.09);
     if (sl < 3) {
-      addM(new THREE.Mesh(new THREE.BoxGeometry(24, 8.5, 9.5), busMat), -180, 4.6, pz);
-      addM(new THREE.Mesh(new THREE.BoxGeometry(20, 2.8, 9.8), glassMat), -180, 6.2, pz);
-      obstacles.push({ x: -180, z: pz, hw: 12.5, hd: 5.5, roofY: 9 });
+      const bus3d = window.createBus3DModel();
+      bus3d.rotation.y = Math.PI / 2;
+      addM(bus3d, -180, 0, pz);
+      obstacles.push({ x: -180, z: pz, hw: 13, hd: 5.5, roofY: 9 });
     } else {
-      addM(new THREE.Mesh(new THREE.BoxGeometry(13, 4.5, 6.5), new THREE.MeshLambertMaterial({ color: cCols[sl % 4] })), -182, 2.4, pz);
-      obstacles.push({ x: -182, z: pz, hw: 7, hd: 4, roofY: 5 });
+      const car3d = window.createCar3DModel(cCols[sl % 4]);
+      car3d.rotation.y = Math.PI / 2;
+      addM(car3d, -182, 0, pz);
+      obstacles.push({ x: -182, z: pz, hw: 7.5, hd: 4, roofY: 5 });
     }
   }
+  // Дополнительные 3D-машины на улицах города у школы и ЖК
+  [[-120, 28, Math.PI/2, 0xef4444], [-85, 28, Math.PI/2, 0xe2e8f0], [75, 28, -Math.PI/2, 0x3b82f6], [115, 28, -Math.PI/2, 0x0f172a], [-28, -95, 0, 0x10b981]].forEach(([cx, cz, rot, col]) => {
+    const cModel = window.createCar3DModel(col);
+    cModel.rotation.y = rot;
+    addM(cModel, cx, 0, cz);
+  });
 
   // 4. ФУТБОЛЬНОЕ ПОЛЕ КАК В FIFA (ПОЛОСАТЫЙ ГАЗОН, ДУГИ ШТРАФНЫХ, УГЛОВЫЕ ФЛАЖКИ, 3D-ВОРОТА И СКАМЕЙКИ)
   const grass1 = new THREE.MeshLambertMaterial({ color: 0x16a34a });
@@ -1074,19 +1173,30 @@ function buildGiantBrCity() {
     hoop.position.set(145, 0, bz); scene.add(hoop); mapMeshes.push(hoop);
   });
 
-  // 6. ДЕТАЛИЗИРОВАННЫЙ ЗИМНИЙ ГОРОД ЖК «ЧИСТОЕ НЕБО» ВОКРУГ ШКОЛЫ (ДОМА СО СНЕГОМ, МАГАЗИНЫ И ДВОРЫ)
+  // 6. ДЕТАЛИЗИРОВАННЫЙ ЗИМНИЙ ГОРОД ЖК «ЧИСТОЕ НЕБО» (СЛОЖНАЯ 3D-АРХИТЕКТУРА С ЭРКЕРАМИ И БАЛКОНАМИ)
   [-680, -320, 320, 680].forEach((hx, xi) => [-680, 310, 680].forEach((hz, zi) => {
-    const h = 76 + ((xi + zi) % 3) * 26;
-    addM(new THREE.Mesh(new THREE.BoxGeometry(62, h, 42), jkWhiteMat), hx, h/2, hz);
-    addM(new THREE.Mesh(new THREE.BoxGeometry(64, h - 4, 18), jkDarkMat), hx, h/2, hz);
-    addM(new THREE.Mesh(new THREE.BoxGeometry(26, h - 4, 44), jkDarkMat), hx, h/2, hz);
-    // Снежная крыша дома
-    addM(new THREE.Mesh(new THREE.BoxGeometry(65, 2.5, 45), snowMat), hx, h + 1.2, hz);
-    // Светящиеся окна по этажам
-    for (let fy = 14; fy < h - 8; fy += 14) {
-      addM(new THREE.Mesh(new THREE.BoxGeometry(64.5, 4.8, 44.5), glassMat), hx, fy, hz);
+    const h = 78 + ((xi + zi) % 3) * 28;
+    const bGrp = new THREE.Group();
+
+    // Основная башня + перпендикулярное крыло + выступающие эркеры
+    bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(62, h, 38), jkWhiteMat), { position: new THREE.Vector3(0, h/2, 0) }));
+    bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(34, h + 14, 48), jkDarkMat), { position: new THREE.Vector3(-12, (h+14)/2, 4) }));
+    bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(22, h - 8, 46), jkWhiteMat), { position: new THREE.Vector3(18, (h-8)/2, -3) }));
+
+    // Выступающие поэтажные пояса балконов и остекление
+    for (let fy = 12; fy < h - 6; fy += 13) {
+      bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(65, 2.2, 42), sidewalkMat), { position: new THREE.Vector3(0, fy, 0) }));
+      bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(63.5, 5.2, 40.5), glassMat), { position: new THREE.Vector3(0, fy + 3.8, 0) }));
     }
-    obstacles.push({ x: hx, z: hz, hw: 33, hd: 23, roofY: h });
+
+    // Архитектурные парапеты, надстройки лифтовых шахт и снег на крыше
+    bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(66, 2.5, 43), snowMat), { position: new THREE.Vector3(0, h + 1.2, 0) }));
+    bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(36, 2.5, 50), snowMat), { position: new THREE.Vector3(-12, h + 15.2, 4) }));
+    bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(12, 8, 12), jkDarkMat), { position: new THREE.Vector3(14, h + 4, 0) }));
+
+    bGrp.position.set(hx, 0, hz);
+    scene.add(bGrp); mapMeshes.push(bGrp);
+    obstacles.push({ x: hx, z: hz, hw: 34, hd: 25, roofY: h });
   }));
 
   // Заснеженные ёлки и деревья по всему городу
