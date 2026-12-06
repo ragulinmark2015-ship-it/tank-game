@@ -1030,7 +1030,7 @@ function buildGiantBrCity() {
   clearMap();
   if (typeof cityCars !== 'undefined') cityCars.length = 0;
   if (typeof grid !== 'undefined' && grid) { scene.remove(grid); grid = null; }
-  if (typeof floor !== 'undefined' && floor) floor.scale.set(9.5, 9.5, 1);
+  if (typeof floor !== 'undefined' && floor) floor.scale.set(22.0, 22.0, 1);
 
   // Зимняя городская атмосфера со снегом
   scene.background = new THREE.Color(0xcbd5e1);
@@ -5492,10 +5492,10 @@ setInterval(()=>{
     jkBuilt = true;
 
     if (typeof camera !== 'undefined') {
-      camera.far = 4000;
+      camera.far = 6500;
       camera.updateProjectionMatrix();
     }
-    scene.fog = new THREE.Fog(0xdbeafe, 1200, 3800);
+    scene.fog = new THREE.Fog(0xdbeafe, 2200, 6200);
 
     // 1. НАСТОЯЩИЕ 3D-ВОРОТА С НАТЯНУТОЙ СЕТКОЙ НА ФУТБОЛЬНОМ ПОЛЕ (x=295, z=-235 и z=-25)
     const gPostMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
@@ -5995,7 +5995,7 @@ setInterval(()=>{
   window.appendSchoolDistrictToCity = function() {
     if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
     if (typeof camera !== 'undefined') {
-      camera.far = 4200;
+      camera.far = 6500;
       camera.updateProjectionMatrix();
     }
     // Сдвигаем Школьный квартал, Стадион FIFA и 5-этажки в единую сеть дорог (z = -380..-850), чтобы не накладывались на центр Сюжета!
@@ -6120,6 +6120,122 @@ setInterval(()=>{
       window.buildSnowFieldRelief();
     }
   }, 600);
+})();
+</script>
+
+
+<script>
+(function(){
+  let megaExpanded = false;
+
+  window.expandMegaBrPvpMap = function() {
+    if (megaExpanded || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    megaExpanded = true;
+
+    if (typeof floor !== 'undefined' && floor) floor.scale.set(22.0, 22.0, 1);
+    if (typeof camera !== 'undefined') { camera.far = 6500; camera.updateProjectionMatrix(); }
+
+    const roadMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+    const dashMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const snowMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const driftMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
+    const trunkMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+    const pineMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
+    const borderMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+
+    // 1. Новые магистрали на 5200 единиц (внешнее кольцо проспектов x = ±1150, z = ±1150)
+    [-1150, 1150].forEach(pos => {
+      const rV = new THREE.Mesh(new THREE.PlaneGeometry(52, 5200), roadMat);
+      rV.rotation.x = -Math.PI / 2; rV.position.set(pos, 0.045, 0); scene.add(rV);
+
+      const rH = new THREE.Mesh(new THREE.PlaneGeometry(5200, 52), roadMat);
+      rH.rotation.x = -Math.PI / 2; rH.position.set(0, 0.055, pos); scene.add(rH);
+    });
+
+    // Продлеваем центральный проспект и поперечную улицу до краёв новой большой карты
+    const extV = new THREE.Mesh(new THREE.PlaneGeometry(48, 5200), roadMat);
+    extV.rotation.x = -Math.PI / 2; extV.position.set(0, 0.04, 0); scene.add(extV);
+    const extH = new THREE.Mesh(new THREE.PlaneGeometry(5200, 48), roadMat);
+    extH.rotation.x = -Math.PI / 2; extH.position.set(0, 0.05, 0); scene.add(extH);
+
+    // 2. Дальние кварталы 5-этажек (Северный, Южный, Западный и Восточный районы для КБ и PvP)
+    const redBrick = new THREE.MeshLambertMaterial({ color: 0x991b1b });
+    const yelBrick = new THREE.MeshLambertMaterial({ color: 0xca8a04 });
+    const roofDark = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+    const winSky = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+    const outerDistricts = [
+      // Северный район (z = -950..-1350)
+      { x: -320, z: -980, red: true },  { x: 320,  z: -980, red: false },
+      { x: -950, z: -980, red: false }, { x: 950,  z: -980, red: true },
+      { x: -1350,z: -420, red: true },  { x: 1350, z: -420, red: false },
+      // Южный район (z = +950..+1350)
+      { x: -320, z: 980,  red: false }, { x: 320,  z: 980,  red: true },
+      { x: -950, z: 980,  red: true },  { x: 950,  z: 980,  red: false },
+      { x: -1350,z: 420,  red: false }, { x: 1350, z: 420,  red: true }
+    ];
+
+    outerDistricts.forEach((d, idx) => {
+      const grp = new THREE.Group();
+      const w = 84, h = 46, dp = 32;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, dp), d.red ? redBrick : yelBrick);
+      body.position.y = h / 2; grp.add(body);
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 3, 2.5, dp + 3), snowMat);
+      roof.position.y = h + 1.2; grp.add(roof);
+
+      for (let fy = 8; fy < h - 4; fy += 9) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(w + 1.2, 4.2, dp + 1.2), winSky);
+        win.position.y = fy; grp.add(win);
+      }
+      if (idx % 2 === 1) grp.rotation.y = Math.PI / 2;
+      grp.position.set(d.x, 0, d.z);
+      scene.add(grp);
+
+      if (typeof obstacles !== 'undefined') {
+        const rot = idx % 2 === 1;
+        obstacles.push({ x: d.x, z: d.z, hw: rot ? 18 : 44, hd: rot ? 44 : 18, roofY: h });
+      }
+    });
+
+    // 3. Густой заснеженный лес и сугробы на расширенных просторах (от 700 до 2300)
+    for (let t = 0; t < 180; t++) {
+      const ang = (t * 2.39996);
+      const rad = 750 + (t * 9.5);
+      const tx = Math.cos(ang) * rad;
+      const tz = Math.sin(ang) * rad;
+      if (Math.abs(tx % 1150) < 45 || Math.abs(tz % 1150) < 45) continue;
+
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.8, 12, 6), trunkMat);
+      tr.position.set(tx, 6, tz); scene.add(tr);
+      const cr = new THREE.Mesh(new THREE.ConeGeometry(8.5, 19, 7), pineMat);
+      cr.position.set(tx, 16, tz); scene.add(cr);
+      const sn = new THREE.Mesh(new THREE.ConeGeometry(5.5, 8, 7), snowMat);
+      sn.position.set(tx, 21.5, tz); scene.add(sn);
+    }
+
+    // 4. Внешнее кольцо заснеженных гор на новом горизонте (±2350) и стены границы карты (±2650)
+    for (let m = 0; m < 28; m++) {
+      const a = (m / 28) * Math.PI * 2;
+      const mx = Math.cos(a) * 2350;
+      const mz = Math.sin(a) * 2350;
+      const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), m % 2 === 0 ? snowMat : driftMat);
+      hill.scale.set(280, 95 + (m % 4) * 25, 240);
+      hill.position.set(mx, -2, mz);
+      scene.add(hill);
+    }
+
+    [[0, 2650, 5320, 12], [0, -2650, 5320, 12], [-2650, 0, 12, 5320], [2650, 0, 12, 5320]].forEach(([bx, bz, bw, bd]) => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(bw, 26, bd), borderMat);
+      wall.position.set(bx, 13, bz); scene.add(wall);
+    });
+  };
+
+  setInterval(() => {
+    if (window.gameMode && window.gameMode !== 'lobby') {
+      window.expandMegaBrPvpMap();
+    }
+  }, 500);
 })();
 </script>
 
