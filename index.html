@@ -6044,4 +6044,83 @@ setInterval(()=>{
 })();
 </script>
 
+
+<script>
+(function(){
+  let snowReliefBuilt = false;
+
+  window.buildSnowFieldRelief = function() {
+    if (snowReliefBuilt || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    snowReliefBuilt = true;
+
+    // 1. Процедурная фактурная текстура снежного наста с переливами (для основного белого поля)
+    const sCvs = document.createElement('canvas'); sCvs.width = 256; sCvs.height = 256;
+    const sx = sCvs.getContext('2d');
+    sx.fillStyle = '#f1f5f9'; sx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 420; i++) {
+      const rx = (i * 73) % 256, ry = (i * 137) % 256;
+      const rad = 6 + (i % 14);
+      const grad = sx.createRadialGradient(rx, ry, 1, rx, ry, rad);
+      grad.addColorStop(0, i % 2 === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(203,213,225,0.45)');
+      grad.addColorStop(1, 'rgba(241,245,249,0)');
+      sx.fillStyle = grad;
+      sx.beginPath(); sx.arc(rx, ry, rad, 0, Math.PI * 2); sx.fill();
+    }
+    const snowGroundTex = new THREE.CanvasTexture(sCvs);
+    snowGroundTex.wrapS = snowGroundTex.wrapT = THREE.RepeatWrapping;
+    snowGroundTex.repeat.set(45, 45);
+    if (typeof floorMat !== 'undefined' && floorMat) {
+      floorMat.map = snowGroundTex;
+      floorMat.color.setHex(0xffffff);
+      floorMat.needsUpdate = true;
+    }
+
+    const driftMat1 = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const driftMat2 = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
+
+    // 2. Объёмные снежные сугробы вдоль дорог, у заборов и в парковых зонах (не перекрывают проезжую часть и поля!)
+    const driftSpots = [
+      // Сугробы вдоль главного проспекта (северная и южная обочины)
+      [-110, -28, 18, 2.2, 8],  [-55, -28, 14, 1.8, 7],   [55, -28, 16, 2.0, 7],   [115, -28, 19, 2.4, 8],
+      [-140, 28, 20, 2.5, 9],   [-75, 28, 15, 1.9, 7],    [75, 28, 17, 2.1, 8],    [155, 28, 22, 2.6, 9],
+      // Сугробы вдоль дорог к 5-этажкам (маршруты 154 и 23)
+      [-298, 75, 10, 2.3, 24],  [-342, 110, 11, 2.5, 28], [-298, 195, 10, 2.1, 22],
+      [298, 75, 10, 2.3, 24],   [342, 110, 11, 2.5, 28],  [298, 195, 10, 2.1, 22],
+      // Сугробы возле парковки, стадиона и во дворах
+      [-215, -85, 16, 2.8, 18], [208, -65, 12, 2.2, 16],  [412, -130, 18, 3.2, 45],
+      [-120, 180, 26, 3.0, 22], [120, 180, 28, 3.2, 24],  [0, 260, 34, 3.5, 26]
+    ];
+
+    driftSpots.forEach(([dx, dz, rx, ry, rz], idx) => {
+      const geo = new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+      const drift = new THREE.Mesh(geo, idx % 2 === 0 ? driftMat1 : driftMat2);
+      drift.scale.set(rx, ry, rz);
+      drift.position.set(dx, -0.1, dz);
+      scene.add(drift);
+    });
+
+    // 3. Гряда высоких заснеженных холмов на горизонте по периметру острова
+    const hillSpots = [
+      [-650, -780, 160, 58, 120], [-220, -820, 190, 68, 130], [240, -810, 180, 64, 125], [680, -760, 170, 55, 120],
+      [-780, -240, 130, 52, 180], [-790, 260, 140, 60, 190],  [780, -240, 130, 54, 180], ,
+      [-580, 760, 180, 60, 130], ,     [580, 760, 180, 58, 130]
+    ];
+
+    hillSpots.forEach(([hx, hz, rx, ry, rz], idx) => {
+      const hGeo = new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+      const hill = new THREE.Mesh(hGeo, idx % 2 === 0 ? driftMat1 : driftMat2);
+      hill.scale.set(rx, ry, rz);
+      hill.position.set(hx, -2, hz);
+      scene.add(hill);
+    });
+  };
+
+  setInterval(() => {
+    if (window.gameMode && window.gameMode !== 'lobby') {
+      window.buildSnowFieldRelief();
+    }
+  }, 600);
+})();
+</script>
+
 </body></html>
