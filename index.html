@@ -540,7 +540,8 @@ window.createSpbBus3D = function(routeNum) {
           <option value="pvp">⚔️ КОРОЛЕВСКАЯ БИТВА (PvP)</option>
           <option value="story">📖 СЮЖЕТ: УЧИТЕЛЬНИЦА ИСТОРИИ</option>
         <option value="br">👑 КОРОЛЕВСКАЯ БИТВА (Буря + Возрождение)</option>
-          <option value="open_world">🏙️ ОТКРЫТЫЙ МИР (GTA • Свободный город)</option></select>
+          <option value="open_world">🏙️ ОТКРЫТЫЙ МИР (GTA • Свободный город)</option>
+          <option value="football">⚽ ФУТБОЛ НА ТАНКАХ (Стадион FIFA 3D)</option></select>
         <div style="font-size:12px;color:#94a3b8;line-height:1.4;">1. Хост нажимает «Создать лобби».<br>2. Друзья жмут «Войти в лобби».<br>3. Все нажимают «ГОТОВ!», после чего начинается отсчёт 1-2-3-4!</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -6674,6 +6675,227 @@ setInterval(()=>{
       }, 150);
     }
   }, true);
+})();
+</script>
+
+
+<!-- КИНЕМАТОГРАФИЧЕСКАЯ ПРЕДЫСТОРИЯ «СЕЗОН 1: GROUNDS — ШКОЛА» -->
+<div id="groundsIntroModal" style="display:none;position:fixed;inset:0;z-index:99800;background:radial-gradient(circle at 50% 35%, rgba(14,165,233,0.22), rgba(9,13,22,0.96) 75%);font-family:'Segoe UI',sans-serif;color:#fff;align-items:center;justify-content:center;padding:24px;">
+  <div style="max-width:740px;width:100%;background:rgba(15,23,42,0.92);border:2px solid #38bdf8;border-radius:18px;padding:28px 32px;box-shadow:0 24px 60px rgba(0,0,0,0.85);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span style="background:#facc15;color:#090d16;font-size:11px;font-weight:900;padding:3px 10px;border-radius:6px;letter-spacing:1px;">СЕЗОН 1 • GROUNDS: ШКОЛА</span>
+      <span style="font-size:12px;color:#93c5fd;font-weight:800;">САНКТ-ПЕТЕРБУРГ • ЖК «ЧИСТОЕ НЕБО»</span>
+    </div>
+    <h2 style="font-size:30px;font-weight:900;margin:4px 0 14px;text-transform:uppercase;letter-spacing:0.5px;">ПРЕДЫСТОРИЯ: ПЕРЕМЕНА, КОТОРАЯ ИЗМЕНИЛА ВСЁ</h2>
+    <div style="font-size:14px;line-height:1.65;color:#e2e8f0;background:rgba(2,132,199,0.12);border-left:4px solid #38bdf8;padding:14px 16px;border-radius:8px;margin-bottom:18px;">
+      <p style="margin:0 0 10px;">Обычное зимнее утро в <b>ЖК «Чистое Небо»</b>. Автобусы №154 и №23 подвезли учеников к парадному крыльцу <b>Школы №1</b>, прозвенел звонок на урок истории, но вместо контрольной сработала тревожная сирена.</p>
+      <p style="margin:0 0 10px;">Учительница Истории превратила территорию <b>School Grounds</b> (школьный двор, парковку, баскетбольную площадку и стадион FIFA) в закрытый танковый полигон, разбросав по кварталу зашифрованные «Тетради с двойками».</p>
+      <p style="margin:0;color:#fde047;font-weight:700;">Твоя задача — прорваться через школьный двор, освободить кампус от охраны, победить боссов и вернуть контроль над районом!</p>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;">
+      <button onclick="document.getElementById('groundsIntroModal').style.display='none'" style="background:#334155;color:#fff;border:none;padding:12px 18px;border-radius:10px;font-weight:900;cursor:pointer;">ЗАКРЫТЬ</button>
+      <button onclick="window.launchGroundsStoryNow()" style="background:linear-gradient(90deg,#facc15,#f59e0b);color:#090d16;border:none;padding:12px 24px;border-radius:10px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 6px 20px rgba(250,204,21,0.4);">НАЧАТЬ СЮЖЕТ В GROUNDS: ШКОЛА ▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  let ps5Applied = false;
+
+  // Апгрейд рендера под графику PS5 (ACESFilmicToneMapping + HemisphereLight + Sun Rim Light при 60 FPS)
+  window.applyPs5GraphicsUpgrade = function() {
+    if (ps5Applied || typeof renderer === 'undefined' || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    ps5Applied = true;
+
+    if (THREE.ACESFilmicToneMapping) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+    }
+
+    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.85);
+    hemi.position.set(0, 220, 0);
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xfffbeb, 0.95);
+    sun.position.set(240, 360, 180);
+    scene.add(sun);
+  };
+
+  window.launchGroundsStoryNow = function() {
+    document.getElementById('groundsIntroModal').style.display = 'none';
+    if (typeof window.startStoryMode === 'function') window.startStoryMode();
+    setTimeout(() => {
+      if (typeof floor !== 'undefined' && floor) floor.visible = true;
+      if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
+      if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
+      if (typeof window.buildSnowFieldRelief === 'function') window.buildSnowFieldRelief();
+      const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+      if (me) { me.x = 0; me.z = -48; } // Спавн прямо на школьном дворе Grounds!
+      if (typeof window.showToast === 'function') {
+        window.showToast('СЮЖЕТ GROUNDS: ШКОЛА — Освободи школьный двор и стадион!');
+      }
+    }, 180);
+  };
+
+  // Показываем предысторию перед запуском Сюжета
+  document.addEventListener('click', function(e) {
+    const sel = document.getElementById('fnMode');
+    if (!sel || sel.value !== 'story') return;
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const id = btn.id || '';
+    const txt = (btn.textContent || '').trim().toUpperCase();
+    if (id === 'fnCreateBtn' || txt.includes('СОЗДАТЬ ЛОББИ') || txt.includes('ИГРАТЬ')) {
+      const m = document.getElementById('groundsIntroModal');
+      if (m && m.dataset.shown !== '1') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        m.dataset.shown = '1';
+        m.style.display = 'flex';
+      }
+    }
+  }, true);
+
+  setInterval(() => {
+    if (window.gameMode && window.gameMode !== 'lobby') window.applyPs5GraphicsUpgrade();
+  }, 600);
+})();
+</script>
+
+
+<!-- РАБОЧИЙ РЕЖИМ «ФУТБОЛ НА ТАНКАХ (FIFA 3D)» -->
+<div id="fifaScoreboardHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99700;background:linear-gradient(90deg,#1e3a8a,#0f172a,#991b1b);border:2px solid #facc15;border-radius:14px;padding:8px 22px;color:#fff;font-family:'Segoe UI',sans-serif;align-items:center;gap:16px;">
+  <span style="font-weight:900;color:#38bdf8;font-size:15px;">СИНИЕ</span>
+  <span id="fifaScoreText" style="font-size:24px;font-weight:900;letter-spacing:2px;color:#facc15;">0 : 0</span>
+  <span style="font-weight:900;color:#f87171;font-size:15px;">КРАСНЫЕ</span>
+  <button onclick="window.resetFootballBall()" style="background:#334155;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">Мяч в центр</button>
+  <button onclick="window.exitTankFootballMode()" style="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">Выйти</button>
+</div>
+
+<script>
+(function(){
+  let ballMesh = null, scoreB = 0, scoreR = 0, goalWait = 0;
+  const ball = { x: 295, y: 4.5, z: -130, vx: 0, vy: 0, vz: 0, r: 4.5 };
+
+  function ensureBallMesh() {
+    if (typeof scene === 'undefined' || typeof THREE === 'undefined') return null;
+    if (!ballMesh || !ballMesh.parent) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#0f172a';
+      for (let px = 16; px < 256; px += 48) for (let py = 16; py < 128; py += 48) { x.beginPath(); x.arc(px + ((py / 48) % 2) * 24, py, 13, 0, Math.PI * 2); x.fill(); }
+      ballMesh = new THREE.Mesh(new THREE.SphereGeometry(ball.r, 20, 16), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }));
+      scene.add(ballMesh);
+    }
+    ballMesh.visible = true;
+    return ballMesh;
+  }
+
+  window.resetFootballBall = () => { ball.x = 295; ball.y = ball.r; ball.z = -130; ball.vx = ball.vy = ball.vz = 0; };
+  window.exitTankFootballMode = () => {
+    window._forceLocalFootball = false; window.gameMode = 'lobby';
+    document.getElementById('fifaScoreboardHud').style.display = 'none';
+    const l = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay');
+    if (l) l.style.display = 'flex';
+  };
+
+  window.startTankFootballMode = () => {
+    window._forceLocalFootball = true; window.gameMode = 'football'; window._skyAlt = 0; window._skyGliding = false;
+    ['fnLobby', 'lobbyOverlay', 'startScreen', 'fnPlayDock', 'fnLockerScreen', 'fnQuestsScreen', 'groundsIntroModal'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    if (typeof floor !== 'undefined' && floor) floor.visible = true;
+    if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
+    if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
+    if (typeof window.applyPs5GraphicsUpgrade === 'function') window.applyPs5GraphicsUpgrade();
+    scoreB = scoreR = goalWait = 0;
+    document.getElementById('fifaScoreText').textContent = '0 : 0';
+    window.resetFootballBall(); ensureBallMesh();
+
+    if (typeof state !== 'undefined') {
+      if (!state.players) state.players = {};
+      const id = (typeof myId !== 'undefined' && myId) ? myId : 'local_player'; window.myId = id;
+      state.players[id] = Object.assign(state.players[id] || {}, { id, x: 295, z: -95, rotY: Math.PI, hp: 300, maxHp: 300, alive: true });
+      if (typeof tankMeshes !== 'undefined' && tankMeshes[id]) { tankMeshes[id].visible = true; tankMeshes[id].position.set(295, 0, -95); }
+    }
+    if (typeof camera !== 'undefined') { camera.position.set(295, 22, -68); camera.lookAt(295, 4, -130); }
+    if (window.showToast) window.showToast('⚽ ФУТБОЛ ЗАПУЩЕН! Толкай мяч или стреляй по нему!');
+  };
+
+  document.addEventListener('click', e => {
+    const sel = document.getElementById('fnMode');
+    if (!sel || sel.value !== 'football') return;
+    const btn = e.target.closest('button'); if (!btn) return;
+    const t = (btn.textContent || '').trim().toUpperCase();
+    if (btn.id === 'fnCreateBtn' || btn.id === 'fnReadyBtn' || t.includes('СОЗДАТЬ') || t.includes('ГОТОВ') || t.includes('ИГРАТЬ')) {
+      e.preventDefault(); e.stopImmediatePropagation(); window.startTankFootballMode();
+    }
+  }, true);
+
+  let lastTs = performance.now();
+  function loop() {
+    requestAnimationFrame(loop);
+    const sel = document.getElementById('fnMode');
+    if (sel && !document.getElementById('directFootballBtn')) {
+      const b = document.createElement('button'); b.id = 'directFootballBtn'; b.type = 'button';
+      b.textContent = '⚽ ЗАПУСТИТЬ ФУТБОЛ (1 КЛИК)';
+      b.style.cssText = 'width:100%;padding:10px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:900;font-size:12px;cursor:pointer;margin-bottom:8px;';
+      b.onclick = () => window.startTankFootballMode();
+      sel.insertAdjacentElement('afterend', b);
+    }
+
+    const now = performance.now(), dt = Math.min((now - lastTs) / 1000, 0.05); lastTs = now;
+    if (window._forceLocalFootball) window.gameMode = 'football';
+    const hud = document.getElementById('fifaScoreboardHud');
+    if (hud) hud.style.display = window.gameMode === 'football' ? 'flex' : 'none';
+    if (window.gameMode !== 'football') return;
+
+    const m = ensureBallMesh(); if (!m) return;
+    if (goalWait > 0) goalWait -= dt;
+
+    if (typeof state !== 'undefined' && state.players) {
+      Object.values(state.players).forEach(p => {
+        if (!p) return;
+        const dx = ball.x - p.x, dz = ball.z - p.z, dist = Math.hypot(dx, dz);
+        if (dist < ball.r + 4.2 && dist > 0.01) {
+          const nx = dx / dist, nz = dz / dist;
+          ball.x = p.x + nx * (ball.r + 4.4); ball.z = p.z + nz * (ball.r + 4.4);
+          ball.vx += nx * 68; ball.vz += nz * 68; ball.vy = 16;
+        }
+      });
+    }
+
+    if (typeof state !== 'undefined' && Array.isArray(state.bullets)) {
+      for (let i = state.bullets.length - 1; i >= 0; i--) {
+        const b = state.bullets[i]; if (!b) continue;
+        const dx = ball.x - b.x, dz = ball.z - b.z, dist = Math.hypot(dx, dz);
+        if (dist < ball.r + 3.0 && dist > 0.01) {
+          const nx = dx / dist, nz = dz / dist;
+          ball.vx += nx * 105; ball.vz += nz * 105; ball.vy = 22; b.life = 0;
+        }
+      }
+    }
+
+    ball.vy -= 38 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.z += ball.vz * dt;
+    if (ball.y <= ball.r) { ball.y = ball.r; ball.vy = ball.vy < -3 ? -ball.vy * 0.55 : 0; }
+    ball.vx *= Math.pow(0.45, dt); ball.vz *= Math.pow(0.45, dt);
+
+    const inGoalX = Math.abs(ball.x - 295) < 15.5;
+    if (goalWait <= 0 && inGoalX && ball.z <= -235) {
+      scoreB++; goalWait = 3; document.getElementById('fifaScoreText').textContent = scoreB + ' : ' + scoreR;
+      if (window.showToast) window.showToast('⚽ ГООООЛ! СИНИЕ ЗАБИЛИ!');
+      setTimeout(window.resetFootballBall, 2000);
+    } else if (goalWait <= 0 && inGoalX && ball.z >= -25) {
+      scoreR++; goalWait = 3; document.getElementById('fifaScoreText').textContent = scoreB + ' : ' + scoreR;
+      if (window.showToast) window.showToast('⚽ ГООООЛ! КРАСНЫЕ ЗАБИЛИ!');
+      setTimeout(window.resetFootballBall, 2000);
+    } else {
+      if (ball.x < 226) { ball.x = 226; ball.vx = Math.abs(ball.vx) * 0.85; }
+      if (ball.x > 364) { ball.x = 364; ball.vx = -Math.abs(ball.vx) * 0.85; }
+      if (ball.z < -236 && !inGoalX) { ball.z = -236; ball.vz = Math.abs(ball.vz) * 0.85; }
+      if (ball.z > -24 && !inGoalX)  { ball.z = -24;  ball.vz = -Math.abs(ball.vz) * 0.85; }
+    }
+    m.position.set(ball.x, ball.y, ball.z);
+  }
+  loop();
 })();
 </script>
 
