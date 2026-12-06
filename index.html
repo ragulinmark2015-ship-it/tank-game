@@ -539,14 +539,14 @@ window.createSpbBus3D = function(routeNum) {
         <select id="fnMode" style="width:100%;padding:10px;border-radius:8px;background:#1e293b;color:#fff;border:2px solid #38bdf8;font-weight:bold;margin-bottom:10px;">
           <option value="pvp">⚔️ КОРОЛЕВСКАЯ БИТВА (PvP)</option>
           <option value="story">📖 СЮЖЕТ: УЧИТЕЛЬНИЦА ИСТОРИИ</option>
-        <option value="br">👑 КОРОЛЕВСКАЯ БИТВА (Буря + Возрождение)</option></select>
+        <option value="br">👑 КОРОЛЕВСКАЯ БИТВА (Буря + Возрождение)</option>
+          <option value="open_world">🏙️ ОТКРЫТЫЙ МИР (GTA • Свободный город)</option></select>
         <div style="font-size:12px;color:#94a3b8;line-height:1.4;">1. Хост нажимает «Создать лобби».<br>2. Друзья жмут «Войти в лобби».<br>3. Все нажимают «ГОТОВ!», после чего начинается отсчёт 1-2-3-4!</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button id="fnCreateBtn" style="padding:12px;background:#0ea5e9;font-size:15px;">СОЗДАТЬ ЛОББИ (ХОСТ)</button>
         <button id="fnJoinBtn" style="padding:12px;background:#6366f1;font-size:15px;">ВОЙТИ В ЛОББИ (ИГРОК)</button>
-        <button 
-      <div style="margin-top:8px;padding:8px;background:rgba(245,158,11,0.12);border:1px solid #f59e0b;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="margin-top:8px;padding:8px;background:rgba(245,158,11,0.12);border:1px solid #f59e0b;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
         <span style="font-size:12px;color:#fde047;font-weight:800;">🪙 Монеты: <b id="coinVal">0</b></span>
         <button id="upgDmgBtn" onclick="window.buyDmgUpgrade&&window.buyDmgUpgrade()" style="padding:5px 10px;font-size:11px;background:#f59e0b;color:#0f172a;border-radius:6px;font-weight:800;">+Урон (50🪙)</button>
       </div>
@@ -6645,6 +6645,35 @@ setInterval(()=>{
   }, true);
 
   setInterval(injectOpenWorldCard, 500);
+})();
+</script>
+
+
+<script>
+(function(){
+  const modeSel = document.getElementById('fnMode');
+  if (modeSel) {
+    modeSel.addEventListener('change', () => {
+      window._isOpenWorldSelected = (modeSel.value === 'open_world');
+    });
+  }
+
+  // Перехватываем нажатие на СОЗДАТЬ ЛОББИ (ХОСТ) или старт матча, если выбран open_world
+  document.addEventListener('click', function(e) {
+    const sel = document.getElementById('fnMode');
+    if (!sel || sel.value !== 'open_world') return;
+
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const id = btn.id || '';
+    const txt = (btn.textContent || '').trim().toUpperCase();
+
+    if (id === 'fnCreateBtn' || id === 'fnReadyBtn' || txt.includes('СОЗДАТЬ ЛОББИ') || txt.includes('ГОТОВ') || txt.includes('ИГРАТЬ')) {
+      setTimeout(() => {
+        if (typeof window.startOpenWorldMode === 'function') window.startOpenWorldMode();
+      }, 150);
+    }
+  }, true);
 })();
 </script>
 
