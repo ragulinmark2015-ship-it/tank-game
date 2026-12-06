@@ -284,6 +284,7 @@ window.createSpbBus3D = function(routeNum) {
 };
 </script>
 
+<style>#fnPassScreen, #fnQuestsScreen, #fnBp { display: none !important; }</style>
 </head>
 <body>
 
@@ -6764,6 +6765,9 @@ setInterval(()=>{
 </script>
 
 
+
+
+
 <!-- РАБОЧИЙ РЕЖИМ «ФУТБОЛ НА ТАНКАХ (FIFA 3D)» -->
 <div id="fifaScoreboardHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99700;background:linear-gradient(90deg,#1e3a8a,#0f172a,#991b1b);border:2px solid #facc15;border-radius:14px;padding:8px 22px;color:#fff;font-family:'Segoe UI',sans-serif;align-items:center;gap:16px;">
   <span style="font-weight:900;color:#38bdf8;font-size:15px;">СИНИЕ</span>
@@ -6800,35 +6804,39 @@ setInterval(()=>{
   };
 
   window.startTankFootballMode = () => {
-    window._forceLocalFootball = true; window.gameMode = 'football'; window._skyAlt = 0; window._skyGliding = false;
-    ['fnLobby', 'lobbyOverlay', 'startScreen', 'fnPlayDock', 'fnLockerScreen', 'fnQuestsScreen', 'groundsIntroModal'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    window._forceLocalFootball = true;
+    window.gameMode = 'football';
+    window._skyAlt = 0;
+    window._skyGliding = false;
+    window._freeCamMapMode = false;
+
+    ['fnLobby', 'lobbyOverlay', 'startScreen', 'fnPlayDock', 'fnLockerScreen', 'groundsIntroModal', 'mapViewerHud'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.style.display = 'none';
+    });
+
     if (typeof floor !== 'undefined' && floor) floor.visible = true;
     if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
     if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
     if (typeof window.applyPs5GraphicsUpgrade === 'function') window.applyPs5GraphicsUpgrade();
+
     scoreB = scoreR = goalWait = 0;
     document.getElementById('fifaScoreText').textContent = '0 : 0';
-    window.resetFootballBall(); ensureBallMesh();
+    window.resetFootballBall();
+    ensureBallMesh();
 
+    // Спавним танк игрока на стадионе FIFA (x = 295, z = -95) лицом к центру поля (z = -130)
     if (typeof state !== 'undefined') {
       if (!state.players) state.players = {};
       const id = (typeof myId !== 'undefined' && myId) ? myId : 'local_player'; window.myId = id;
       state.players[id] = Object.assign(state.players[id] || {}, { id, x: 295, z: -95, rotY: Math.PI, hp: 300, maxHp: 300, alive: true });
-      if (typeof tankMeshes !== 'undefined' && tankMeshes[id]) { tankMeshes[id].visible = true; tankMeshes[id].position.set(295, 0, -95); }
+      if (typeof tankMeshes !== 'undefined' && tankMeshes[id]) {
+        tankMeshes[id].visible = true;
+        tankMeshes[id].position.set(295, 0, -95);
+        tankMeshes[id].rotation.y = Math.PI;
+      }
     }
-    if (typeof camera !== 'undefined') { camera.position.set(295, 22, -68); camera.lookAt(295, 4, -130); }
-    if (window.showToast) window.showToast('⚽ ФУТБОЛ ЗАПУЩЕН! Толкай мяч или стреляй по нему!');
+    if (window.showToast) window.showToast('⚽ ФУТБОЛ НА СТАДИОНЕ FIFA! Управляй танком [WASD] и забивай мяч!');
   };
-
-  document.addEventListener('click', e => {
-    const sel = document.getElementById('fnMode');
-    if (!sel || sel.value !== 'football') return;
-    const btn = e.target.closest('button'); if (!btn) return;
-    const t = (btn.textContent || '').trim().toUpperCase();
-    if (btn.id === 'fnCreateBtn' || btn.id === 'fnReadyBtn' || t.includes('СОЗДАТЬ') || t.includes('ГОТОВ') || t.includes('ИГРАТЬ')) {
-      e.preventDefault(); e.stopImmediatePropagation(); window.startTankFootballMode();
-    }
-  }, true);
 
   let lastTs = performance.now();
   function loop() {
@@ -6843,7 +6851,11 @@ setInterval(()=>{
     }
 
     const now = performance.now(), dt = Math.min((now - lastTs) / 1000, 0.05); lastTs = now;
-    if (window._forceLocalFootball) window.gameMode = 'football';
+    if (window._forceLocalFootball) {
+      window.gameMode = 'football';
+      window._skyAlt = 0;
+    }
+
     const hud = document.getElementById('fifaScoreboardHud');
     if (hud) hud.style.display = window.gameMode === 'football' ? 'flex' : 'none';
     if (window.gameMode !== 'football') return;
@@ -6851,6 +6863,22 @@ setInterval(()=>{
     const m = ensureBallMesh(); if (!m) return;
     if (goalWait > 0) goalWait -= dt;
 
+    // Привязываем камеру строго за танком игрока на стадионе FIFA, чтобы она не улетала на школу!
+    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+    if (me && typeof camera !== 'undefined') {
+      if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) {
+        tankMeshes[myId].visible = true;
+        tankMeshes[myId].position.set(me.x, 0, me.z);
+        tankMeshes[myId].rotation.y = me.rotY || 0;
+      }
+      const camDist = 26;
+      const cx = me.x - Math.sin(me.rotY || 0) * camDist;
+      const cz = me.z - Math.cos(me.rotY || 0) * camDist;
+      camera.position.set(cx, 16, cz);
+      camera.lookAt(me.x, 3, me.z);
+    }
+
+    // Удар корпусом танка по мячу
     if (typeof state !== 'undefined' && state.players) {
       Object.values(state.players).forEach(p => {
         if (!p) return;
@@ -6863,6 +6891,7 @@ setInterval(()=>{
       });
     }
 
+    // Удар снарядами по мячу
     if (typeof state !== 'undefined' && Array.isArray(state.bullets)) {
       for (let i = state.bullets.length - 1; i >= 0; i--) {
         const b = state.bullets[i]; if (!b) continue;
