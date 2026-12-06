@@ -6518,4 +6518,77 @@ setInterval(()=>{
 })();
 </script>
 
+
+<button id="openWorldQuickBtn" onclick="window.startOpenWorldMode()" style="position:fixed;bottom:86px;right:24px;z-index:2600;background:linear-gradient(90deg,#f59e0b,#d97706);color:#090d16;border:2px solid #fef08a;padding:12px 20px;border-radius:12px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.65);letter-spacing:0.5px;">ОТКРЫТЫЙ МИР (GTA)</button>
+
+<script>
+(function(){
+  window.startOpenWorldMode = function() {
+    window.gameMode = 'open_world';
+
+    // Скрываем экраны главного меню и лобби
+    ['fnLobby', 'lobbyOverlay', 'startScreen', 'fnPlayDock', 'fnLockerScreen', 'fnQuestsScreen', 'openWorldQuickBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+
+    // Показываем 3D-пол и строим весь зимний мегаполис + локации GTA 6 + расширение карты
+    if (typeof floor !== 'undefined' && floor) floor.visible = true;
+    if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
+    if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
+    if (typeof window.expandMegaBrPvpMap === 'function') window.expandMegaBrPvpMap();
+    if (typeof window.buildGta6Locations === 'function') window.buildGta6Locations();
+    if (typeof window.buildSnowFieldRelief === 'function') window.buildSnowFieldRelief();
+
+    // Спавним игрока на главном проспекте перед Школой №1 и Супермаркетом 24/7 (без бури!)
+    if (typeof state !== 'undefined' && typeof myId !== 'undefined') {
+      if (!state.players) state.players = {};
+      if (!state.players[myId]) {
+        state.players[myId] = { id: myId, x: -45, z: 10, rotY: 0, hp: 150, maxHp: 150, score: 0, name: 'Игрок' };
+      } else {
+        state.players[myId].x = -45;
+        state.players[myId].z = 10;
+        state.players[myId].hp = 150;
+      }
+      if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) {
+        tankMeshes[myId].visible = true;
+        tankMeshes[myId].position.set(-45, 0, 10);
+      }
+    }
+
+    // Отключаем сужение зоны (бурю) в свободном режиме
+    window._skyAlt = 0;
+    window._skyGliding = false;
+    if (typeof brState !== 'undefined' && brState) {
+      brState.active = false;
+      brState.radius = 9999;
+    }
+
+    if (typeof window.showToast === 'function') {
+      window.showToast('РЕЖИМ ОТКРЫТЫЙ МИР (GTA): Свободная езда, миссии, Супермаркет 24/7 и АЗС!');
+    }
+  };
+
+  // Показываем кнопку «ОТКРЫТЫЙ МИР (GTA)» только когда игрок находится в главном меню
+  setInterval(() => {
+    const btn = document.getElementById('openWorldQuickBtn');
+    if (btn) {
+      const inLobby = !window.gameMode || window.gameMode === 'lobby';
+      btn.style.display = inLobby ? 'block' : 'none';
+    }
+    // В режиме открытого мира поддерживаем бесконечное здоровье/возрождение и отсутствие бури
+    if (window.gameMode === 'open_world') {
+      if (typeof brState !== 'undefined' && brState) brState.radius = 9999;
+      const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+      if (me && me.hp <= 0) {
+        me.hp = me.maxHp || 150;
+        me.x = -45;
+        me.z = 10;
+        if (typeof window.showToast === 'function') window.showToast('Возрождение на проспекте у Школы №1!');
+      }
+    }
+  }, 400);
+})();
+</script>
+
 </body></html>
