@@ -5982,14 +5982,7 @@ setInterval(()=>{
   let mergedDone = false;
 
   // Объединяем старую сюжетную улицу (buildPerfectCity) и наш зимний город (buildGiantBrCity + ЖК Чистое Небо) в единую карту!
-  const origPerfectCity = window.buildPerfectCity;
-  window.buildPerfectCity = function(theme) {
-    if (typeof origPerfectCity === 'function') origPerfectCity(theme);
-    // Сразу достраиваем поверх северного/восточного сектора нашу Школу №1, стадион FIFA, баскетбол, 5-этажки и трафик СПб!
-    if (typeof window.appendSchoolDistrictToCity === 'function') {
-      window.appendSchoolDistrictToCity();
-    }
-  };
+  window.buildPerfectCity = function() { if (typeof buildGiantBrCity === "function") buildGiantBrCity(); };
 
   window.appendSchoolDistrictToCity = function() {
     if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
@@ -6291,6 +6284,237 @@ setInterval(()=>{
   setInterval(() => {
     if (window.gameMode && window.gameMode !== 'lobby') nukeAllPvpBorders();
   }, 400);
+})();
+</script>
+
+
+<script>
+(function(){
+  window._destructibles = [];
+  let gtaWorldBuilt = false;
+
+  window.spawnGtaExplosion = function(x, y, z, scale) {
+    if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    const boom = new THREE.Mesh(
+      new THREE.SphereGeometry(scale || 8, 14, 12),
+      new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.9 })
+    );
+    boom.position.set(x, y || 4, z);
+    scene.add(boom);
+    let t = 0;
+    const animBoom = () => {
+      t += 0.06;
+      boom.scale.setScalar(1 + t * 2.2);
+      boom.material.opacity = Math.max(0, 0.9 - t * 1.4);
+      if (t < 0.65) requestAnimationFrame(animBoom);
+      else scene.remove(boom);
+    };
+    animBoom();
+    if (typeof window.playSfx === 'function') window.playSfx('boom');
+  };
+
+  window.buildGta6Locations = function() {
+    if (gtaWorldBuilt || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    gtaWorldBuilt = true;
+
+    const addDestructible = (mesh, x, z, hw, hd, hp, type, pts) => {
+      mesh.position.set(x, mesh.position.y, z);
+      scene.add(mesh);
+      window._destructibles.push({ mesh, x, z, hw, hd, hp, maxHp: hp, type, pts, alive: true, respawn: 0 });
+    };
+
+    // =========================================================================
+    // 1. СУПЕРМАРКЕТ «МАРКЕТ 24/7» (x = -235, z = -48) — ВСЁ ВНУТРИ ВЗРЫВАЕТСЯ!
+    // =========================================================================
+    const smWall = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
+    const smGreen = new THREE.MeshBasicMaterial({ color: 0x16a34a });
+    const smRoof = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+    const smGlass = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 });
+
+    // Задняя и боковые стены супермаркета + крыша со светящейся вывеской «СУПЕРМАРКЕТ 24/7»
+    const backW = new THREE.Mesh(new THREE.BoxGeometry(66, 18, 2), smWall); backW.position.set(-235, 9, -68); scene.add(backW);
+    const leftW = new THREE.Mesh(new THREE.BoxGeometry(2, 18, 34), smWall); leftW.position.set(-267, 9, -51); scene.add(leftW);
+    const rightW = new THREE.Mesh(new THREE.BoxGeometry(2, 18, 34), smWall); rightW.position.set(-203, 9, -51); scene.add(rightW);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(68, 2.2, 36), smRoof); roof.position.set(-235, 19, -51); scene.add(roof);
+    const banner = new THREE.Mesh(new THREE.BoxGeometry(54, 4.5, 1.2), smGreen); banner.position.set(-235, 22, -33.5); scene.add(banner);
+
+    // Разрушаемые стеклянные витрины супермаркета спереди (z = -34)
+    [-252, -235, -218].forEach(vx => {
+      const glassPane = new THREE.Mesh(new THREE.BoxGeometry(15, 12, 0.8), smGlass);
+      glassPane.position.y = 6;
+      addDestructible(glassPane, vx, -34, 7.5, 1.2, 25, 'market', 1);
+    });
+
+    // Разрушаемые стеллажи с товарами и кассы внутри супермаркета
+    const shelfColors = [0xef4444, 0xfacc15, 0x3b82f6, 0xa855f7];
+    [-254, -241, -228, -215].forEach((sx, idx) => {
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(4.5, 7.5, 16), new THREE.MeshLambertMaterial({ color: shelfColors[idx] }));
+      shelf.position.y = 3.75;
+      addDestructible(shelf, sx, -52, 2.6, 8.2, 30, 'market', 1);
+    });
+
+    // =========================================================================
+    // 2. ЗАПРАВКА АЗС (x = 175, z = 48) — ЦИСТЕРНЫ И КОЛОНКИ ВЗРЫВАЮТСЯ!
+    // =========================================================================
+    const azsRoof = new THREE.Mesh(new THREE.BoxGeometry(54, 2.2, 30), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
+    azsRoof.position.set(175, 16, 48); scene.add(azsRoof);
+    [[152, 36], [198, 36], [152, 60], [198, 60]].forEach(([px, pz]) => {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 16, 8), smWall);
+      p.position.set(px, 8, pz); scene.add(p);
+    });
+
+    // 4 взрывоопасные топливные колонки и цистерны на АЗС
+    [160, 175, 190].forEach(cx => {
+      const pump = new THREE.Mesh(new THREE.BoxGeometry(3.2, 6.5, 2.6), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+      pump.position.y = 3.25;
+      addDestructible(pump, cx, 48, 2.2, 2.0, 25, 'azs', 1);
+    });
+    const fuelTank = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 16, 14), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+    fuelTank.rotation.z = Math.PI / 2; fuelTank.position.y = 4.2;
+    addDestructible(fuelTank, 175, 68, 8.5, 4.5, 40, 'azs', 2);
+
+    // =========================================================================
+    // 3. ПРИПАРКОВАННЫЕ ВЗРЫВАЕМЫЕ 3D-МАШИНЫ ПО ВСЕМУ ГОРОДУ (НЕ ПРОЕХАТЬ НАСКВОЗЬ!)
+    // =========================================================================
+    const carCols = [0xef4444, 0x3b82f6, 0xe2e8f0, 0x10b981, 0xf97316, 0xa855f7];
+    const parkedSpots = [
+      [-235, -22], [-212, -22], [155, 26], [195, 26], [-115, 26], [85, 26],
+      [-295, 145], [295, 145], [-95, 195], [95, 195], [-180, -190], [-180, -166]
+    ];
+    parkedSpots.forEach(([px, pz], i) => {
+      const carM = typeof window.createCar3DModel === 'function' ? window.createCar3DModel(carCols[i % carCols.length]) : new THREE.Group();
+      carM.rotation.y = Math.PI / 2;
+      addDestructible(carM, px, pz, 7.2, 3.8, 35, 'car', 1);
+    });
+  };
+})();
+</script>
+
+
+<!-- ПАНЕЛЬ МИССИЙ ОТКРЫТОГО МИРА GTA 6 И ЗВЁЗД РОЗЫСКА -->
+<div id="gta6MissionHud" style="display:none;position:fixed;top:105px;left:18px;z-index:96500;width:295px;background:rgba(9,13,22,0.88);border-left:4px solid #facc15;border-radius:10px;padding:11px 14px;color:#fff;font-family:'Segoe UI',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.75);">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+    <span style="font-size:10px;font-weight:900;color:#facc15;letter-spacing:1px;">ОТКРЫТЫЙ МИР • МИССИЯ GTA</span>
+    <span id="gtaStarsText" style="font-size:14px;color:#facc15;letter-spacing:2px;">★☆☆☆☆</span>
+  </div>
+  <div id="gtaMissionTitle" style="font-size:13px;font-weight:900;margin-bottom:4px;">РАЗГРОМ СУПЕРМАРКЕТА 24/7</div>
+  <div id="gtaMissionDesc" style="font-size:11px;color:#cbd5e1;margin-bottom:6px;">Разнеси витрины и стеллажи в Супермаркете слева от Школы!</div>
+  <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900;">
+    <span style="color:#38bdf8;">Прогресс: <span id="gtaMissionProg">0 / 5</span></span>
+    <span style="color:#4ade80;">Награда: +<span id="gtaMissionReward">500</span> 🪙</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  const MISSIONS = [
+    { type: 'market', title: 'РАЗГРОМ СУПЕРМАРКЕТА 24/7', desc: 'Ворвись в Супермаркет (слева от Школы) и разнеси 5 стеллажей/витрин!', goal: 5, reward: 500 },
+    { type: 'azs',    title: 'МЕГА-ВЗРЫВ НА АЗС',          desc: 'Найди заправку АЗС справа на проспекте и взорви 3 колонки/цистерну!', goal: 3, reward: 750 },
+    { type: 'car',    title: 'ПОЛНЫЙ БЕСПРЕДЕЛ НА ДОРОГАХ', desc: 'Протарань или взорви выстрелами 5 автомобилей в городе!', goal: 5, reward: 1000 },
+    { type: 'any',    title: 'СВОБОДНОЕ РАЗРУШЕНИЕ GTA 6',  desc: 'Взрывай любые машины, витрины и заправки по всему городу!', goal: 10, reward: 2000 }
+  ];
+
+  let mIdx = 0, mProg = 0, wantedStars = 1;
+
+  function updateMissionHud() {
+    const m = MISSIONS[mIdx % MISSIONS.length];
+    const t = document.getElementById('gtaMissionTitle');
+    const d = document.getElementById('gtaMissionDesc');
+    const p = document.getElementById('gtaMissionProg');
+    const r = document.getElementById('gtaMissionReward');
+    const st = document.getElementById('gtaStarsText');
+    if (t) t.textContent = m.title;
+    if (d) d.textContent = m.desc;
+    if (p) p.textContent = mProg + ' / ' + m.goal;
+    if (r) r.textContent = m.reward;
+    if (st) st.textContent = '★'.repeat(wantedStars) + '☆'.repeat(5 - wantedStars);
+  }
+
+  function registerDestruction(type, pts) {
+    const m = MISSIONS[mIdx % MISSIONS.length];
+    if (m.type === 'any' || m.type === type) {
+      mProg += (pts || 1);
+      if (mProg >= m.goal) {
+        if (typeof window.showToast === 'function') {
+          window.showToast('МИССИЯ ВЫПОЛНЕНА: ' + m.title + ' (+' + m.reward + ' монет)!');
+        }
+        mIdx++;
+        mProg = 0;
+        wantedStars = Math.min(5, wantedStars + 1);
+      }
+    }
+    updateMissionHud();
+  }
+
+  function tickDestructiblesAndCollisions() {
+    requestAnimationFrame(tickDestructiblesAndCollisions);
+    const hud = document.getElementById('gta6MissionHud');
+    const inWorld = window.gameMode && window.gameMode !== 'lobby';
+    if (hud) hud.style.display = inWorld ? 'block' : 'none';
+    if (!inWorld) return;
+
+    if (typeof window.buildGta6Locations === 'function') window.buildGta6Locations();
+
+    const list = window._destructibles || [];
+    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+    const bullets = (typeof state !== 'undefined' && Array.isArray(state.bullets)) ? state.bullets : [];
+
+    for (let i = 0; i < list.length; i++) {
+      const obj = list[i];
+      if (!obj.alive) {
+        obj.respawn -= 0.016;
+        if (obj.respawn <= 0) {
+          obj.alive = true;
+          obj.hp = obj.maxHp;
+          obj.mesh.visible = true;
+        }
+        continue;
+      }
+
+      // 1. Проверка попадания снарядов в машины, витрины супермаркета и цистерны АЗС
+      for (let b = bullets.length - 1; b >= 0; b--) {
+        const blt = bullets[b];
+        if (!blt) continue;
+        if (Math.abs(blt.x - obj.x) < obj.hw + 2.2 && Math.abs(blt.z - obj.z) < obj.hd + 2.2) {
+          obj.hp -= 25;
+          blt.life = 0;
+          if (obj.hp <= 0) {
+            obj.alive = false;
+            obj.mesh.visible = false;
+            obj.respawn = 18;
+            window.spawnGtaExplosion(obj.x, 4, obj.z, obj.type === 'azs' ? 16 : 9);
+            registerDestruction(obj.type, obj.pts);
+            break;
+          }
+        }
+      }
+
+      if (!obj.alive || !me) continue;
+
+      // 2. Твёрдая коллизия танка с машинами и объектами + взрыв при таране на высокой скорости!
+      const dx = me.x - obj.x;
+      const dz = me.z - obj.z;
+      const ox = (obj.hw + 3.0) - Math.abs(dx);
+      const oz = (obj.hd + 3.0) - Math.abs(dz);
+      if (ox > 0 && oz > 0) {
+        // Танк таранит и разносит объект, при этом чувствует физический толчок
+        obj.hp -= 12;
+        if (ox < oz) me.x += (dx >= 0 ? ox : -ox) * 0.65;
+        else me.z += (dz >= 0 ? oz : -oz) * 0.65;
+
+        if (obj.hp <= 0) {
+          obj.alive = false;
+          obj.mesh.visible = false;
+          obj.respawn = 18;
+          window.spawnGtaExplosion(obj.x, 4, obj.z, obj.type === 'azs' ? 16 : 9);
+          registerDestruction(obj.type, obj.pts);
+        }
+      }
+    }
+  }
+
+  updateMissionHud();
+  tickDestructiblesAndCollisions();
 })();
 </script>
 
