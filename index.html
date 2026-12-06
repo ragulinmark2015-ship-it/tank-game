@@ -5590,18 +5590,69 @@ setInterval(()=>{
         grp.add(pipe);
       });
 
-      // 3. Детализированная крыша со слуховыми окнами, вентшахтами и снегом
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(w, d) * 0.56, 12, 4), roofTileMat);
-      roof.position.y = 3.4 + h + 5.8; roof.rotation.y = Math.PI / 4;
-      roof.scale.set(w / 56, 1, d / 56); grp.add(roof);
+      // 3. Реалистичная 3D-двускатная крыша с текстурой металлочерепицы, коньком, слуховыми окнами и снегом
+      const rCvs = document.createElement('canvas'); rCvs.width = 256; rCvs.height = 256;
+      const rx = rCvs.getContext('2d');
+      rx.fillStyle = '#1e293b'; rx.fillRect(0, 0, 256, 256);
+      for (let x = 0; x < 256; x += 16) {
+        rx.fillStyle = '#334155'; rx.fillRect(x, 0, 7, 256);
+        rx.fillStyle = '#0f172a'; rx.fillRect(x + 7, 0, 3, 256);
+      }
+      for (let y = 0; y < 256; y += 32) {
+        rx.fillStyle = 'rgba(248,250,252,0.55)';
+        rx.fillRect(0, y, 256, 10);
+      }
+      const roofTex = new THREE.CanvasTexture(rCvs);
+      roofTex.wrapS = roofTex.wrapT = THREE.RepeatWrapping;
+      roofTex.repeat.set(8, 3);
+      const metalRoofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.45, metalness: 0.35 });
 
-      const snowRoof = new THREE.Mesh(new THREE.BoxGeometry(w + 2.6, 1.6, d + 2.6), trimMat);
-      snowRoof.position.y = 3.4 + h + 0.6; grp.add(snowRoof);
+      const roofY = 3.4 + h;
+      const roofH = 11.5;
+      const halfW = (w + 3.2) / 2;
+      const halfD = (d + 3.4) / 2;
 
-      [-18, 18].forEach(vx => {
-        const chimney = new THREE.Mesh(new THREE.BoxGeometry(3.2, 5.5, 2.4), stoneMat);
-        chimney.position.set(vx, 3.4 + h + 6.5, 0); grp.add(chimney);
+      // Выдавливаем точный треугольный профиль двускатной крыши вдоль длины дома
+      const gableShape = new THREE.Shape();
+      gableShape.moveTo(-halfD, 0);
+      gableShape.lineTo(halfD, 0);
+      gableShape.lineTo(0, roofH);
+      gableShape.closePath();
+
+      const roofGeo = new THREE.ExtrudeGeometry(gableShape, { depth: w + 3.2, bevelEnabled: false });
+      roofGeo.rotateY(Math.PI / 2);
+      const pitchedRoof = new THREE.Mesh(roofGeo, metalRoofMat);
+      pitchedRoof.position.set(-halfW, roofY + 0.6, 0);
+      grp.add(pitchedRoof);
+
+      // Белый карнизный пояс под крышей и металлический конёк сверху
+      const eaveTrim = new THREE.Mesh(new THREE.BoxGeometry(w + 3.6, 1.1, d + 3.8), trimMat);
+      eaveTrim.position.y = roofY + 0.4; grp.add(eaveTrim);
+
+      const ridgeCap = new THREE.Mesh(new THREE.BoxGeometry(w + 3.8, 0.8, 1.4), trimMat);
+      ridgeCap.position.y = roofY + roofH + 0.7; grp.add(ridgeCap);
+
+      // Слуховые мансардные окна (3 спереди и 3 сзади) + кирпичные дымоходы и антенны
+      [-24, 0, 24].forEach(dx => {
+        [1, -1].forEach(side => {
+          const dormer = new THREE.Mesh(new THREE.BoxGeometry(4.4, 4.2, 4.6), wallMat);
+          dormer.position.set(dx, roofY + 4.2, side * (halfD * 0.48)); grp.add(dormer);
+          const dWin = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.6, 0.4), glassLitMat);
+          dWin.position.set(dx, roofY + 4.1, side * (halfD * 0.48 + 2.35)); grp.add(dWin);
+          const dCap = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.6, 5.2), trimMat);
+          dCap.position.set(dx, roofY + 6.5, side * (halfD * 0.48)); grp.add(dCap);
+        });
       });
+
+      [-16, 16].forEach(vx => {
+        const chimney = new THREE.Mesh(new THREE.BoxGeometry(3.0, 5.0, 2.2), wallMat);
+        chimney.position.set(vx, roofY + roofH + 1.5, -2.5); grp.add(chimney);
+        const cTop = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.6, 2.7), trimMat);
+        cTop.position.set(vx, roofY + roofH + 4.1, -2.5); grp.add(cTop);
+      });
+
+      const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 7.5, 6), metalRailMat);
+      antenna.position.set(0, roofY + roofH + 4.2, 0); grp.add(antenna);
 
       // 4. Открытый центральный подъезд (как в GTA) + боковые подъезды со ступенями и козырьками
       const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.4, 15), stoneMat);
