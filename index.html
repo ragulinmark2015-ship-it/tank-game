@@ -699,32 +699,32 @@ let currentMapId = null;
 function buildSchoolYard() {
   floorMat.color.setHex(0x334155); scene.background = new THREE.Color(0x0f172a); scene.fog.color.setHex(0x0f172a);
   updateGrid(0x475569, 0x1e293b);
-  addBox(0, -135, 280, 10, 14, 0xb45309); // Фасад здания школы
-  addBox(0, 135, 280, 10, 6, 0x475569); // Забор школьного двора
-  addBox(-135, 0, 10, 280, 6, 0x475569); addBox(135, 0, 10, 280, 6, 0x475569);
+   // Фасад здания школы
+   // Забор школьного двора
+   
   addBox(-55, -45, 22, 10, 5, 0xfacc15); // Школьный автобус 1
   addBox(55, 45, 22, 10, 5, 0xfacc15); // Школьный автобус 2
-  addBox(-45, 45, 16, 12, 4, 0x92400e); addBox(45, -45, 16, 12, 4, 0x92400e); // Парты во дворе
+    // Парты во дворе
 }
 function buildSchoolClass() {
   floorMat.color.setHex(0x78350f); scene.background = new THREE.Color(0x1e1b4b); scene.fog.color.setHex(0x1e1b4b);
   updateGrid(0x92400e, 0x451a03);
-  addBox(0, -135, 280, 10, 14, 0x065f46); // Огромная зелёная классная доска
-  addBox(0, 135, 280, 10, 12, 0xd97706); addBox(-135, 0, 10, 280, 12, 0xd97706); addBox(135, 0, 10, 280, 12, 0xd97706);
+   // Огромная зелёная классная доска
+    
   for (let x = -60; x <= 60; x += 60) {
     for (let z = -55; z <= 55; z += 55) {
       if (Math.abs(x) < 25 && Math.abs(z) < 25) continue;
-      addBox(x, z, 18, 10, 3.5, 0xb45309); // Школьные парты
+       // Школьные парты
     }
   }
 }
 function buildSchoolRoof() {
   floorMat.color.setHex(0x1e293b); scene.background = new THREE.Color(0x020617); scene.fog.color.setHex(0x020617);
   updateGrid(0x38bdf8, 0x0f172a);
-  addBox(0, -135, 280, 10, 5, 0x64748b); addBox(0, 135, 280, 10, 5, 0x64748b);
-  addBox(-135, 0, 10, 280, 5, 0x64748b); addBox(135, 0, 10, 280, 5, 0x64748b);
-  addBox(-50, -50, 14, 14, 6, 0x475569); addBox(50, 50, 14, 14, 6, 0x475569); // Вентиляционные шахты на крыше
-  addBox(-50, 50, 14, 14, 6, 0x475569); addBox(50, -50, 14, 14, 6, 0x475569);
+   
+   
+    // Вентиляционные шахты на крыше
+   
 }
 
 
@@ -762,23 +762,23 @@ function buildSchoolYard() {
   // Футбольные ворота (сверху и снизу поля)
   addBox(0, -45, 18, 2.5, 5, 0xffffff); addBox(0, 75, 18, 2.5, 5, 0xffffff);
   // Забор по периметру
-  addBox(0, 145, 300, 4, 6, 0x1e293b); addBox(0, -145, 300, 4, 6, 0x1e293b);
-  addBox(-145, 0, 4, 300, 6, 0x1e293b); addBox(145, 0, 4, 300, 6, 0x1e293b);
+   
+   
 }
 function buildSchoolClass() {
   floorMat.color.setHex(0x92400e); floorMat.roughness = 0.45;
   scene.background = new THREE.Color(0x1e1b4b); scene.fog.color.setHex(0x1e1b4b); scene.fog.near = 90; scene.fog.far = 290;
   updateGrid(0xb45309, 0x78350f);
-  addBox(0, -140, 290, 8, 18, 0xfef3c7); addBox(0, 140, 290, 8, 18, 0xfef3c7);
-  addBox(-140, 0, 8, 290, 18, 0xfef3c7); addBox(140, 0, 8, 290, 18, 0xfef3c7);
+   
+   
   // Огромная школьная доска и учительский стол
   addBox(0, -134, 70, 2, 11, 0x064e3b);
-  addBox(0, -115, 26, 10, 4.5, 0x451a03);
+  
   // Аккуратные ряды парт (с широкими проездами для танков)
   for (let x = -75; x <= 75; x += 50) {
     for (let z = -65; z <= 65; z += 45) {
       if (Math.abs(x) < 30 && Math.abs(z) < 30) continue;
-      addBox(x, z, 18, 9, 3.2, 0xd97706);
+      
     }
   }
 }
@@ -786,10 +786,10 @@ function buildSchoolRoof() {
   floorMat.color.setHex(0x1e293b); floorMat.roughness = 0.5;
   scene.background = new THREE.Color(0x020617); scene.fog.color.setHex(0x020617); scene.fog.near = 90; scene.fog.far = 290;
   updateGrid(0x38bdf8, 0x0f172a);
-  addBox(0, -142, 290, 6, 5, 0x64748b); addBox(0, 142, 290, 6, 5, 0x64748b);
-  addBox(-142, 0, 6, 290, 6, 0x64748b); addBox(142, 0, 6, 290, 6, 0x64748b);
+   
+   
   [[-65,-65],[65,-65],[-65,65],[65,65]].forEach(([vx,vz]) => {
-    addBox(vx, vz, 16, 16, 7, 0x475569);
+    
     addBox(vx, vz, 12, 12, 8.5, 0x38bdf8);
   });
 }
@@ -798,13 +798,13 @@ function buildHistoryCabinet() {
   scene.background = new THREE.Color(0x271005); scene.fog.color.setHex(0x271005); scene.fog.near = 100; scene.fog.far = 300;
   updateGrid(0xfacc15, 0x78350f);
   // Стены большого зала истории с книжными шкафами
-  addBox(0, -142, 290, 8, 22, 0x78350f); addBox(0, 142, 290, 8, 22, 0x78350f);
-  addBox(-142, 0, 8, 290, 22, 0x78350f); addBox(142, 0, 8, 290, 22, 0x78350f);
+   
+   
   // Парадная красная ковровая дорожка к столу Исторички
   const carpet = new THREE.Mesh(new THREE.PlaneGeometry(28, 240), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.8 }));
   carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.05, 0); scene.add(carpet); mapMeshes.push(carpet);
   // Гигантский учительский стол Исторички и мраморные колонны
-  addBox(0, -108, 48, 16, 6, 0x451a03);
+  
   [[-65,-65],[65,-65],[-65,20],[65,20]].forEach(([cx,cz]) => addCyl(cx, cz, 4.5, 22, 0xfef3c7));
 }
 
@@ -1386,8 +1386,8 @@ function buildPerfectCity(theme) {
   });
 
   // Границы района
-  addBox(0, 148, 300, 4, 7, 0x27272a); addBox(0, -148, 300, 4, 7, 0x27272a);
-  addBox(-148, 0, 4, 300, 7, 0x27272a); addBox(148, 0, 4, 300, 7, 0x27272a);
+   
+   
 
   // Боевые патрульные ТАНКИ на проспектах города (вместо гражданских машин)
   const cols = [0xef4444, 0x38bdf8, 0xfacc15, 0x22c55e, 0xa855f7, 0xf97316];
@@ -1487,11 +1487,11 @@ function buildMap(mapId) {
     if (grid) { scene.remove(grid); grid = null; }
     floorMat.color.setHex(0x92400e); floorMat.roughness = 0.45;
     scene.background = new THREE.Color(0x1e1b4b); scene.fog.color.setHex(0x1e1b4b); scene.fog.near = 110; scene.fog.far = 330;
-    addBox(0, -135, 290, 8, 22, 0xfef3c7); addBox(0, 135, 290, 8, 22, 0xfef3c7);
-    addBox(-142, 0, 8, 278, 22, 0xfef3c7); addBox(142, 0, 8, 278, 22, 0xfef3c7);
+     
+     
     // Зелёная классная доска с деревянной рамкой и учительский стол
     addBox(0, -129, 86, 2.2, 13, 0x064e3b);
-    addBox(0, -108, 28, 10, 4.5, 0x451a03);
+    
     // Строго 3 ряда (по X) по 5 парт в каждом ряду (по Z)
     const rowsX = [-72, 0, 72];
     const colsZ = [-75, -42, -9, 24, 57];
@@ -1505,10 +1505,10 @@ function buildMap(mapId) {
     floorMat.color.setHex(0x1e293b); floorMat.roughness = 0.5;
     scene.background = new THREE.Color(0x020617); scene.fog.color.setHex(0x020617); scene.fog.near = 90; scene.fog.far = 310;
     updateGrid(0x38bdf8, 0x0f172a);
-    addBox(0, -144, 294, 6, 5, 0x64748b); addBox(0, 144, 294, 6, 5, 0x64748b);
-    addBox(-144, 0, 6, 294, 6, 0x64748b); addBox(144, 0, 6, 294, 6, 0x64748b);
+     
+     
     [[-65,-65],[65,-65],[-65,65],].forEach(([vx,vz]) => {
-      addBox(vx, vz, 16, 16, 7, 0x475569);
+      
       addBox(vx, vz, 12, 12, 8.5, 0x38bdf8);
     });
   } else if (mapId === 4) {
@@ -1517,14 +1517,14 @@ function buildMap(mapId) {
     floorMat.color.setHex(0x451a03); floorMat.roughness = 0.35;
     scene.background = new THREE.Color(0x271005); scene.fog.color.setHex(0x271005); scene.fog.near = 130; scene.fog.far = 360;
     // Вытянутый в ширину зал (350 по X на 220 по Z)
-    addBox(0, -108, 356, 8, 26, 0x78350f); addBox(0, 108, 356, 8, 26, 0x78350f);
-    addBox(-175, 0, 8, 224, 26, 0x78350f); addBox(175, 0, 8, 224, 26, 0x78350f);
+     
+     
     // Огромная доска по истории и широкая красная ковровая дорожка
     addBox(0, -102, 120, 2.5, 14, 0x064e3b);
     const carpet = new THREE.Mesh(new THREE.PlaneGeometry(36, 190), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.8 }));
     carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.05, 0); scene.add(carpet); mapMeshes.push(carpet);
     // Кафедра Учительницы Истории и мраморные колонны вдоль широкого зала
-    addBox(0, -82, 56, 15, 6.5, 0x451a03);
+    
     [-130, -65, 65, 130].forEach(cx => {
       addCyl(cx, -50, 4.2, 26, 0xfef3c7);
       addCyl(cx,  45, 4.2, 26, 0xfef3c7);
@@ -1559,8 +1559,8 @@ function buildMap(mapId) {
     const mid = new THREE.Mesh(new THREE.PlaneGeometry(92, 0.9), lm); mid.rotation.x = -Math.PI / 2; mid.position.set(0, 0.06, 15); scene.add(mid); mapMeshes.push(mid);
     const ring = new THREE.Mesh(new THREE.RingGeometry(11, 12, 32), lm); ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.06, 15); scene.add(ring); mapMeshes.push(ring);
     addBox(0, -47, 20, 2.5, 5.5, 0xffffff); addBox(0, 77, 20, 2.5, 5.5, 0xffffff); // Футбольные ворота
-    addBox(0, 146, 300, 4, 6, 0x1e293b); addBox(0, -146, 300, 4, 6, 0x1e293b);
-    addBox(-146, 0, 4, 300, 6, 0x1e293b); addBox(146, 0, 4, 300, 6, 0x1e293b);
+     
+     
   }
 }
 
@@ -6259,6 +6259,38 @@ setInterval(()=>{
       }
     }
   }, 500);
+})();
+</script>
+
+
+<script>
+(function(){
+  function nukeAllPvpBorders() {
+    if (typeof scene === 'undefined') return;
+    scene.traverse(obj => {
+      if (obj.isMesh && obj.geometry && obj.geometry.type === 'BoxGeometry') {
+        const p = obj.geometry.parameters;
+        if (!p) return;
+        // Любой длинный бортик (длина >= 140, толщина <= 15, высота <= 30) скрываем!
+        const isLongWallX = (p.width >= 140 && p.depth <= 15 && p.height <= 30);
+        const isLongWallZ = (p.depth >= 140 && p.width <= 15 && p.height <= 30);
+        if (isLongWallX || isLongWallZ) {
+          obj.visible = false;
+        }
+      }
+    });
+    if (typeof obstacles !== 'undefined' && Array.isArray(obstacles)) {
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        if ((o.hw >= 70 && o.hd <= 8) || (o.hd >= 70 && o.hw <= 8)) {
+          obstacles.splice(i, 1);
+        }
+      }
+    }
+  }
+  setInterval(() => {
+    if (window.gameMode && window.gameMode !== 'lobby') nukeAllPvpBorders();
+  }, 400);
 })();
 </script>
 
