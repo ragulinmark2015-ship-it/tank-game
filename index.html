@@ -5535,63 +5535,121 @@ setInterval(()=>{
 
     function create5FloorHouse3D(isRed, rotY) {
       const grp = new THREE.Group();
-      const wallMat = isRed ? redBrick : yellowBrick;
-      const w = 78, h = 44, d = 30; // 5 этажей (высота 44)
 
-      // Основной кирпичный корпус 5-этажки + цоколь
-      const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 1.5, 3, d + 1.5), roofDark);
-      plinth.position.y = 1.5; grp.add(plinth);
+      // Процедурная текстура кирпичной кладки с расшивкой швов (без внешней загрузки, 60 FPS)
+      const bCvs = document.createElement('canvas'); bCvs.width = 256; bCvs.height = 256;
+      const bx = bCvs.getContext('2d');
+      bx.fillStyle = isRed ? '#991b1b' : '#ca8a04';
+      bx.fillRect(0, 0, 256, 256);
+      bx.fillStyle = isRed ? '#7f1d1d' : '#a16207';
+      for (let row = 0; row < 16; row++) {
+        const y = row * 16;
+        bx.fillStyle = 'rgba(255,255,255,0.16)';
+        bx.fillRect(0, y, 256, 1.5);
+        const offset = (row % 2) * 16;
+        for (let col = 0; col < 8; col++) {
+          const x = (col * 32 + offset) % 256;
+          bx.fillStyle = (row + col) % 3 === 0 ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.06)';
+          bx.fillRect(x + 1, y + 2, 29, 13);
+          bx.fillStyle = 'rgba(255,255,255,0.16)';
+          bx.fillRect(x, y, 1.5, 16);
+        }
+      }
+      const brickTex = new THREE.CanvasTexture(bCvs);
+      brickTex.wrapS = brickTex.wrapT = THREE.RepeatWrapping;
+      brickTex.repeat.set(4, 3);
+
+      const wallMat = new THREE.MeshStandardMaterial({ map: brickTex, roughness: 0.78, metalness: 0.05 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 });
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+      const roofTileMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.3 });
+      const glassLitMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.45, roughness: 0.15 });
+      const glassSkyMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.25, roughness: 0.1 });
+      const metalRailMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7, roughness: 0.3 });
+
+      const w = 80, h = 45, d = 32;
+
+      // 1. Каменный цоколь и основной кирпичный корпус
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 1.8, 3.4, d + 1.8), stoneMat);
+      plinth.position.y = 1.7; grp.add(plinth);
 
       const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-      body.position.y = 3 + h / 2; grp.add(body);
+      body.position.y = 3.4 + h / 2; grp.add(body);
 
-      // Двускатная крыша со снежным покрытием
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(w, d) * 0.56, 11, 4), roofDark);
-      roof.position.y = 3 + h + 5.2; roof.rotation.y = Math.PI / 4;
-      roof.scale.set(w / 55, 1, d / 55);
-      grp.add(roof);
-
-      const roofSnow = new THREE.Mesh(new THREE.BoxGeometry(w + 2.5, 1.8, d + 2.5), snowCap);
-      roofSnow.position.y = 3 + h + 0.6; grp.add(roofSnow);
-
-      // Открытый центральный подъезд как в GTA (внутренний холл, ступени и лестничный марш) + боковые подъезды
-      const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(10, 0.4, 14), new THREE.MeshLambertMaterial({ color: 0x64748b }));
-      hallFloor.position.set(0, 0.25, d / 2 - 4); grp.add(hallFloor);
-
-      const hallBackWall = new THREE.Mesh(new THREE.BoxGeometry(10.4, 8.5, 0.8), new THREE.MeshLambertMaterial({ color: 0x15803d }));
-      hallBackWall.position.set(0, 4.25, d / 2 - 11); grp.add(hallBackWall);
-
-      const stairs = new THREE.Mesh(new THREE.BoxGeometry(4.5, 5.5, 8), new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
-      stairs.position.set(0, 2.75, d / 2 - 7.5); stairs.rotation.x = -0.52; grp.add(stairs);
-
-      const hallLight = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.3, 1.2), winLit);
-      hallLight.position.set(0, 8.1, d / 2 - 4); grp.add(hallLight);
-
-      const mainVisor = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.9, 4.2), snowCap);
-      mainVisor.position.set(0, 8.8, d / 2 + 1.8); grp.add(mainVisor);
-
-      [-26, 26].forEach(px => {
-        const door = new THREE.Mesh(new THREE.BoxGeometry(4.5, 6.5, 1.2), roofDark);
-        door.position.set(px, 4.5, d / 2 + 0.4); grp.add(door);
-        const visor = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.8, 3.2), snowCap);
-        visor.position.set(px, 8.2, d / 2 + 1.4); grp.add(visor);
+      // 2. Межэтажные белые архитектурные карнизы и угловые пилястры
+      for (let cy = 11.5; cy <= 45; cy += 8.4) {
+        const cornice = new THREE.Mesh(new THREE.BoxGeometry(w + 1.2, 0.7, d + 1.2), trimMat);
+        cornice.position.y = cy; grp.add(cornice);
+      }
+      [[-w/2, -d/2], [w/2, -d/2], [-w/2, d/2], [w/2, d/2]].forEach(([px, pz]) => {
+        const pilaster = new THREE.Mesh(new THREE.BoxGeometry(1.6, h + 1, 1.6), trimMat);
+        pilaster.position.set(px, 3.4 + h / 2, pz); grp.add(pilaster);
+        // Водосточная труба рядом с углом
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, h + 2, 8), metalRailMat);
+        pipe.position.set(px + (px > 0 ? -1.4 : 1.4), 3.4 + h / 2, pz + (pz > 0 ? 0.3 : -0.3));
+        grp.add(pipe);
       });
 
-      // 5 этажей окон и выступающие балконы с перилами (2–5 этажи)
+      // 3. Детализированная крыша со слуховыми окнами, вентшахтами и снегом
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(w, d) * 0.56, 12, 4), roofTileMat);
+      roof.position.y = 3.4 + h + 5.8; roof.rotation.y = Math.PI / 4;
+      roof.scale.set(w / 56, 1, d / 56); grp.add(roof);
+
+      const snowRoof = new THREE.Mesh(new THREE.BoxGeometry(w + 2.6, 1.6, d + 2.6), trimMat);
+      snowRoof.position.y = 3.4 + h + 0.6; grp.add(snowRoof);
+
+      [-18, 18].forEach(vx => {
+        const chimney = new THREE.Mesh(new THREE.BoxGeometry(3.2, 5.5, 2.4), stoneMat);
+        chimney.position.set(vx, 3.4 + h + 6.5, 0); grp.add(chimney);
+      });
+
+      // 4. Открытый центральный подъезд (как в GTA) + боковые подъезды со ступенями и козырьками
+      const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.4, 15), stoneMat);
+      hallFloor.position.set(0, 0.25, d / 2 - 4); grp.add(hallFloor);
+      const hallWall = new THREE.Mesh(new THREE.BoxGeometry(11, 8.8, 0.8), new THREE.MeshLambertMaterial({ color: 0x15803d }));
+      hallWall.position.set(0, 4.4, d / 2 - 11.5); grp.add(hallWall);
+      const stairs = new THREE.Mesh(new THREE.BoxGeometry(4.6, 5.8, 8.2), trimMat);
+      stairs.position.set(0, 2.9, d / 2 - 7.8); stairs.rotation.x = -0.52; grp.add(stairs);
+      const visorMain = new THREE.Mesh(new THREE.BoxGeometry(12.5, 0.9, 4.6), trimMat);
+      visorMain.position.set(0, 9.2, d / 2 + 2.0); grp.add(visorMain);
+
+      [-26, 26].forEach(px => {
+        const door = new THREE.Mesh(new THREE.BoxGeometry(4.6, 6.8, 1.0), metalRailMat);
+        door.position.set(px, 4.8, d / 2 + 0.3); grp.add(door);
+        const step = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.2, 3.4), stoneMat);
+        step.position.set(px, 0.6, d / 2 + 1.5); grp.add(step);
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.8, 3.6), trimMat);
+        visor.position.set(px, 8.6, d / 2 + 1.6); grp.add(visor);
+      });
+
+      // 5. Объёмные окна с белыми рамами, подоконниками и 3D-лоджиями с перилами (1–5 этажи)
       for (let fl = 0; fl < 5; fl++) {
-        const wy = 7.5 + fl * 8.2;
-        for (let wx = -30; wx <= 30; wx += 12) {
-          const wMat = (fl + Math.abs(wx)) % 3 === 0 ? winLit : winBlue;
-          const winF = new THREE.Mesh(new THREE.BoxGeometry(4.8, 4.4, 0.6), wMat);
-          winF.position.set(wx, wy, d / 2 + 0.25); grp.add(winF);
+        const wy = 7.8 + fl * 8.4;
+        for (let wx = -32; wx <= 32; wx += 12.8) {
+          const gMat = (fl + Math.abs(Math.round(wx))) % 3 === 0 ? glassLitMat : glassSkyMat;
 
-          const winB = new THREE.Mesh(new THREE.BoxGeometry(4.8, 4.4, 0.6), wMat);
-          winB.position.set(wx, wy, -d / 2 - 0.25); grp.add(winB);
+          // Лицевой и тыльный фасад: белая рама + стекло + подоконник
+          [d / 2, -d / 2].forEach(fz => {
+            const sgn = fz > 0 ? 1 : -1;
+            const frame = new THREE.Mesh(new THREE.BoxGeometry(5.4, 4.8, 0.5), trimMat);
+            frame.position.set(wx, wy, fz + sgn * 0.2); grp.add(frame);
+            const pane = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.8, 0.6), gMat);
+            pane.position.set(wx, wy, fz + sgn * 0.25); grp.add(pane);
+            const sill = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.35, 0.9), trimMat);
+            sill.position.set(wx, wy - 2.45, fz + sgn * 0.45); grp.add(sill);
+          });
 
-          // Выступающие балконы со 2-го по 5-й этаж
-          if (fl >= 1 && (wx === -24 || wx === 0 || wx === 24)) {
-            const balc = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.8, 2.8), balconyMat);
-            balc.position.set(wx, wy - 0.8, d / 2 + 1.4); grp.add(balc);
+          // Объёмные 3D-балконы и застеклённые лоджии со 2-го по 5-й этаж
+          if (fl >= 1 && (Math.abs(wx) > 20 || Math.abs(wx) < 5)) {
+            const slab = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.45, 3.2), trimMat);
+            slab.position.set(wx, wy - 2.3, d / 2 + 1.6); grp.add(slab);
+
+            // Остекление лоджии + металлические перила
+            const balcGlass = new THREE.Mesh(new THREE.BoxGeometry(7.4, 2.4, 2.8), glassSkyMat);
+            balcGlass.position.set(wx, wy - 0.9, d / 2 + 1.4); grp.add(balcGlass);
+
+            const topRail = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.25, 3.2), metalRailMat);
+            topRail.position.set(wx, wy + 0.4, d / 2 + 1.6); grp.add(topRail);
           }
         }
       }
