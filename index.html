@@ -5585,7 +5585,33 @@ setInterval(()=>{
     });
   }
 
-  window.resetCleanBall = () => { ball.x = 295; ball.y = ball.r; ball.z = -130; ball.vx = ball.vy = ball.vz = 0; };
+  
+  window.kickoffFromCenter = function(bannerText) {
+    ball.x = 295; ball.y = ball.r; ball.z = -130;
+    ball.vx = 0; ball.vy = 0; ball.vz = 0;
+    if (ballObj) ballObj.position.set(295, ball.r, -130);
+
+    // Возвращаем танк игрока на стартовую позицию перед центром
+    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+    if (me) {
+      me.x = 295; me.z = -95; me.rotY = Math.PI;
+    }
+
+    // Возвращаем всех 9 ботов на свои стартовые точки
+    aiTanks.forEach(bot => {
+      bot.x = bot.hx;
+      bot.z = bot.hz;
+      bot.ry = bot.team === 'blue' ? Math.PI : 0;
+      if (bot.mesh) bot.mesh.position.set(bot.x, 0, bot.z);
+    });
+
+    if (bannerText && typeof window.showToast === 'function') {
+      window.showToast(bannerText);
+    }
+  };
+
+  window.resetCleanBall = () => { window.kickoffFromCenter('⚽ Мяч установлен в центре поля!'); };
+  window._oldReset = () => { ball.x = 295; ball.y = ball.r; ball.z = -130; ball.vx = ball.vy = ball.vz = 0; };
   window.goCleanLobby = () => {
     window._customMode = null; window.gameMode = 'lobby';
     aiTanks.forEach(b => { if (b.mesh) b.mesh.visible = false; });
@@ -5694,10 +5720,18 @@ setInterval(()=>{
     if (ball.y <= ball.r) { ball.y = ball.r; ball.vy = ball.vy < -3 ? -ball.vy * 0.55 : 0; }
     ball.vx *= Math.pow(0.48, dt); ball.vz *= Math.pow(0.48, dt);
 
-    const inG = Math.abs(ball.x - 295) < 15.5;
-    if (goalPause <= 0 && inG && ball.z <= -235) { sBlue++; goalPause = 3; document.getElementById('cleanFifaScore').textContent = sBlue+' : '+sRed; setTimeout(window.resetCleanBall, 2000); }
-    else if (goalPause <= 0 && inG && ball.z >= -25) { sRed++; goalPause = 3; document.getElementById('cleanFifaScore').textContent = sBlue+' : '+sRed; setTimeout(window.resetCleanBall, 2000); }
-    else {
+    const inG = Math.abs(ball.x - 295) < 16.0;
+    if (goalPause <= 0 && inG && ball.z <= -234) {
+      sBlue++;
+      goalPause = 2.2;
+      document.getElementById('cleanFifaScore').textContent = sBlue + ' : ' + sRed;
+      window.kickoffFromCenter('⚽ ГООООЛ! СИНИЕ ЗАБИЛИ! Счёт ' + sBlue + ' : ' + sRed);
+    } else if (goalPause <= 0 && inG && ball.z >= -26) {
+      sRed++;
+      goalPause = 2.2;
+      document.getElementById('cleanFifaScore').textContent = sBlue + ' : ' + sRed;
+      window.kickoffFromCenter('⚽ ГОЛ! КРАСНЫЕ ЗАБИЛИ! Счёт ' + sBlue + ' : ' + sRed);
+    } else {
       if (ball.x < 226) { ball.x = 226; ball.vx = Math.abs(ball.vx)*0.85; }
       if (ball.x > 364) { ball.x = 364; ball.vx = -Math.abs(ball.vx)*0.85; }
       if (ball.z < -236 && !inG) { ball.z = -236; ball.vz = Math.abs(ball.vz)*0.85; }
