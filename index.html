@@ -5182,7 +5182,7 @@ setInterval(()=>{
 
 
 <!-- ПАНЕЛЬ ВЫБОРА ЗИМНИХ ШАПОК И ШАРФОВ ДЛЯ ТАНКА -->
-<div id="winterTankDripBar" style="position:fixed;bottom:18px;left:18px;z-index:96000;background:rgba(15,23,42,0.92);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 14px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.7);">
+<div id="winterTankDripBar" style="display:none;position:fixed;top:52px;left:165px;z-index:99200;background:rgba(15,23,42,0.95);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 14px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;flex-direction:column;gap:8px;box-shadow:0 10px 28px rgba(0,0,0,0.8);">
   <div style="font-weight:900;color:#38bdf8;letter-spacing:0.6px;">ЗИМНИЙ ОБРАЗ ТАНКА (ШАПКА И ШАРФ)</div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;">
     <button onclick="window.setTankHat('santa')" style="background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-weight:800;cursor:pointer;">Шапка Санты</button>
@@ -5548,9 +5548,7 @@ setInterval(()=>{
 </script>
 
 
-<div id="cleanTopBar" style="position:fixed;top:12px;left:145px;z-index:99000;display:flex;gap:8px;">
-  <button onclick="window.goCleanLobby()" style="background:#0f172a;color:#fff;border:1.5px solid #475569;padding:7px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🏠 В МЕНЮ</button>
-</div>
+
 <div id="cleanFifaHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99500;background:#0f172a;border:2px solid #facc15;border-radius:12px;padding:8px 18px;color:#fff;align-items:center;gap:14px;">
   <span style="color:#38bdf8;font-weight:900;">СИНИЕ (ТЫ+4 ИИ)</span>
   <span id="cleanFifaScore" style="font-size:22px;font-weight:900;color:#facc15;">0 : 0</span>
@@ -5650,7 +5648,7 @@ setInterval(()=>{
       }
       if (typeof camera !== 'undefined') {
         const yaw = me.rotY || 0;
-        camera.position.set(me.x - Math.sin(yaw) * 28, 17, me.z - Math.cos(yaw) * 28);
+        camera.position.lerp(new THREE.Vector3(me.x - Math.sin(yaw) * 34, 21, me.z - Math.cos(yaw) * 34), 0.18);
         camera.lookAt(me.x + Math.sin(yaw) * 16, 3, me.z + Math.cos(yaw) * 16);
       }
       const dx = ball.x - me.x, dz = ball.z - me.z, dist = Math.hypot(dx, dz);
@@ -5697,9 +5695,7 @@ setInterval(()=>{
 </script>
 
 
-<div id="cleanTopBar" style="position:fixed;top:12px;left:145px;z-index:99000;display:flex;gap:8px;">
-  <button onclick="window.goCleanLobby()" style="background:#0f172a;color:#fff;border:1.5px solid #475569;padding:7px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🏠 В МЕНЮ</button>
-</div>
+
 <div id="cleanFifaHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99500;background:#0f172a;border:2px solid #facc15;border-radius:12px;padding:8px 18px;color:#fff;align-items:center;gap:14px;">
   <span style="color:#38bdf8;font-weight:900;">СИНИЕ (ТЫ+4 ИИ)</span>
   <span id="cleanFifaScore" style="font-size:22px;font-weight:900;color:#facc15;">0 : 0</span>
@@ -5786,7 +5782,7 @@ setInterval(()=>{
       if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) { tankMeshes[myId].visible = true; tankMeshes[myId].position.set(me.x, 0, me.z); tankMeshes[myId].rotation.y = me.rotY || 0; }
       if (typeof camera !== 'undefined') {
         const yaw = me.rotY || 0;
-        camera.position.set(me.x + Math.sin(yaw) * 26, 16, me.z + Math.cos(yaw) * 26);
+        camera.position.lerp(new THREE.Vector3(me.x - Math.sin(yaw) * 34, 21, me.z - Math.cos(yaw) * 34), 0.18);
         camera.lookAt(me.x - Math.sin(yaw) * 15, 3, me.z - Math.cos(yaw) * 15);
       }
       const dx = ball.x - me.x, dz = ball.z - me.z, dist = Math.hypot(dx, dz);
@@ -5831,9 +5827,7 @@ setInterval(()=>{
 </script>
 
 
-<div id="cleanTopBar" style="position:fixed;top:12px;left:145px;z-index:99000;display:flex;gap:8px;">
-  <button onclick="window.goCleanLobby()" style="background:#0f172a;color:#fff;border:1.5px solid #475569;padding:7px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🏠 В МЕНЮ</button>
-</div>
+
 <div id="cleanFifaHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99500;background:#0f172a;border:2px solid #facc15;border-radius:12px;padding:8px 18px;color:#fff;align-items:center;gap:14px;">
   <span style="color:#38bdf8;font-weight:900;">СИНИЕ (ТЫ+4 ИИ)</span>
   <span id="cleanFifaScore" style="font-size:22px;font-weight:900;color:#facc15;">0 : 0</span>
@@ -5920,7 +5914,7 @@ setInterval(()=>{
       if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) { tankMeshes[myId].visible = true; tankMeshes[myId].position.set(me.x, 0, me.z); tankMeshes[myId].rotation.y = me.rotY || 0; }
       if (typeof camera !== 'undefined') {
         const yaw = me.rotY || 0;
-        camera.position.set(me.x + Math.sin(yaw) * 26, 16, me.z + Math.cos(yaw) * 26);
+        camera.position.lerp(new THREE.Vector3(me.x - Math.sin(yaw) * 34, 21, me.z - Math.cos(yaw) * 34), 0.18);
         camera.lookAt(me.x - Math.sin(yaw) * 15, 3, me.z - Math.cos(yaw) * 15);
       }
       const dx = ball.x - me.x, dz = ball.z - me.z, dist = Math.hypot(dx, dz);
@@ -5962,6 +5956,19 @@ setInterval(()=>{
   }
   tick();
 })();
+</script>
+
+
+<div id="cleanTopBar" style="position:fixed;top:12px;left:165px;z-index:99100;display:flex;gap:8px;align-items:center;font-family:'Segoe UI',sans-serif;">
+  <button onclick="window.goCleanLobby()" style="background:rgba(15,23,42,0.92);color:#fff;border:1.5px solid #475569;padding:7px 13px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;">🏠 В МЕНЮ</button>
+  <button onclick="window.saveGameClean()" style="background:rgba(2,132,199,0.92);color:#fff;border:1.5px solid #7dd3fc;padding:7px 13px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;">💾 СОХРАНИТЬ</button>
+  <button onclick="window.toggleDripMenu()" style="background:rgba(180,83,9,0.92);color:#fff;border:1.5px solid #fde047;padding:7px 13px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;">🧣 СТИЛЬ ТАНКА</button>
+</div>
+<script>
+window.toggleDripMenu = function() {
+  const el = document.getElementById('winterTankDripBar');
+  if (el) el.style.display = (el.style.display === 'none' || !el.style.display) ? 'flex' : 'none';
+};
 </script>
 
 </body></html>
