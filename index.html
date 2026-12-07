@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+
+<script>
+window._safeMeshPos = function(obj, props) {
+  if (obj && props && props.position && obj.position) {
+    obj.position.copy(props.position);
+  }
+  return obj;
+};
+</script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>[SKY-400M] [SKY-400M] 3D Танки — Сюжет: 5 глав (P2P)</title>
@@ -1229,9 +1239,9 @@ function buildGiantBrCity() {
     const dir = bz < -140 ? 1 : -1;
     addM(new THREE.Mesh(new THREE.PlaneGeometry(24, 22), darkBlueZone), 145, 0.09, bz + dir * 11, -Math.PI/2);
     const hoop = new THREE.Group();
-    hoop.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(1.8, 16, 1.8), roofMat), { position: new THREE.Vector3(0, 8, 0) }));
-    hoop.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 4.6), roofMat), { position: new THREE.Vector3(0, 14.5, dir * 2.2) }));
-    hoop.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(11.6, 6.8, 0.6), glassMat), { position: new THREE.Vector3(0, 14.5, dir * 4.55) }));
+    hoop.add(window._safeMeshPos(new THREE.Mesh(new THREE.BoxGeometry(1.8, 16, 1.8), roofMat), { position: new THREE.Vector3(0, 8, 0) }));
+    hoop.add(window._safeMeshPos(new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 4.6), roofMat), { position: new THREE.Vector3(0, 14.5, dir * 2.2) }));
+    hoop.add(window._safeMeshPos(new THREE.Mesh(new THREE.BoxGeometry(11.6, 6.8, 0.6), glassMat), { position: new THREE.Vector3(0, 14.5, dir * 4.55) }));
     const rim = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.28, 10, 24), rimMat); rim.rotation.x = Math.PI/2; rim.position.set(0, 12.6, dir * 6.8); hoop.add(rim);
     const net = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 1.3, 2.8, 12, 2, true), netMat); net.position.set(0, 11.1, dir * 6.8); hoop.add(net);
     hoop.position.set(145, 0, bz); scene.add(hoop); mapMeshes.push(hoop);
@@ -1243,20 +1253,20 @@ function buildGiantBrCity() {
     const bGrp = new THREE.Group();
 
     // Основная башня + перпендикулярное крыло + выступающие эркеры
-    bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(62, h, 38), jkWhiteMat), { position: new THREE.Vector3(0, h/2, 0) }));
-    bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(34, h + 14, 48), jkDarkMat), { position: new THREE.Vector3(-12, (h+14)/2, 4) }));
-    bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(22, h - 8, 46), jkWhiteMat), { position: new THREE.Vector3(18, (h-8)/2, -3) }));
+    bGrp.add(window._safeMeshPos(new THREE.Mesh(new THREE.BoxGeometry(62, h, 38), jkWhiteMat), { position: new THREE.Vector3(0, h/2, 0) }));
+    bGrp.add(window._safeMeshPos(new THREE.Mesh(new THREE.BoxGeometry(34, h + 14, 48), jkDarkMat), { position: new THREE.Vector3(-12, (h+14)/2, 4) }));
+    bGrp.add(window._safeMeshPos(new THREE.Mesh(new THREE.BoxGeometry(22, h - 8, 46), jkWhiteMat), { position: new THREE.Vector3(18, (h-8)/2, -3) }));
 
     // Выступающие поэтажные пояса балконов и остекление
     for (let fy = 12; fy < h - 6; fy += 13) {
-      bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(65, 2.2, 42), sidewalkMat), { position: new THREE.Vector3(0, fy, 0) }));
-      bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(63.5, 5.2, 40.5), glassMat), { position: new THREE.Vector3(0, fy + 3.8, 0) }));
+      bGrp.add(window._safeMeshPos(new THREE.Mesh(new THREE.BoxGeometry(65, 2.2, 42), sidewalkMat), { position: new THREE.Vector3(0, fy, 0) }));
+      bGrp.add(window._safeMeshPos(new THREE.Mesh(new THREE.BoxGeometry(63.5, 5.2, 40.5), glassMat), { position: new THREE.Vector3(0, fy + 3.8, 0) }));
     }
 
     // Архитектурные парапеты, надстройки лифтовых шахт и снег на крыше
-    bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(66, 2.5, 43), snowMat), { position: new THREE.Vector3(0, h + 1.2, 0) }));
-    bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(36, 2.5, 50), snowMat), { position: new THREE.Vector3(-12, h + 15.2, 4) }));
-    bGrp.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(12, 8, 12), jkDarkMat), { position: new THREE.Vector3(14, h + 4, 0) }));
+    bGrp.add(window._safeMeshPos(new THREE.Mesh(new THREE.BoxGeometry(66, 2.5, 43), snowMat), { position: new THREE.Vector3(0, h + 1.2, 0) }));
+    bGrp.add(window._safeMeshPos(new THREE.Mesh(new THREE.BoxGeometry(36, 2.5, 50), snowMat), { position: new THREE.Vector3(-12, h + 15.2, 4) }));
+    bGrp.add(window._safeMeshPos(new THREE.Mesh(new THREE.BoxGeometry(12, 8, 12), jkDarkMat), { position: new THREE.Vector3(14, h + 4, 0) }));
 
     bGrp.position.set(hx, 0, hz);
     scene.add(bGrp); mapMeshes.push(bGrp);
