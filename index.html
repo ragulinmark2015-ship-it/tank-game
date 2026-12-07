@@ -5981,4 +5981,102 @@ window.toggleDripMenu = function() {
 };
 </script>
 
+
+<script>
+(function(){
+  const keysDown = {};
+  window.addEventListener('keydown', e => { keysDown[e.code] = true; });
+  window.addEventListener('keyup', e => { keysDown[e.code] = false; });
+
+  let localTankMesh = null;
+
+  function ensureLocalPlayerTank() {
+    if (typeof scene === 'undefined' || typeof THREE === 'undefined') return null;
+    if (!localTankMesh || !localTankMesh.parent) {
+      const g = new THREE.Group();
+      const bodyMat = new THREE.MeshLambertMaterial({ color: 0x0ea5e9 });
+      const darkMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.9, 6.8), bodyMat);
+      hull.position.y = 1.25;
+      const turret = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.4, 3.4), bodyMat);
+      turret.position.y = 2.75;
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 4.8, 10), darkMat);
+      barrel.rotation.x = Math.PI / 2;
+      barrel.position.set(0, 2.75, 3.2);
+      g.add(hull, turret, barrel);
+      scene.add(g);
+      localTankMesh = g;
+    }
+    return localTankMesh;
+  }
+
+  // Перехватываем renderer.render, чтобы НИ ОДИН старый цикл лобби не мог утащить камеру обратно на школу!
+  let renderHooked = false;
+  let lastDriveTs = performance.now();
+
+  function hookRenderer() {
+    if (renderHooked || typeof renderer === 'undefined' || !renderer || typeof renderer.render !== 'function') return;
+    renderHooked = true;
+    const origRender = renderer.render.bind(renderer);
+
+    renderer.render = function(sc, cam) {
+      const now = performance.now();
+      const dt = Math.min((now - lastDriveTs) / 1000, 0.05);
+      lastDriveTs = now;
+
+      const mode = window._customMode || window.gameMode;
+      if ((mode === 'football' || mode === 'open_world') && cam && typeof state !== 'undefined') {
+        if (!state.players) state.players = {};
+        const id = (typeof myId !== 'undefined' && myId) ? myId : 'local_player';
+        window.myId = id;
+        if (!state.players[id]) {
+          state.players[id] = { id, x: mode === 'football' ? 295 : -45, z: mode === 'football' ? -95 : 10, rotY: mode === 'football' ? Math.PI : 0, hp: 500, maxHp: 500, alive: true };
+        }
+        const me = state.players[id];
+
+        // Плавное локальное управление танком (W/S — вперёд/назад, A/D или стрелки — поворот)
+        const turnSpeed = 2.6 * dt;
+        const moveSpeed = 44 * dt;
+        if (keysDown['KeyA'] || keysDown['ArrowLeft'])  me.rotY = (me.rotY || 0) + turnSpeed;
+        if (keysDown['KeyD'] || keysDown['ArrowRight']) me.rotY = (me.rotY || 0) - turnSpeed;
+        if (keysDown['KeyW'] || keysDown['ArrowUp']) {
+          me.x += Math.sin(me.rotY || 0) * moveSpeed;
+          me.z += Math.cos(me.rotY || 0) * moveSpeed;
+        }
+        if (keysDown['KeyS'] || keysDown['ArrowDown']) {
+          me.x -= Math.sin(me.rotY || 0) * moveSpeed * 0.75;
+          me.z -= Math.cos(me.rotY || 0) * moveSpeed * 0.75;
+        }
+
+        if (mode === 'football') {
+          me.x = Math.max(226, Math.min(364, me.x));
+          me.z = Math.max(-234, Math.min(-26, me.z));
+        }
+
+        // Синхронизируем 3D-модель танка игрока
+        const myMesh = (typeof tankMeshes !== 'undefined' && tankMeshes[id]) ? tankMeshes[id] : ensureLocalPlayerTank();
+        if (myMesh) {
+          myMesh.visible = true;
+          myMesh.position.set(me.x, 0, me.z);
+          myMesh.rotation.y = me.rotY || 0;
+        }
+
+        // Жёстко ставим камеру позади танка прямо перед отрисовкой кадра
+        const yaw = me.rotY || 0;
+        const dist = mode === 'football' ? 32 : 28;
+        const height = mode === 'football' ? 19 : 16;
+        cam.position.set(me.x - Math.sin(yaw) * dist, height, me.z - Math.cos(yaw) * dist);
+        cam.lookAt(me.x + Math.sin(yaw) * 18, 3, me.z + Math.cos(yaw) * 18);
+      } else if (localTankMesh) {
+        localTankMesh.visible = false;
+      }
+
+      return origRender(sc, cam);
+    };
+  }
+
+  setInterval(hookRenderer, 250);
+})();
+</script>
+
 </body></html>
