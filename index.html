@@ -2785,7 +2785,7 @@ const scoreListEl = document.getElementById('scoresList');
 
 window.createUfo3D=function(){const g=new THREE.Group(),s=new THREE.Mesh(new THREE.CylinderGeometry(3.2,5.2,1.3,24),new THREE.MeshStandardMaterial({color:0x94a3b8,metalness:0.7,roughness:0.25}));s.position.y=1;g.add(s);const r=new THREE.Mesh(new THREE.TorusGeometry(4.3,0.28,12,24),new THREE.MeshBasicMaterial({color:0x22c55e}));r.rotation.x=Math.PI/2;r.position.y=1;g.add(r);const a=new THREE.Mesh(new THREE.SphereGeometry(0.95,16,16),new THREE.MeshStandardMaterial({color:0x4ade80,roughness:0.4}));a.scale.set(0.85,1.25,0.85);a.position.y=2.1;g.add(a);const d=new THREE.Mesh(new THREE.SphereGeometry(2.1,20,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x38bdf8,transparent:true,opacity:0.45}));d.position.y=1.5;g.add(d);scene.add(g);return g};
 var ufoZones={};
-function syncSceneAndCamera() {
+function syncSceneAndCamera() { if (window.gameMode === "football") return;
   /* --- Игроки --- */
   for (const id in tankMeshes) {
     if (!state.players[id]) { scene.remove(tankMeshes[id]); delete tankMeshes[id]; }
@@ -5024,111 +5024,7 @@ setInterval(()=>{
 </script>
 
 
-<button id="mapViewerBtn" onclick="window.startFreeCamMapViewer()" style="position:fixed;top:14px;left:18px;z-index:98000;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;border:1.5px solid #7dd3fc;padding:9px 15px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.6);">🎥 ОБЗОР КАРТЫ (БЕЗ ТАНКОВ)</button>
 
-<div id="mapViewerHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99000;background:rgba(15,23,42,0.9);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 18px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;align-items:center;gap:14px;box-shadow:0 8px 25px rgba(0,0,0,0.75);">
-  <span><b>СВОБОДНАЯ КАМЕРА:</b> WASD — полёт • Пробел / Shift — высота • Мышь / Стрелки — обзор</span>
-  <button onclick="window.stopFreeCamMapViewer()" style="background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:900;cursor:pointer;">❌ ВЫЙТИ</button>
-</div>
-
-<script>
-(function(){
-  window._freeCamMapMode = false;
-  const keys = {};
-  let camYaw = 0, camPitch = -0.35, dragging = false, lastX = 0, lastY = 0;
-
-  window.addEventListener('keydown', e => {
-    keys[e.code] = true;
-    if (e.code === 'Escape' && window._freeCamMapMode) window.stopFreeCamMapViewer();
-  });
-  window.addEventListener('keyup', e => { keys[e.code] = false; });
-
-  window.addEventListener('mousedown', e => { if (window._freeCamMapMode) { dragging = true; lastX = e.clientX; lastY = e.clientY; } });
-  window.addEventListener('mouseup', () => { dragging = false; });
-  window.addEventListener('mousemove', e => {
-    if (!window._freeCamMapMode || !dragging) return;
-    camYaw -= (e.clientX - lastX) * 0.004;
-    camPitch = Math.max(-1.4, Math.min(1.2, camPitch - (e.clientY - lastY) * 0.004));
-    lastX = e.clientX; lastY = e.clientY;
-  });
-
-  window.startFreeCamMapViewer = function() {
-    window._freeCamMapMode = true;
-    window.gameMode = 'map_viewer';
-
-    // Скрываем все танки и меню
-    if (typeof tankMeshes !== 'undefined') {
-      Object.values(tankMeshes).forEach(m => { if (m) m.visible = false; });
-    }
-    ['fnLobby', 'lobbyOverlay', 'startScreen', 'fnTopNav', 'fnBottomLobby', 'fnPlayDock', 'hudTopLeft', 'hudTopRight', 'mapViewerBtn'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
-    });
-
-    const hud = document.getElementById('mapViewerHud');
-    if (hud) hud.style.display = 'flex';
-
-    // Строим детализированную карту Сезон 1: Школа и показываем пол
-    if (typeof floor !== 'undefined' && floor) floor.visible = true;
-    if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
-
-    if (typeof camera !== 'undefined') {
-      camera.position.set(0, 65, 95);
-      camYaw = 0; camPitch = -0.38;
-    }
-  };
-
-  window.stopFreeCamMapViewer = function() {
-    window._freeCamMapMode = false;
-    window.gameMode = 'lobby';
-    const hud = document.getElementById('mapViewerHud');
-    if (hud) hud.style.display = 'none';
-    const btn = document.getElementById('mapViewerBtn');
-    if (btn) btn.style.display = 'block';
-    if (typeof tankMeshes !== 'undefined') {
-      Object.values(tankMeshes).forEach(m => { if (m) m.visible = true; });
-    }
-  };
-
-  let prevTime = performance.now();
-  function freeCamTick() {
-    requestAnimationFrame(freeCamTick);
-    const now = performance.now();
-    const dt = Math.min((now - prevTime) / 1000, 0.05);
-    prevTime = now;
-
-    if (!window._freeCamMapMode || typeof camera === 'undefined') return;
-
-    // Прячем любые случайно появившиеся меши танков в режиме осмотра карты
-    if (typeof tankMeshes !== 'undefined') {
-      Object.values(tankMeshes).forEach(m => { if (m && m.visible) m.visible = false; });
-    }
-
-    const turnSpd = 1.8 * dt;
-    if (keys['ArrowLeft']) camYaw += turnSpd;
-    if (keys['ArrowRight']) camYaw -= turnSpd;
-    if (keys['ArrowUp']) camPitch = Math.min(1.2, camPitch + turnSpd);
-    if (keys['ArrowDown']) camPitch = Math.max(-1.4, camPitch - turnSpd);
-
-    const moveSpd = (keys['ControlLeft'] ? 220 : 110) * dt;
-    const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
-    const rightX = Math.cos(camYaw), rightZ = -Math.sin(camYaw);
-
-    if (keys['KeyW']) { camera.position.x += fwdX * moveSpd; camera.position.z += fwdZ * moveSpd; }
-    if (keys['KeyS']) { camera.position.x -= fwdX * moveSpd; camera.position.z -= fwdZ * moveSpd; }
-    if (keys['KeyD']) { camera.position.x += rightX * moveSpd; camera.position.z += rightZ * moveSpd; }
-    if (keys['KeyA']) { camera.position.x -= rightX * moveSpd; camera.position.z -= rightZ * moveSpd; }
-    if (keys['Space'] || keys['KeyE']) camera.position.y += moveSpd * 0.8;
-    if (keys['ShiftLeft'] || keys['KeyQ']) camera.position.y = Math.max(4, camera.position.y - moveSpd * 0.8);
-
-    const lookX = camera.position.x - Math.sin(camYaw) * Math.cos(camPitch) * 20;
-    const lookY = camera.position.y + Math.sin(camPitch) * 20;
-    const lookZ = camera.position.z - Math.cos(camYaw) * Math.cos(camPitch) * 20;
-    camera.lookAt(lookX, lookY, lookZ);
-  }
-  freeCamTick();
-})();
-</script>
 
 
 <script>
@@ -5652,7 +5548,156 @@ setInterval(()=>{
 </script>
 
 
-<div id="cleanTopBar" style="position:fixed;top:12px;left:14px;z-index:99000;display:flex;gap:8px;">
+<div id="cleanTopBar" style="position:fixed;top:12px;left:145px;z-index:99000;display:flex;gap:8px;">
+  <button onclick="window.goCleanLobby()" style="background:#0f172a;color:#fff;border:1.5px solid #475569;padding:7px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🏠 В МЕНЮ</button>
+</div>
+<div id="cleanFifaHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99500;background:#0f172a;border:2px solid #facc15;border-radius:12px;padding:8px 18px;color:#fff;align-items:center;gap:14px;">
+  <span style="color:#38bdf8;font-weight:900;">СИНИЕ (ТЫ+4 ИИ)</span>
+  <span id="cleanFifaScore" style="font-size:22px;font-weight:900;color:#facc15;">0 : 0</span>
+  <span style="color:#f87171;font-weight:900;">КРАСНЫЕ (5 ИИ)</span>
+  <button onclick="window.resetCleanBall()" style="background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">Центр</button>
+</div>
+<script>
+(function(){
+  let ballObj = null, aiTanks = [], sBlue = 0, sRed = 0, goalPause = 0;
+  const ball = { x: 295, y: 4.5, z: -130, vx: 0, vy: 0, vz: 0, r: 4.5 };
+
+  function mkBot(col) {
+    const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: col });
+    const h = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.8, 6.4), m); h.position.y = 1.2;
+    const t = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.3, 3.2), m); t.position.y = 2.6;
+    g.add(h, t); return g;
+  }
+
+  function spawnBots() {
+    aiTanks.forEach(b => b.mesh && scene.remove(b.mesh)); aiTanks = [];
+    [[260,-85],[330,-85],[275,-55],[315,-55]].forEach(([x,z],i) => {
+      const m = mkBot(0x0284c7); m.position.set(x,0,z); scene.add(m);
+      aiTanks.push({ team:'blue', role:i>=2?'def':'atk', x, z, hx:x, hz:z, ry:0, mesh:m });
+    });
+    [[295,-165],[260,-175],[330,-175],[275,-205],[315,-205]].forEach(([x,z],i) => {
+      const m = mkBot(0xdc2626); m.position.set(x,0,z); scene.add(m);
+      aiTanks.push({ team:'red', role:i>=3?'def':'atk', x, z, hx:x, hz:z, ry:Math.PI, mesh:m });
+    });
+  }
+
+  window.resetCleanBall = () => { ball.x = 295; ball.y = ball.r; ball.z = -130; ball.vx = ball.vy = ball.vz = 0; };
+  window.goCleanLobby = () => {
+    window._customMode = null; window.gameMode = 'lobby';
+    aiTanks.forEach(b => { if (b.mesh) b.mesh.visible = false; });
+    if (ballObj) ballObj.visible = false;
+    document.getElementById('cleanFifaHud').style.display = 'none';
+    const l = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay');
+    if (l) l.style.display = 'flex';
+  };
+
+  function startMode(mode) {
+    window._customMode = mode; window.gameMode = mode; window._skyAlt = 0;
+    ['fnLobby','lobbyOverlay','startScreen','fnPlayDock'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    if (typeof floor !== 'undefined' && floor) floor.visible = true;
+    if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
+    const id = (typeof myId !== 'undefined' && myId) ? myId : 'local_player'; window.myId = id;
+    if (typeof state !== 'undefined') {
+      if (!state.players) state.players = {};
+      if (mode === 'football') {
+        sBlue = sRed = goalPause = 0; document.getElementById('cleanFifaScore').textContent = '0 : 0';
+        window.resetCleanBall();
+        if (!ballObj) { ballObj = new THREE.Mesh(new THREE.SphereGeometry(ball.r, 18, 14), new THREE.MeshLambertMaterial({ color: 0xffffff })); scene.add(ballObj); }
+        ballObj.visible = true; spawnBots();
+        state.players[id] = Object.assign(state.players[id] || {}, { id, x: 295, z: -95, rotY: 0, hp: 500, maxHp: 500, alive: true });
+      } else {
+        state.players[id] = Object.assign(state.players[id] || {}, { id, x: -45, z: 10, rotY: 0, hp: 200, maxHp: 200, alive: true });
+      }
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const sel = document.getElementById('fnMode');
+    if (!sel || (sel.value !== 'football' && sel.value !== 'open_world')) return;
+    const btn = e.target.closest('button'); if (!btn) return;
+    const t = (btn.textContent || '').trim().toUpperCase();
+    if (btn.id === 'fnCreateBtn' || t.includes('СОЗДАТЬ') || t.includes('ИГРАТЬ')) {
+      e.preventDefault(); e.stopImmediatePropagation(); startMode(sel.value);
+    }
+  }, true);
+
+  let prevT = performance.now();
+  function tick() {
+    requestAnimationFrame(tick);
+    const now = performance.now(), dt = Math.min((now - prevT) / 1000, 0.05); prevT = now;
+    if (window._customMode) { window.gameMode = window._customMode; window._skyAlt = 0; }
+    const hud = document.getElementById('cleanFifaHud');
+    if (hud) hud.style.display = window.gameMode === 'football' ? 'flex' : 'none';
+    if (window.gameMode !== 'football') return;
+    if (!ballObj) {
+      ballObj = new THREE.Mesh(new THREE.SphereGeometry(ball.r, 20, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      scene.add(ballObj);
+    }
+    ballObj.visible = true;
+    if (aiTanks.length === 0) spawnBots();
+    if (goalPause > 0) goalPause -= dt;
+
+    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+    if (me) {
+      // Если игрок ещё у школы, сразу переносим на стадион FIFA (x = 295)
+      if (me.x < 200) { me.x = 295; me.z = -95; me.rotY = Math.PI; }
+      me.x = Math.max(226, Math.min(364, me.x));
+      me.z = Math.max(-234, Math.min(-26, me.z));
+      if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) {
+        tankMeshes[myId].visible = true;
+        tankMeshes[myId].position.set(me.x, 0, me.z);
+        tankMeshes[myId].rotation.y = me.rotY || 0;
+      }
+      if (typeof camera !== 'undefined') {
+        const yaw = me.rotY || 0;
+        camera.position.set(me.x - Math.sin(yaw) * 28, 17, me.z - Math.cos(yaw) * 28);
+        camera.lookAt(me.x + Math.sin(yaw) * 16, 3, me.z + Math.cos(yaw) * 16);
+      }
+      const dx = ball.x - me.x, dz = ball.z - me.z, dist = Math.hypot(dx, dz);
+      if (dist < ball.r + 4.4 && dist > 0.01) {
+        const nx = dx / dist, nz = dz / dist;
+        ball.x = me.x + nx * (ball.r + 4.6); ball.z = me.z + nz * (ball.r + 4.6);
+        ball.vx += nx * 75; ball.vz += nz * 75; ball.vy = 16;
+      }
+    }
+
+    aiTanks.forEach(bot => {
+      bot.mesh.visible = true;
+      const tx = bot.role === 'atk' ? ball.x : (bot.hx + (ball.x - 295) * 0.45);
+      const tz = bot.role === 'atk' ? ball.z : bot.hz;
+      const dx = tx - bot.x, dz = tz - bot.z, d = Math.hypot(dx, dz);
+      if (d > 2) { const spd = bot.role === 'atk' ? 30 : 22; bot.x += (dx/d)*spd*dt; bot.z += (dz/d)*spd*dt; bot.ry = Math.atan2(dx, dz); }
+      bot.x = Math.max(227, Math.min(363, bot.x)); bot.z = Math.max(-233, Math.min(-27, bot.z));
+      bot.mesh.position.set(bot.x, 0, bot.z); bot.mesh.rotation.y = bot.ry;
+      const bdx = ball.x - bot.x, bdz = ball.z - bot.z, bd = Math.hypot(bdx, bdz);
+      if (bd < ball.r + 4.2 && bd > 0.01) {
+        const gx = 295 - ball.x, gz = (bot.team === 'blue' ? -235 : -25) - ball.z, gd = Math.hypot(gx, gz) || 1;
+        ball.x = bot.x + (bdx/bd)*(ball.r+4.4); ball.z = bot.z + (bdz/bd)*(ball.r+4.4);
+        ball.vx += (gx/gd)*58; ball.vz += (gz/gd)*58; ball.vy = 14;
+      }
+    });
+
+    ball.vy -= 38 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.z += ball.vz * dt;
+    if (ball.y <= ball.r) { ball.y = ball.r; ball.vy = ball.vy < -3 ? -ball.vy * 0.55 : 0; }
+    ball.vx *= Math.pow(0.48, dt); ball.vz *= Math.pow(0.48, dt);
+
+    const inG = Math.abs(ball.x - 295) < 15.5;
+    if (goalPause <= 0 && inG && ball.z <= -235) { sBlue++; goalPause = 3; document.getElementById('cleanFifaScore').textContent = sBlue+' : '+sRed; setTimeout(window.resetCleanBall, 2000); }
+    else if (goalPause <= 0 && inG && ball.z >= -25) { sRed++; goalPause = 3; document.getElementById('cleanFifaScore').textContent = sBlue+' : '+sRed; setTimeout(window.resetCleanBall, 2000); }
+    else {
+      if (ball.x < 226) { ball.x = 226; ball.vx = Math.abs(ball.vx)*0.85; }
+      if (ball.x > 364) { ball.x = 364; ball.vx = -Math.abs(ball.vx)*0.85; }
+      if (ball.z < -236 && !inG) { ball.z = -236; ball.vz = Math.abs(ball.vz)*0.85; }
+      if (ball.z > -24 && !inG)  { ball.z = -24;  ball.vz = -Math.abs(ball.vz)*0.85; }
+    }
+    ballObj.position.set(ball.x, ball.y, ball.z);
+  }
+  tick();
+})();
+</script>
+
+
+<div id="cleanTopBar" style="position:fixed;top:12px;left:145px;z-index:99000;display:flex;gap:8px;">
   <button onclick="window.goCleanLobby()" style="background:#0f172a;color:#fff;border:1.5px solid #475569;padding:7px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🏠 В МЕНЮ</button>
 </div>
 <div id="cleanFifaHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99500;background:#0f172a;border:2px solid #facc15;border-radius:12px;padding:8px 18px;color:#fff;align-items:center;gap:14px;">
@@ -5786,141 +5831,7 @@ setInterval(()=>{
 </script>
 
 
-<div id="cleanTopBar" style="position:fixed;top:12px;left:14px;z-index:99000;display:flex;gap:8px;">
-  <button onclick="window.goCleanLobby()" style="background:#0f172a;color:#fff;border:1.5px solid #475569;padding:7px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🏠 В МЕНЮ</button>
-</div>
-<div id="cleanFifaHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99500;background:#0f172a;border:2px solid #facc15;border-radius:12px;padding:8px 18px;color:#fff;align-items:center;gap:14px;">
-  <span style="color:#38bdf8;font-weight:900;">СИНИЕ (ТЫ+4 ИИ)</span>
-  <span id="cleanFifaScore" style="font-size:22px;font-weight:900;color:#facc15;">0 : 0</span>
-  <span style="color:#f87171;font-weight:900;">КРАСНЫЕ (5 ИИ)</span>
-  <button onclick="window.resetCleanBall()" style="background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">Центр</button>
-</div>
-<script>
-(function(){
-  let ballObj = null, aiTanks = [], sBlue = 0, sRed = 0, goalPause = 0;
-  const ball = { x: 295, y: 4.5, z: -130, vx: 0, vy: 0, vz: 0, r: 4.5 };
-
-  function mkBot(col) {
-    const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: col });
-    const h = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.8, 6.4), m); h.position.y = 1.2;
-    const t = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.3, 3.2), m); t.position.y = 2.6;
-    g.add(h, t); return g;
-  }
-
-  function spawnBots() {
-    aiTanks.forEach(b => b.mesh && scene.remove(b.mesh)); aiTanks = [];
-    [[260,-85],[330,-85],[275,-55],[315,-55]].forEach(([x,z],i) => {
-      const m = mkBot(0x0284c7); m.position.set(x,0,z); scene.add(m);
-      aiTanks.push({ team:'blue', role:i>=2?'def':'atk', x, z, hx:x, hz:z, ry:0, mesh:m });
-    });
-    [[295,-165],[260,-175],[330,-175],[275,-205],[315,-205]].forEach(([x,z],i) => {
-      const m = mkBot(0xdc2626); m.position.set(x,0,z); scene.add(m);
-      aiTanks.push({ team:'red', role:i>=3?'def':'atk', x, z, hx:x, hz:z, ry:Math.PI, mesh:m });
-    });
-  }
-
-  window.resetCleanBall = () => { ball.x = 295; ball.y = ball.r; ball.z = -130; ball.vx = ball.vy = ball.vz = 0; };
-  window.goCleanLobby = () => {
-    window._customMode = null; window.gameMode = 'lobby';
-    aiTanks.forEach(b => { if (b.mesh) b.mesh.visible = false; });
-    if (ballObj) ballObj.visible = false;
-    document.getElementById('cleanFifaHud').style.display = 'none';
-    const l = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay');
-    if (l) l.style.display = 'flex';
-  };
-
-  function startMode(mode) {
-    window._customMode = mode; window.gameMode = mode; window._skyAlt = 0;
-    ['fnLobby','lobbyOverlay','startScreen','fnPlayDock'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
-    if (typeof floor !== 'undefined' && floor) floor.visible = true;
-    if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
-    const id = (typeof myId !== 'undefined' && myId) ? myId : 'local_player'; window.myId = id;
-    if (typeof state !== 'undefined') {
-      if (!state.players) state.players = {};
-      if (mode === 'football') {
-        sBlue = sRed = goalPause = 0; document.getElementById('cleanFifaScore').textContent = '0 : 0';
-        window.resetCleanBall();
-        if (!ballObj) { ballObj = new THREE.Mesh(new THREE.SphereGeometry(ball.r, 18, 14), new THREE.MeshLambertMaterial({ color: 0xffffff })); scene.add(ballObj); }
-        ballObj.visible = true; spawnBots();
-        state.players[id] = Object.assign(state.players[id] || {}, { id, x: 295, z: -95, rotY: 0, hp: 500, maxHp: 500, alive: true });
-      } else {
-        state.players[id] = Object.assign(state.players[id] || {}, { id, x: -45, z: 10, rotY: 0, hp: 200, maxHp: 200, alive: true });
-      }
-    }
-  }
-
-  document.addEventListener('click', e => {
-    const sel = document.getElementById('fnMode');
-    if (!sel || (sel.value !== 'football' && sel.value !== 'open_world')) return;
-    const btn = e.target.closest('button'); if (!btn) return;
-    const t = (btn.textContent || '').trim().toUpperCase();
-    if (btn.id === 'fnCreateBtn' || t.includes('СОЗДАТЬ') || t.includes('ИГРАТЬ')) {
-      e.preventDefault(); e.stopImmediatePropagation(); startMode(sel.value);
-    }
-  }, true);
-
-  let prevT = performance.now();
-  function tick() {
-    requestAnimationFrame(tick);
-    const now = performance.now(), dt = Math.min((now - prevT) / 1000, 0.05); prevT = now;
-    if (window._customMode) { window.gameMode = window._customMode; window._skyAlt = 0; }
-    const hud = document.getElementById('cleanFifaHud');
-    if (hud) hud.style.display = window.gameMode === 'football' ? 'flex' : 'none';
-    if (window.gameMode !== 'football' || !ballObj) return;
-    if (goalPause > 0) goalPause -= dt;
-
-    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
-    if (me) {
-      me.x = Math.max(226, Math.min(364, me.x)); me.z = Math.max(-234, Math.min(-26, me.z));
-      if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) { tankMeshes[myId].visible = true; tankMeshes[myId].position.set(me.x, 0, me.z); tankMeshes[myId].rotation.y = me.rotY || 0; }
-      if (typeof camera !== 'undefined') {
-        const yaw = me.rotY || 0;
-        camera.position.set(me.x + Math.sin(yaw) * 26, 16, me.z + Math.cos(yaw) * 26);
-        camera.lookAt(me.x - Math.sin(yaw) * 15, 3, me.z - Math.cos(yaw) * 15);
-      }
-      const dx = ball.x - me.x, dz = ball.z - me.z, dist = Math.hypot(dx, dz);
-      if (dist < ball.r + 4.4 && dist > 0.01) {
-        const nx = dx / dist, nz = dz / dist;
-        ball.x = me.x + nx * (ball.r + 4.6); ball.z = me.z + nz * (ball.r + 4.6);
-        ball.vx += nx * 75; ball.vz += nz * 75; ball.vy = 16;
-      }
-    }
-
-    aiTanks.forEach(bot => {
-      const tx = bot.role === 'atk' ? ball.x : (bot.hx + (ball.x - 295) * 0.45), tz = bot.role === 'atk' ? ball.z : bot.hz;
-      const dx = tx - bot.x, dz = tz - bot.z, d = Math.hypot(dx, dz);
-      if (d > 2) { const spd = bot.role === 'atk' ? 30 : 22; bot.x += (dx/d)*spd*dt; bot.z += (dz/d)*spd*dt; bot.ry = Math.atan2(dx, dz); }
-      bot.x = Math.max(227, Math.min(363, bot.x)); bot.z = Math.max(-233, Math.min(-27, bot.z));
-      bot.mesh.position.set(bot.x, 0, bot.z); bot.mesh.rotation.y = bot.ry;
-      const bdx = ball.x - bot.x, bdz = ball.z - bot.z, bd = Math.hypot(bdx, bdz);
-      if (bd < ball.r + 4.2 && bd > 0.01) {
-        const gx = 295 - ball.x, gz = (bot.team === 'blue' ? -235 : -25) - ball.z, gd = Math.hypot(gx, gz) || 1;
-        ball.x = bot.x + (bdx/bd)*(ball.r+4.4); ball.z = bot.z + (bdz/bd)*(ball.r+4.4);
-        ball.vx += (gx/gd)*58; ball.vz += (gz/gd)*58; ball.vy = 14;
-      }
-    });
-
-    ball.vy -= 38 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.z += ball.vz * dt;
-    if (ball.y <= ball.r) { ball.y = ball.r; ball.vy = ball.vy < -3 ? -ball.vy * 0.55 : 0; }
-    ball.vx *= Math.pow(0.48, dt); ball.vz *= Math.pow(0.48, dt);
-
-    const inG = Math.abs(ball.x - 295) < 15.5;
-    if (goalPause <= 0 && inG && ball.z <= -235) { sBlue++; goalPause = 3; document.getElementById('cleanFifaScore').textContent = sBlue+' : '+sRed; setTimeout(window.resetCleanBall, 2000); }
-    else if (goalPause <= 0 && inG && ball.z >= -25) { sRed++; goalPause = 3; document.getElementById('cleanFifaScore').textContent = sBlue+' : '+sRed; setTimeout(window.resetCleanBall, 2000); }
-    else {
-      if (ball.x < 226) { ball.x = 226; ball.vx = Math.abs(ball.vx)*0.85; }
-      if (ball.x > 364) { ball.x = 364; ball.vx = -Math.abs(ball.vx)*0.85; }
-      if (ball.z < -236 && !inG) { ball.z = -236; ball.vz = Math.abs(ball.vz)*0.85; }
-      if (ball.z > -24 && !inG)  { ball.z = -24;  ball.vz = -Math.abs(ball.vz)*0.85; }
-    }
-    ballObj.position.set(ball.x, ball.y, ball.z);
-  }
-  tick();
-})();
-</script>
-
-
-<div id="cleanTopBar" style="position:fixed;top:12px;left:14px;z-index:99000;display:flex;gap:8px;">
+<div id="cleanTopBar" style="position:fixed;top:12px;left:145px;z-index:99000;display:flex;gap:8px;">
   <button onclick="window.goCleanLobby()" style="background:#0f172a;color:#fff;border:1.5px solid #475569;padding:7px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🏠 В МЕНЮ</button>
 </div>
 <div id="cleanFifaHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99500;background:#0f172a;border:2px solid #facc15;border-radius:12px;padding:8px 18px;color:#fff;align-items:center;gap:14px;">
