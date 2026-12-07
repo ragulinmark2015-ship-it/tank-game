@@ -258,7 +258,7 @@ if (typeof THREE !== 'undefined' && THREE.Texture && !THREE.Texture.prototype.se
 window.createSpbBus3D = function(routeNum) {
   const g = new THREE.Group();
   const azure = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
-  const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const white = new THREE.MeshBasicMaterial({ map: typeof window.createFifaBallTex === "function" ? window.createFifaBallTex() : null, color: 0xffffff });
   const dark = new THREE.MeshLambertMaterial({ color: 0x0f172a });
   const glass = new THREE.MeshBasicMaterial({ color: 0x1e293b });
 
@@ -767,7 +767,7 @@ function buildSchoolYard() {
   // Футбольное поле в центре двора с разметкой и воротами
   const field = new THREE.Mesh(new THREE.PlaneGeometry(90, 120), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.85 }));
   field.rotation.x = -Math.PI / 2; field.position.set(0, 0.04, 15); field.receiveShadow = true; scene.add(field); mapMeshes.push(field);
-  const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const lineMat = new THREE.MeshBasicMaterial({ map: typeof window.createFifaBallTex === "function" ? window.createFifaBallTex() : null, color: 0xffffff });
   const midLine = new THREE.Mesh(new THREE.PlaneGeometry(90, 0.8), lineMat);
   midLine.rotation.x = -Math.PI / 2; midLine.position.set(0, 0.06, 15); scene.add(midLine); mapMeshes.push(midLine);
   const ring = new THREE.Mesh(new THREE.RingGeometry(11, 11.8, 32), lineMat);
@@ -1054,7 +1054,7 @@ function buildGiantBrCity() {
   const roadMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
   const sidewalkMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
   const brickMat = new THREE.MeshLambertMaterial({ color: 0x9a3412 });
-  const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const whiteMat = new THREE.MeshBasicMaterial({ map: typeof window.createFifaBallTex === "function" ? window.createFifaBallTex() : null, color: 0xffffff });
   const roofMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
   const glassMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
   const metalMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
@@ -1569,7 +1569,7 @@ function buildMap(mapId) {
     // Зелёное футбольное поле с разметкой и воротами
     const field = new THREE.Mesh(new THREE.PlaneGeometry(92, 124), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.85 }));
     field.rotation.x = -Math.PI / 2; field.position.set(0, 0.04, 15); field.receiveShadow = true; scene.add(field); mapMeshes.push(field);
-    const lm = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const lm = new THREE.MeshBasicMaterial({ map: typeof window.createFifaBallTex === "function" ? window.createFifaBallTex() : null, color: 0xffffff });
     const mid = new THREE.Mesh(new THREE.PlaneGeometry(92, 0.9), lm); mid.rotation.x = -Math.PI / 2; mid.position.set(0, 0.06, 15); scene.add(mid); mapMeshes.push(mid);
     const ring = new THREE.Mesh(new THREE.RingGeometry(11, 12, 32), lm); ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.06, 15); scene.add(ring); mapMeshes.push(ring);
     addBox(0, -47, 20, 2.5, 5.5, 0xffffff); addBox(0, 77, 20, 2.5, 5.5, 0xffffff); // Футбольные ворота
@@ -5220,7 +5220,7 @@ setInterval(()=>{
     // 1. Шапки на башню танка
     if (hatType === 'santa') {
       const redMat = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
-      const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const whiteMat = new THREE.MeshBasicMaterial({ map: typeof window.createFifaBallTex === "function" ? window.createFifaBallTex() : null, color: 0xffffff });
       const brim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.24, 10, 24), whiteMat);
       brim.rotation.x = Math.PI / 2; brim.position.set(0, 2.55, -0.15);
       const cone = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.8, 16), redMat);
@@ -5563,19 +5563,15 @@ setInterval(()=>{
   <span style="color:#38bdf8;font-weight:900;">СИНИЕ (ТЫ+4 ИИ)</span>
   <span id="cleanFifaScore" style="font-size:22px;font-weight:900;color:#facc15;">0 : 0</span>
   <span style="color:#f87171;font-weight:900;">КРАСНЫЕ (5 ИИ)</span>
+  <button onclick="window.requestRushPass()" style="background:#16a34a;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:900;cursor:pointer;">📢 ПАС [B]</button>
   <button onclick="window.resetCleanBall()" style="background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">Центр</button>
 </div>
 <script>
 (function(){
   let ballObj = null, aiTanks = [], sBlue = 0, sRed = 0, goalPause = 0;
-  const ball = { x: 295, y: 4.5, z: -130, vx: 0, vy: 0, vz: 0, r: 4.5 };
+  const ball = window._fifaBallState = { x: 295, y: 4.5, z: -130, vx: 0, vy: 0, vz: 0, r: 4.5 };
 
-  function mkBot(col) {
-    const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: col });
-    const h = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.8, 6.4), m); h.position.y = 1.2;
-    const t = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.3, 3.2), m); t.position.y = 2.6;
-    g.add(h, t); return g;
-  }
+  function mkBot(col) { return typeof window.createDetailedTank3D === "function" ? window.createDetailedTank3D(col) : new THREE.Group(); }
 
   function spawnBots() {
     aiTanks.forEach(b => b.mesh && scene.remove(b.mesh)); aiTanks = [];
@@ -5638,7 +5634,7 @@ setInterval(()=>{
     if (hud) hud.style.display = window.gameMode === 'football' ? 'flex' : 'none';
     if (window.gameMode !== 'football') return;
     if (!ballObj) {
-      ballObj = new THREE.Mesh(new THREE.SphereGeometry(ball.r, 20, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      ballObj = new THREE.Mesh(new THREE.SphereGeometry(ball.r, 20, 16), new THREE.MeshBasicMaterial({ map: typeof window.createFifaBallTex === "function" ? window.createFifaBallTex() : null, color: 0xffffff }));
       scene.add(ballObj);
     }
     ballObj.visible = true;
@@ -5678,10 +5674,19 @@ setInterval(()=>{
       bot.x = Math.max(227, Math.min(363, bot.x)); bot.z = Math.max(-233, Math.min(-27, bot.z));
       bot.mesh.position.set(bot.x, 0, bot.z); bot.mesh.rotation.y = bot.ry;
       const bdx = ball.x - bot.x, bdz = ball.z - bot.z, bd = Math.hypot(bdx, bdz);
-      if (bd < ball.r + 4.2 && bd > 0.01) {
-        const gx = 295 - ball.x, gz = (bot.team === 'blue' ? -235 : -25) - ball.z, gd = Math.hypot(gx, gz) || 1;
-        ball.x = bot.x + (bdx/bd)*(ball.r+4.4); ball.z = bot.z + (bdz/bd)*(ball.r+4.4);
-        ball.vx += (gx/gd)*58; ball.vz += (gz/gd)*58; ball.vy = 14;
+      if (bd < ball.r + 4.5 && bd > 0.01) {
+        let targetX = 295, targetZ = (bot.team === 'blue' ? -235 : -25), power = 62, loft = 13;
+        // Если союзник синей команды и игрок нажал [B] (запрос паса RUSH) — пасуем точно на ход игроку!
+        if (bot.team === 'blue' && window._rushPassSignal > 0 && me) {
+          targetX = me.x + Math.sin(me.rotY || 0) * 14;
+          targetZ = me.z + Math.cos(me.rotY || 0) * 14;
+          power = 68;
+          loft = 4;
+          window._rushPassSignal = 0;
+        }
+        const gx = targetX - ball.x, gz = targetZ - ball.z, gd = Math.hypot(gx, gz) || 1;
+        ball.x = bot.x + (bdx/bd)*(ball.r+4.7); ball.z = bot.z + (bdz/bd)*(ball.r+4.7);
+        ball.vx = (gx/gd)*power; ball.vz = (gz/gd)*power; ball.vy = loft;
       }
     });
 
@@ -5698,7 +5703,7 @@ setInterval(()=>{
       if (ball.z < -236 && !inG) { ball.z = -236; ball.vz = Math.abs(ball.vz)*0.85; }
       if (ball.z > -24 && !inG)  { ball.z = -24;  ball.vz = -Math.abs(ball.vz)*0.85; }
     }
-    ballObj.position.set(ball.x, ball.y, ball.z);
+    ballObj.position.set(ball.x, ball.y, ball.z); ballObj.rotation.z -= ball.vx * 0.22 * dt; ballObj.rotation.x += ball.vz * 0.22 * dt;
   }
   tick();
 })();
@@ -5710,19 +5715,15 @@ setInterval(()=>{
   <span style="color:#38bdf8;font-weight:900;">СИНИЕ (ТЫ+4 ИИ)</span>
   <span id="cleanFifaScore" style="font-size:22px;font-weight:900;color:#facc15;">0 : 0</span>
   <span style="color:#f87171;font-weight:900;">КРАСНЫЕ (5 ИИ)</span>
+  <button onclick="window.requestRushPass()" style="background:#16a34a;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:900;cursor:pointer;">📢 ПАС [B]</button>
   <button onclick="window.resetCleanBall()" style="background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">Центр</button>
 </div>
 <script>
 (function(){
   let ballObj = null, aiTanks = [], sBlue = 0, sRed = 0, goalPause = 0;
-  const ball = { x: 295, y: 4.5, z: -130, vx: 0, vy: 0, vz: 0, r: 4.5 };
+  const ball = window._fifaBallState = { x: 295, y: 4.5, z: -130, vx: 0, vy: 0, vz: 0, r: 4.5 };
 
-  function mkBot(col) {
-    const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: col });
-    const h = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.8, 6.4), m); h.position.y = 1.2;
-    const t = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.3, 3.2), m); t.position.y = 2.6;
-    g.add(h, t); return g;
-  }
+  function mkBot(col) { return typeof window.createDetailedTank3D === "function" ? window.createDetailedTank3D(col) : new THREE.Group(); }
 
   function spawnBots() {
     aiTanks.forEach(b => b.mesh && scene.remove(b.mesh)); aiTanks = [];
@@ -5830,7 +5831,7 @@ setInterval(()=>{
       if (ball.z < -236 && !inG) { ball.z = -236; ball.vz = Math.abs(ball.vz)*0.85; }
       if (ball.z > -24 && !inG)  { ball.z = -24;  ball.vz = -Math.abs(ball.vz)*0.85; }
     }
-    ballObj.position.set(ball.x, ball.y, ball.z);
+    ballObj.position.set(ball.x, ball.y, ball.z); ballObj.rotation.z -= ball.vx * 0.22 * dt; ballObj.rotation.x += ball.vz * 0.22 * dt;
   }
   tick();
 })();
@@ -5842,19 +5843,15 @@ setInterval(()=>{
   <span style="color:#38bdf8;font-weight:900;">СИНИЕ (ТЫ+4 ИИ)</span>
   <span id="cleanFifaScore" style="font-size:22px;font-weight:900;color:#facc15;">0 : 0</span>
   <span style="color:#f87171;font-weight:900;">КРАСНЫЕ (5 ИИ)</span>
+  <button onclick="window.requestRushPass()" style="background:#16a34a;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:900;cursor:pointer;">📢 ПАС [B]</button>
   <button onclick="window.resetCleanBall()" style="background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">Центр</button>
 </div>
 <script>
 (function(){
   let ballObj = null, aiTanks = [], sBlue = 0, sRed = 0, goalPause = 0;
-  const ball = { x: 295, y: 4.5, z: -130, vx: 0, vy: 0, vz: 0, r: 4.5 };
+  const ball = window._fifaBallState = { x: 295, y: 4.5, z: -130, vx: 0, vy: 0, vz: 0, r: 4.5 };
 
-  function mkBot(col) {
-    const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: col });
-    const h = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.8, 6.4), m); h.position.y = 1.2;
-    const t = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.3, 3.2), m); t.position.y = 2.6;
-    g.add(h, t); return g;
-  }
+  function mkBot(col) { return typeof window.createDetailedTank3D === "function" ? window.createDetailedTank3D(col) : new THREE.Group(); }
 
   function spawnBots() {
     aiTanks.forEach(b => b.mesh && scene.remove(b.mesh)); aiTanks = [];
@@ -5962,7 +5959,7 @@ setInterval(()=>{
       if (ball.z < -236 && !inG) { ball.z = -236; ball.vz = Math.abs(ball.vz)*0.85; }
       if (ball.z > -24 && !inG)  { ball.z = -24;  ball.vz = -Math.abs(ball.vz)*0.85; }
     }
-    ballObj.position.set(ball.x, ball.y, ball.z);
+    ballObj.position.set(ball.x, ball.y, ball.z); ballObj.rotation.z -= ball.vx * 0.22 * dt; ballObj.rotation.x += ball.vz * 0.22 * dt;
   }
   tick();
 })();
@@ -5993,19 +5990,8 @@ window.toggleDripMenu = function() {
   function ensureLocalPlayerTank() {
     if (typeof scene === 'undefined' || typeof THREE === 'undefined') return null;
     if (!localTankMesh || !localTankMesh.parent) {
-      const g = new THREE.Group();
-      const bodyMat = new THREE.MeshLambertMaterial({ color: 0x0ea5e9 });
-      const darkMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
-      const hull = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.9, 6.8), bodyMat);
-      hull.position.y = 1.25;
-      const turret = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.4, 3.4), bodyMat);
-      turret.position.y = 2.75;
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 4.8, 10), darkMat);
-      barrel.rotation.x = Math.PI / 2;
-      barrel.position.set(0, 2.75, 3.2);
-      g.add(hull, turret, barrel);
-      scene.add(g);
-      localTankMesh = g;
+      localTankMesh = typeof window.createDetailedTank3D === 'function' ? window.createDetailedTank3D(0x0ea5e9) : new THREE.Group();
+      scene.add(localTankMesh);
     }
     return localTankMesh;
   }
@@ -6076,6 +6062,106 @@ window.toggleDripMenu = function() {
   }
 
   setInterval(hookRenderer, 250);
+})();
+</script>
+
+
+<script>
+(function(){
+  // Детализированная 3D-модель танка (корпус со скосом, гусеницы с катками, башня, люк, ствол с дульным тормозом)
+  window.createDetailedTank3D = function(mainHex) {
+    const grp = new THREE.Group();
+    const armorMat = new THREE.MeshLambertMaterial({ color: mainHex });
+    const trackMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+    const wheelMat = new THREE.MeshLambertMaterial({ color: 0x64748b });
+    const gunMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+
+    // Основной бронекорпус и скошенный лобовой лист
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.5, 6.6), armorMat);
+    hull.position.set(0, 1.35, 0); grp.add(hull);
+    const glacis = new THREE.Mesh(new THREE.BoxGeometry(4.1, 1.1, 1.6), armorMat);
+    glacis.position.set(0, 1.25, 3.4); glacis.rotation.x = 0.45; grp.add(glacis);
+
+    // Левая и правая гусеницы + 8 опорных катков
+    [-2.25, 2.25].forEach(tx => {
+      const track = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.25, 7.2), trackMat);
+      track.position.set(tx, 0.75, 0); grp.add(track);
+      for (let wz = -2.4; wz <= 2.4; wz += 1.6) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.92, 12), wheelMat);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(tx, 0.65, wz); grp.add(wheel);
+      }
+    });
+
+    // Башня, командирский люк и длинное орудие с дульным тормозом
+    const turret = new THREE.Mesh(new THREE.BoxGeometry(2.9, 1.25, 3.4), armorMat);
+    turret.position.set(0, 2.65, -0.2); grp.add(turret);
+    const hatch = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.65, 0.35, 12), gunMat);
+    hatch.position.set(-0.6, 3.35, -0.5); grp.add(hatch);
+
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 4.8, 12), gunMat);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.set(0, 2.65, 3.5); grp.add(barrel);
+    const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.8), trackMat);
+    muzzle.position.set(0, 2.65, 5.8); grp.add(muzzle);
+
+    return grp;
+  };
+
+  // Процедурная текстура футбольного мяча FIFA с шестиугольниками
+  window.createFifaBallTex = function() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    const x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 256, 128);
+    x.fillStyle = '#0f172a';
+    for (let px = 16; px < 256; px += 48) {
+      for (let py = 16; py < 128; py += 48) {
+        x.beginPath();
+        x.arc(px + ((py / 48) % 2) * 24, py, 13, 0, Math.PI * 2);
+        x.fill();
+      }
+    }
+    return new THREE.CanvasTexture(c);
+  };
+
+  // Механика RUSH: запрос паса по клавише [B]
+  window._rushPassSignal = 0;
+  let passLineMesh = null;
+
+  window.requestRushPass = function() {
+    if (window.gameMode !== 'football') return;
+    window._rushPassSignal = 2.2;
+    if (typeof window.showToast === 'function') {
+      window.showToast('📢 RUSH: ТЫ ЗАПРОСИЛ ПАС! Союзник переводит мяч на тебя!');
+    }
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'KeyB') window.requestRushPass();
+  });
+
+  // Визуальная зелёная линия паса RUSH между мячом и твоим танком
+  setInterval(() => {
+    if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    if (window._rushPassSignal > 0 && window.gameMode === 'football') {
+      window._rushPassSignal -= 0.1;
+      const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+      if (me && window._fifaBallState) {
+        if (!passLineMesh) {
+          const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+          passLineMesh = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x22c55e }));
+          scene.add(passLineMesh);
+        }
+        passLineMesh.visible = true;
+        const pos = passLineMesh.geometry.attributes.position.array;
+        pos[0] = window._fifaBallState.x; pos[1] = 1.2; pos[2] = window._fifaBallState.z;
+        pos[3] = me.x; pos[4] = 1.2; pos[5] = me.z;
+        passLineMesh.geometry.attributes.position.needsUpdate = true;
+      }
+    } else if (passLineMesh) {
+      passLineMesh.visible = false;
+    }
+  }, 100);
 })();
 </script>
 
