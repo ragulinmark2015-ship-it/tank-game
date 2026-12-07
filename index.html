@@ -296,7 +296,7 @@ window.createSpbBus3D = function(routeNum) {
   window.addEventListener('pointerdown', e => {
     
     if ((!window._skyAlt || window._skyAlt <= 0) && pm && Array.isArray(pm.children)) {
-      for (let ci = pm.children.length - 1; ci >= 0; ci--) {
+      for (let ci = (pm && pm.children ? pm.children.length : 0) - 1; ci >= 0; ci--) {
         if (pm.children[ci].userData && pm.children[ci].userData.isPlayerGlider) {
           pm.remove(pm.children[ci]);
         }
@@ -308,7 +308,7 @@ window.createSpbBus3D = function(routeNum) {
     if (!window._skyAlt || window._skyAlt <= 0) {
       if (window._soloGlider) { scene.remove(window._soloGlider); window._soloGlider = null; }
       if (pm) {
-        for (let ci = pm.children.length - 1; ci >= 0; ci--) {
+        for (let ci = (pm && pm.children ? pm.children.length : 0) - 1; ci >= 0; ci--) {
           if (pm.children[ci].type === 'Group' || (pm.children[ci].userData && pm.children[ci].userData.isPlayerGlider)) {
             pm.remove(pm.children[ci]);
           }
@@ -320,7 +320,7 @@ window.createSpbBus3D = function(routeNum) {
     if (!window._skyAlt || window._skyAlt <= 0) {
       if (window._soloGlider) { scene.remove(window._soloGlider); window._soloGlider = null; }
       if (pm) {
-        for (let ci = pm.children.length - 1; ci >= 0; ci--) {
+        for (let ci = (pm && pm.children ? pm.children.length : 0) - 1; ci >= 0; ci--) {
           if (pm.children[ci].type === 'Group' || (pm.children[ci].userData && pm.children[ci].userData.isPlayerGlider)) {
             pm.remove(pm.children[ci]);
           }
@@ -446,7 +446,7 @@ window.createSpbBus3D = function(routeNum) {
   <div style="display:flex;gap:6px;margin-bottom:10px;"><input id="fnAddFIn" placeholder="Ник друга..." style="flex:1;padding:7px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;" /><button onclick="window.addFnFriend()" style="background:#0ea5e9;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-weight:800;">+</button></div>
   <div id="fnFList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
 </div>
-  <div style="display:flex;gap:6px;"><button id="fnInvAcc" style="flex:1;padding:7px;background:#22c55e;color:#000;font-weight:900;border-radius:8px;border:none;">ПРИНЯТЬ</button><button onclick="document.getElementById('fnInvPop').style.display='none'" style="padding:7px 10px;background:#ef4444;color:#fff;border-radius:8px;border:none;">✕</button></div>
+  <div style="display:flex;gap:6px;"><button id="fnInvAcc" style="flex:1;padding:7px;background:#22c55e;color:#000;font-weight:900;border-radius:8px;border:none;">ПРИНЯТЬ</button><button onclick="(document.getElementById('fnInvPop')||{style:{}}).style.display='none'" style="padding:7px 10px;background:#ef4444;color:#fff;border-radius:8px;border:none;">✕</button></div>
 </div>
 
 
@@ -502,7 +502,7 @@ window.createSpbBus3D = function(routeNum) {
 
 
 
-<div id="deathScreen" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(127,29,29,0.92);flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;"><h1 style="font-size:64px;margin:0;color:#fca5a5;">ВЫ ПОГИБЛИ!</h1><p style="font-size:22px;margin:14px 0 24px;">Нажмите кнопку ниже, чтобы переиграть главу</p><button onclick="document.getElementById('deathScreen').style.display='none';if(window.launchStoryChapter)window.launchStoryChapter(state.chapter||1);" style="padding:14px 32px;font-size:18px;background:#facc15;color:#0f172a;border-radius:10px;">ПЕРЕИГРАТЬ ГЛАВУ</button></div>
+<div id="deathScreen" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(127,29,29,0.92);flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;"><h1 style="font-size:64px;margin:0;color:#fca5a5;">ВЫ ПОГИБЛИ!</h1><p style="font-size:22px;margin:14px 0 24px;">Нажмите кнопку ниже, чтобы переиграть главу</p><button onclick="(document.getElementById('deathScreen')||{style:{}}).style.display='none';if(window.launchStoryChapter)window.launchStoryChapter(state.chapter||1);" style="padding:14px 32px;font-size:18px;background:#facc15;color:#0f172a;border-radius:10px;">ПЕРЕИГРАТЬ ГЛАВУ</button></div>
 
 <div id="topChapterHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;background:linear-gradient(90deg,#be123c,#e11d48);color:#fff;padding:8px 24px;border-radius:24px;font-weight:900;font-size:16px;letter-spacing:1.5px;box-shadow:0 4px 20px rgba(225,29,72,0.6);border:2px solid #fecdd3;">ГЛАВА 1</div>
 
@@ -1186,8 +1186,8 @@ function buildGiantBrCity() {
     // Настоящие 3D-ворота FIFA (штанги, перекладина, дуги крепления и сетка)
     const g3d = new THREE.Group();
     const pG = new THREE.CylinderGeometry(0.55, 0.55, 10, 10);
-    g3d.add(Object.assign(new THREE.Mesh(pG, whiteMat), { position: new THREE.Vector3(-14.5, 5, 0) }));
-    g3d.add(Object.assign(new THREE.Mesh(pG, whiteMat), { position: new THREE.Vector3(14.5, 5, 0) }));
+    g3d.add(((m)=>{m.position.set(-14.5, 5, 0);return m;})(new THREE.Mesh(pG, whiteMat)));
+    g3d.add(((m)=>{m.position.set(14.5, 5, 0);return m;})(new THREE.Mesh(pG, whiteMat)));
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 29.8, 10), whiteMat); bar.rotation.z = Math.PI/2; bar.position.set(0, 10, 0); g3d.add(bar);
     const netBox = new THREE.Mesh(new THREE.BoxGeometry(29, 10, 6.2, 12, 5, 4), netMat); netBox.position.set(0, 5, -dir * 3.1); g3d.add(netBox);
     g3d.position.set(295, 0, gz); scene.add(g3d); mapMeshes.push(g3d);
@@ -2199,7 +2199,7 @@ const statusEl = document.getElementById('status');
 const btnHost = document.getElementById('btnHost');
 const btnJoin = document.getElementById('btnJoin');
 
-function send(dc,obj){if(dc&&dc.readyState==='open')try{dc.send(JSON.stringify(obj))}catch(e){}}const ws=new WebSocket('wss://upgraded-funicular-54rxwjgj7x5c7j74-8080.app.github.dev');let myWsId=null;document.getElementById('hostPanel').style.display='none';document.getElementById('clientPanel').style.display='none';btnHost.onclick=()=>{isHost=true;state.paused=false;btnHost.blur();document.getElementById('gameMode').blur();myId='HOST';gameMode=document.getElementById('gameMode').value;statusEl.innerHTML='Комната создана (Хост). Ждём игроков...';if(!state.players[myId])addPlayer(myId, document.getElementById("pName")?.value, document.getElementById("tCls")?.value);if(gameMode==='story'){if(typeof startChapter==='function')startChapter(1);else if(typeof buildMap==='function')buildMap(1);}else{if(typeof buildMap==='function')buildMap(1);}};btnJoin.onclick=()=>{isHost=false;btnJoin.blur();statusEl.textContent='Подключаемся...';if(ws&&ws.readyState===1)ws.send(JSON.stringify({_sys:'join',id:myWsId,name:document.getElementById('pName')?.value,cls:document.getElementById('tCls')?.value}));};ws.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m.type==='init'&&!myWsId){myWsId='p'+m.id;statusEl.textContent='Сервер ОК! Нажми Создать или Присоединиться.';return}if(isHost){if(m._sys==='join'&&m.id){const k=m.id;hostPeers[k]={pc:null,dc:{readyState:'open',send:(st)=>{const d=JSON.parse(st);d._to=k;if(ws&&ws.readyState===1)ws.send(JSON.stringify(d))}}};if(!state.players[k])addPlayer(k, m.name, m.cls);hostPeers[k].dc.send(JSON.stringify({type:'init',id:k,mapId:currentMapId,gameMode,chapter:state.chapter,boss:state.boss,enemies:state.enemies}));statusEl.innerHTML='Игрок подключён! Игроков: <b>'+Object.keys(state.players).length+'/4</b>'}if(m.type==='input'&&m._from)remoteInputs[m._from]=m.keys}else{if(m._to&&m._to!==myWsId)return;if(m.type==='init'){myId=m.id;gameMode=m.gameMode;if(m.mapId&&typeof buildMap==='function')buildMap(m.mapId);statusEl.textContent='Вы в игре! ID: '+myId;clientDc=clientDc=clientDc=clientDc={readyState:'open',send:(st)=>{const d=JSON.parse(st);d._from=myWsId;if(ws&&ws.readyState===1)ws.send(JSON.stringify(d))}}}else if(m.type==='state'){
+function send(dc,obj){if(dc&&dc.readyState==='open')try{dc.send(JSON.stringify(obj))}catch(e){}}const ws=new WebSocket('wss://upgraded-funicular-54rxwjgj7x5c7j74-8080.app.github.dev');let myWsId=null;(document.getElementById('hostPanel')||{style:{}}).style.display='none';(document.getElementById('clientPanel')||{style:{}}).style.display='none';btnHost.onclick=()=>{isHost=true;state.paused=false;btnHost.blur();document.getElementById('gameMode').blur();myId='HOST';gameMode=document.getElementById('gameMode').value;statusEl.innerHTML='Комната создана (Хост). Ждём игроков...';if(!state.players[myId])addPlayer(myId, document.getElementById("pName")?.value, document.getElementById("tCls")?.value);if(gameMode==='story'){if(typeof startChapter==='function')startChapter(1);else if(typeof buildMap==='function')buildMap(1);}else{if(typeof buildMap==='function')buildMap(1);}};btnJoin.onclick=()=>{isHost=false;btnJoin.blur();statusEl.textContent='Подключаемся...';if(ws&&ws.readyState===1)ws.send(JSON.stringify({_sys:'join',id:myWsId,name:document.getElementById('pName')?.value,cls:document.getElementById('tCls')?.value}));};ws.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m.type==='init'&&!myWsId){myWsId='p'+m.id;statusEl.textContent='Сервер ОК! Нажми Создать или Присоединиться.';return}if(isHost){if(m._sys==='join'&&m.id){const k=m.id;hostPeers[k]={pc:null,dc:{readyState:'open',send:(st)=>{const d=JSON.parse(st);d._to=k;if(ws&&ws.readyState===1)ws.send(JSON.stringify(d))}}};if(!state.players[k])addPlayer(k, m.name, m.cls);hostPeers[k].dc.send(JSON.stringify({type:'init',id:k,mapId:currentMapId,gameMode,chapter:state.chapter,boss:state.boss,enemies:state.enemies}));statusEl.innerHTML='Игрок подключён! Игроков: <b>'+Object.keys(state.players).length+'/4</b>'}if(m.type==='input'&&m._from)remoteInputs[m._from]=m.keys}else{if(m._to&&m._to!==myWsId)return;if(m.type==='init'){myId=m.id;gameMode=m.gameMode;if(m.mapId&&typeof buildMap==='function')buildMap(m.mapId);statusEl.textContent='Вы в игре! ID: '+myId;clientDc=clientDc=clientDc=clientDc={readyState:'open',send:(st)=>{const d=JSON.parse(st);d._from=myWsId;if(ws&&ws.readyState===1)ws.send(JSON.stringify(d))}}}else if(m.type==='state'){
   const prevCh = state.chapter;
   Object.assign(state, m.state);
   const cl = document.getElementById('chapterLabel');
@@ -2930,11 +2930,11 @@ function syncSceneAndCamera() { if (window.gameMode === "football") return;
     }
 
     const pct = Math.max(0, (state.boss.hp / state.boss.maxHp) * 100);
-    document.getElementById('bossBarFill').style.width = pct + '%';
+    (document.getElementById('bossBarFill')||{style:{}}).style.width = pct + '%';
   } else if (bossMesh) {
     scene.remove(bossMesh);
     bossMesh = null;
-    document.getElementById('bossBarContainer').style.display = 'none';
+    (document.getElementById('bossBarContainer')||{style:{}}).style.display = 'none';
   }
 
   /* --- Снаряды --- */
@@ -3088,7 +3088,7 @@ function animate() {
 
 animate();
 </script>
-<div id="mobC" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:999;pointer-events:none;justify-content:space-between;"><button id="mL" style="width:60px;height:60px;pointer-events:auto;">◀</button><button id="mU" style="width:60px;height:60px;pointer-events:auto;">▲</button><button id="mD" style="width:60px;height:60px;pointer-events:auto;">▼</button><button id="mR" style="width:60px;height:60px;pointer-events:auto;">▶</button><button id="mF" style="width:75px;height:75px;border-radius:50%;background:#ef4444;color:#fff;font-weight:bold;pointer-events:auto;">ОГОНЬ</button></div><script>if("ontouchstart"in window)document.getElementById("mobC").style.display="flex";[["mU","up"],["mD","down"],["mL","left"],["mR","right"],["mF","shoot"]].forEach(([i,k])=>{const b=document.getElementById(i);b.ontouchstart=e=>{e.preventDefault();keys[k]=true};b.ontouchend=e=>{e.preventDefault();keys[k]=false}});</script><div id="mobC" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:999;pointer-events:none;justify-content:space-between;"><button id="mL" style="width:60px;height:60px;pointer-events:auto;">◀</button><button id="mU" style="width:60px;height:60px;pointer-events:auto;">▲</button><button id="mD" style="width:60px;height:60px;pointer-events:auto;">▼</button><button id="mR" style="width:60px;height:60px;pointer-events:auto;">▶</button><button id="mF" style="width:75px;height:75px;border-radius:50%;background:#ef4444;color:#fff;font-weight:bold;pointer-events:auto;">ОГОНЬ</button></div><script>if("ontouchstart"in window)document.getElementById("mobC").style.display="flex";[["mU","up"],["mD","down"],["mL","left"],["mR","right"],["mF","shoot"]].forEach(([i,k])=>{const b=document.getElementById(i);b.ontouchstart=e=>{e.preventDefault();keys[k]=true};b.ontouchend=e=>{e.preventDefault();keys[k]=false}});</script><canvas id="radar" width="120" height="120" style="position:fixed;bottom:14px;right:14px;background:#0f172acc;border:2px solid #475569;border-radius:50%;z-index:50;"></canvas><button onclick="AudioFX.m^=1;this.textContent=AudioFX.m?'🔇':'🔊'" style="position:fixed;top:14px;right:14px;z-index:60;padding:6px 10px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;">🔊</button><canvas id="radar" width="120" height="120" style="position:fixed;bottom:14px;right:14px;background:#0f172acc;border:2px solid #475569;border-radius:50%;z-index:50;"></canvas><button onclick="AudioFX.m^=1;this.textContent=AudioFX.m?'🔇':'🔊'" style="position:fixed;top:14px;right:14px;z-index:60;padding:6px 10px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;">🔊</button>
+<div id="mobC" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:999;pointer-events:none;justify-content:space-between;"><button id="mL" style="width:60px;height:60px;pointer-events:auto;">◀</button><button id="mU" style="width:60px;height:60px;pointer-events:auto;">▲</button><button id="mD" style="width:60px;height:60px;pointer-events:auto;">▼</button><button id="mR" style="width:60px;height:60px;pointer-events:auto;">▶</button><button id="mF" style="width:75px;height:75px;border-radius:50%;background:#ef4444;color:#fff;font-weight:bold;pointer-events:auto;">ОГОНЬ</button></div><script>if("ontouchstart"in window)(document.getElementById("mobC")||{style:{}}).style.display="flex";[["mU","up"],["mD","down"],["mL","left"],["mR","right"],["mF","shoot"]].forEach(([i,k])=>{const b=document.getElementById(i);b.ontouchstart=e=>{e.preventDefault();keys[k]=true};b.ontouchend=e=>{e.preventDefault();keys[k]=false}});</script><div id="mobC" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:999;pointer-events:none;justify-content:space-between;"><button id="mL" style="width:60px;height:60px;pointer-events:auto;">◀</button><button id="mU" style="width:60px;height:60px;pointer-events:auto;">▲</button><button id="mD" style="width:60px;height:60px;pointer-events:auto;">▼</button><button id="mR" style="width:60px;height:60px;pointer-events:auto;">▶</button><button id="mF" style="width:75px;height:75px;border-radius:50%;background:#ef4444;color:#fff;font-weight:bold;pointer-events:auto;">ОГОНЬ</button></div><script>if("ontouchstart"in window)(document.getElementById("mobC")||{style:{}}).style.display="flex";[["mU","up"],["mD","down"],["mL","left"],["mR","right"],["mF","shoot"]].forEach(([i,k])=>{const b=document.getElementById(i);b.ontouchstart=e=>{e.preventDefault();keys[k]=true};b.ontouchend=e=>{e.preventDefault();keys[k]=false}});</script><canvas id="radar" width="120" height="120" style="position:fixed;bottom:14px;right:14px;background:#0f172acc;border:2px solid #475569;border-radius:50%;z-index:50;"></canvas><button onclick="AudioFX.m^=1;this.textContent=AudioFX.m?'🔇':'🔊'" style="position:fixed;top:14px;right:14px;z-index:60;padding:6px 10px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;">🔊</button><canvas id="radar" width="120" height="120" style="position:fixed;bottom:14px;right:14px;background:#0f172acc;border:2px solid #475569;border-radius:50%;z-index:50;"></canvas><button onclick="AudioFX.m^=1;this.textContent=AudioFX.m?'🔇':'🔊'" style="position:fixed;top:14px;right:14px;z-index:60;padding:6px 10px;border-radius:6px;background:#1e293b;color:#fff;border:1px solid #475569;">🔊</button>
 <script>
 (function(){
   const SKINS = [];
@@ -3200,9 +3200,9 @@ animate();
 
   function startMatchNow(mode) {
     gameMode = mode || document.getElementById('fnMode').value || 'pvp';
-    if (gameMode === 'story') { document.getElementById('fnLobby').style.display='none'; const oldUi = document.getElementById('ui'); if (oldUi) oldUi.style.display = 'none'; document.getElementById('battleChat').style.display='block'; for(const pid in state.players){state.players[pid].maxHp=200;state.players[pid].hp=200;} launchStoryChapter(1); return; }
-    document.getElementById('fnLobby').style.display = 'none'; const oldUi = document.getElementById('ui'); if (oldUi) oldUi.style.display = 'none';
-    document.getElementById('battleChat').style.display = 'block';
+    if (gameMode === 'story') { (document.getElementById('fnLobby')||{style:{}}).style.display='none'; const oldUi = document.getElementById('ui'); if (oldUi) oldUi.style.display = 'none'; (document.getElementById('battleChat')||{style:{}}).style.display='block'; for(const pid in state.players){state.players[pid].maxHp=200;state.players[pid].hp=200;} launchStoryChapter(1); return; }
+    (document.getElementById('fnLobby')||{style:{}}).style.display = 'none'; const oldUi = document.getElementById('ui'); if (oldUi) oldUi.style.display = 'none';
+    (document.getElementById('battleChat')||{style:{}}).style.display = 'block';
     state.paused = true;
     runCountdown(() => { state.paused = false; });
   }
@@ -3423,7 +3423,7 @@ window.addEventListener('keydown', (e) => {
 
   setInterval(() => {
     if (muted || !actx || actx.state !== 'running') return;
-    const inLobby = document.getElementById('fnLobby') && document.getElementById('fnLobby').style.display !== 'none';
+    const inLobby = document.getElementById('fnLobby') && (document.getElementById('fnLobby')||{style:{}}).style.display !== 'none';
     const isBoss = (typeof state !== 'undefined' && state.boss && state.boss.hp > 0);
     if (inLobby) {
       playTone(lobbyNotes[step % lobbyNotes.length], 0.35, 'sine', 0.05);
@@ -3716,13 +3716,13 @@ window.addEventListener('keydown', (e) => {
     prof = { nick, av };
     localStorage.setItem('fn_exact_prof', JSON.stringify(prof));
     updateAllProfileViews();
-    document.getElementById('fnAuthScreen').style.display = 'none'; if(typeof ws!=='undefined'&&ws&&ws.readyState===1)ws.send(JSON.stringify({_chat:true,fnPres:prof}));
+    (document.getElementById('fnAuthScreen')||{style:{}}).style.display = 'none'; if(typeof ws!=='undefined'&&ws&&ws.readyState===1)ws.send(JSON.stringify({_chat:true,fnPres:prof}));
   };
 
   window.openFnReReg = () => {
-    document.getElementById('fnRightMenu').style.display = 'none';
+    (document.getElementById('fnRightMenu')||{style:{}}).style.display = 'none';
     updateAllProfileViews();
-    document.getElementById('fnAuthScreen').style.display = 'flex';
+    (document.getElementById('fnAuthScreen')||{style:{}}).style.display = 'flex';
   };
 
   window.toggleFnComm = () => {
@@ -3808,7 +3808,7 @@ window.addEventListener('keydown', (e) => {
             if (m._chat && m.fnPres) onlineMap[m.fnPres.nick] = { av: m.fnPres.av, ts: Date.now() };
             if (m._chat && m.fnInv && prof && m.fnInv.to === prof.nick) {
               if (confirm('📩 ПРИГЛАШЕНИЕ В ОТРЯД от ' + m.fnInv.from + ' (Код: ' + m.fnInv.rm + ')! Вступить в отряд?')) {
-                document.getElementById('fnCommDrawer').style.display = 'none';
+                (document.getElementById('fnCommDrawer')||{style:{}}).style.display = 'none';
                 const myN = (prof && prof.nick) || 'Игрок';
                 ['fnName', 'nameInput'].forEach(id => {
                   const el = document.getElementById(id);
@@ -3833,7 +3833,7 @@ window.addEventListener('keydown', (e) => {
 
   updateAllProfileViews();
   if (prof) {
-    document.getElementById('fnAuthScreen').style.display = 'none'; if(typeof ws!=='undefined'&&ws&&ws.readyState===1)ws.send(JSON.stringify({_chat:true,fnPres:prof}));
+    (document.getElementById('fnAuthScreen')||{style:{}}).style.display = 'none'; if(typeof ws!=='undefined'&&ws&&ws.readyState===1)ws.send(JSON.stringify({_chat:true,fnPres:prof}));
   }
 })();
 </script>
@@ -5584,7 +5584,7 @@ setInterval(()=>{
     window._customMode = null; window.gameMode = 'lobby';
     aiTanks.forEach(b => { if (b.mesh) b.mesh.visible = false; });
     if (ballObj) ballObj.visible = false;
-    document.getElementById('cleanFifaHud').style.display = 'none';
+    (document.getElementById('cleanFifaHud')||{style:{}}).style.display = 'none';
     const l = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay');
     if (l) l.style.display = 'flex';
   };
@@ -5731,7 +5731,7 @@ setInterval(()=>{
     window._customMode = null; window.gameMode = 'lobby';
     aiTanks.forEach(b => { if (b.mesh) b.mesh.visible = false; });
     if (ballObj) ballObj.visible = false;
-    document.getElementById('cleanFifaHud').style.display = 'none';
+    (document.getElementById('cleanFifaHud')||{style:{}}).style.display = 'none';
     const l = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay');
     if (l) l.style.display = 'flex';
   };
@@ -5863,7 +5863,7 @@ setInterval(()=>{
     window._customMode = null; window.gameMode = 'lobby';
     aiTanks.forEach(b => { if (b.mesh) b.mesh.visible = false; });
     if (ballObj) ballObj.visible = false;
-    document.getElementById('cleanFifaHud').style.display = 'none';
+    (document.getElementById('cleanFifaHud')||{style:{}}).style.display = 'none';
     const l = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay');
     if (l) l.style.display = 'flex';
   };
