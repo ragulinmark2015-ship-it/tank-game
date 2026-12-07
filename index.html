@@ -5683,42 +5683,136 @@ setInterval(()=>{
         camera.position.lerp(new THREE.Vector3(me.x - Math.sin(yaw) * 34, 21, me.z - Math.cos(yaw) * 34), 0.18);
         camera.lookAt(me.x + Math.sin(yaw) * 16, 3, me.z + Math.cos(yaw) * 16);
       }
+      // 1. Твёрдая 3D-коллизия твоего танка с мячом (никогда не проедешь сквозь мяч!)
       const dx = ball.x - me.x, dz = ball.z - me.z, dist = Math.hypot(dx, dz);
-      if (dist < ball.r + 4.4 && dist > 0.01) {
-        const nx = dx / dist, nz = dz / dist;
-        ball.x = me.x + nx * (ball.r + 4.6); ball.z = me.z + nz * (ball.r + 4.6);
-        ball.vx += nx * 75; ball.vz += nz * 75; ball.vy = 16;
+      const minSep = ball.r + 4.8;
+      if (dist < minSep && ball.y < 9.5) {
+        const nx = dist > 0.01 ? dx / dist : Math.sin(me.rotY || 0);
+        const nz = dist > 0.01 ? dz / dist : Math.cos(me.rotY || 0);
+        // Жёстко выталкиваем мяч за пределы корпуса танка + чуть отодвигаем танк
+        ball.x = me.x + nx * (minSep + 0.4);
+        ball.z = me.z + nz * (minSep + 0.4);
+        me.x -= nx * 0.35;
+        me.z -= nz * 0.35;
+        const kickPower = (keysDown['KeyW'] || keysDown['ArrowUp']) ? 82 : 52;
+        ball.vx = nx * kickPower + (Math.random() - 0.5) * 8;
+        ball.vz = nz * kickPower + (Math.random() - 0.5) * 8;
+        ball.vy = Math.max(ball.vy, 11);
       }
     }
 
-    aiTanks.forEach(bot => {
+    // 2. Разнообразный тактический ИИ Rush (Вратарь + Защитник + Прессинг + Открывание на флангах)
+    // Находим по одному ближайшему к мячу боту в каждой команде, чтобы они не бежали всей толпой в одну точку
+    let closestBlue = null, minBlueD = 9999;
+    let closestRed = null, minRedD = 9999;
+    aiTanks.forEach((bot, idx) => {
+      bot.idx = idx;
+      if (!bot.thinkTimer) bot.thinkTimer = 0;
+      bot.thinkTimer -= dt;
+      if (bot.thinkTimer <= 0) {
+        bot.thinkTimer = 0.7 + (idx % 4) * 0.35;
+        bot.flankOffset = ((idx % 3) - 1) * 34 + (Math.random() - 0.5) * 16; // разбегаются по флангам!
+        bot.aimCorner = (Math.random() < 0.5 ? -11 : 11); // бьют в левый или правый угол ворот!
+      }
+      const d = Math.hypot(ball.x - bot.x, ball.z - bot.z);
+      if (bot.team === 'blue' && idx !== 3 && d < minBlueD) { minBlueD = d; closestBlue = bot; }
+      if (bot.team === 'red' && idx !== 8 && d < minRedD)  { minRedD = d;  closestRed = bot; }
+    });
+
+    aiTanks.forEach((bot, idx) => {
       bot.mesh.visible = true;
-      const tx = bot.role === 'atk' ? ball.x : (bot.hx + (ball.x - 295) * 0.45);
-      const tz = bot.role === 'atk' ? ball.z : bot.hz;
-      const dx = tx - bot.x, dz = tz - bot.z, d = Math.hypot(dx, dz);
-      if (d > 2) { const spd = bot.role === 'atk' ? 30 : 22; bot.x += (dx/d)*spd*dt; bot.z += (dz/d)*spd*dt; bot.ry = Math.atan2(dx, dz); }
-      bot.x = Math.max(227, Math.min(363, bot.x)); bot.z = Math.max(-233, Math.min(-27, bot.z));
-      bot.mesh.position.set(bot.x, 0, bot.z); bot.mesh.rotation.y = bot.ry;
-      const bdx = ball.x - bot.x, bdz = ball.z - bot.z, bd = Math.hypot(bdx, bdz);
-      if (bd < ball.r + 4.5 && bd > 0.01) {
-        let targetX = 295, targetZ = (bot.team === 'blue' ? -235 : -25), power = 62, loft = 13;
-        // Если союзник синей команды и игрок нажал [B] (запрос паса RUSH) — пасуем точно на ход игроку!
-        if (bot.team === 'blue' && window._rushPassSignal > 0 && me) {
-          targetX = me.x + Math.sin(me.rotY || 0) * 14;
-          targetZ = me.z + Math.cos(me.rotY || 0) * 14;
-          power = 68;
-          loft = 4;
-          window._rushPassSignal = 0;
+      const isBlue = (bot.team === 'blue');
+      const isGK = (idx === 3 || idx === 8); // 1 вратарь в каждой команде
+      const isChaser = (bot === closestBlue || bot === closestRed);
+
+      let tx = bot.hx, tz = bot.hz, spd = 26;
+
+      if (isGK) {
+        // Вратарь смещается вдоль линии ворот за мячом и выходит на перехват в штрафной
+        tx = Math.max(278, Math.min(312, ball.x));
+        tz = isBlue ? -36 : -224;
+        if ((isBlue && ball.z > -75) || (!isBlue && ball.z < -185)) {
+          tx = ball.x; tz = ball.z; spd = 31;
         }
+      } else if (isChaser) {
+        // Ближайший к мячу игрок идёт в отбор / ведение мяча
+        tx = ball.x;
+        tz = ball.z;
+        spd = 33;
+      } else if (bot.role === 'def') {
+        // Защитник страхует центр поля и перехватывает контратаки
+        tx = 295 + (ball.x - 295) * 0.5 + (bot.flankOffset || 0) * 0.4;
+        tz = isBlue ? Math.max(-135, ball.z + 45) : Math.min(-125, ball.z - 45);
+        spd = 26;
+      } else {
+        // Нападающие открываются в свободные зоны по флангам под пас!
+        tx = Math.max(235, Math.min(355, ball.x + (bot.flankOffset || 28)));
+        tz = isBlue ? Math.max(-210, ball.z - 32) : Math.min(-50, ball.z + 32);
+        spd = 29;
+      }
+
+      const dx = tx - bot.x, dz = tz - bot.z, d = Math.hypot(dx, dz);
+      if (d > 2.2) {
+        bot.x += (dx / d) * spd * dt;
+        bot.z += (dz / d) * spd * dt;
+        bot.ry = Math.atan2(dx, dz);
+      }
+
+      // Отталкивание ботов друг от друга, чтобы не слипались в кучу
+      aiTanks.forEach((other, j) => {
+        if (idx === j) return;
+        const odx = bot.x - other.x, odz = bot.z - other.z, od = Math.hypot(odx, odz);
+        if (od < 7.5 && od > 0.01) {
+          bot.x += (odx / od) * 14 * dt;
+          bot.z += (odz / od) * 14 * dt;
+        }
+      });
+
+      bot.x = Math.max(227, Math.min(363, bot.x));
+      bot.z = Math.max(-233, Math.min(-27, bot.z));
+      bot.mesh.position.set(bot.x, 0, bot.z);
+      bot.mesh.rotation.y = bot.ry;
+
+      // Твёрдый удар бота по мячу: пас на открытого партнёра, навес или удар в угол ворот!
+      const bdx = ball.x - bot.x, bdz = ball.z - bot.z, bd = Math.hypot(bdx, bdz);
+      if (bd < ball.r + 4.7 && ball.y < 9.5) {
+        const nx = bd > 0.01 ? bdx / bd : 0;
+        const nz = bd > 0.01 ? bdz / bd : (isBlue ? -1 : 1);
+        ball.x = bot.x + nx * (ball.r + 5.0);
+        ball.z = bot.z + nz * (ball.r + 5.0);
+
+        let targetX = 295 + (bot.aimCorner || 0);
+        let targetZ = isBlue ? -236 : -24;
+        let power = 64, loft = 12;
+
+        // 1. Если игрок нажал [B] — синий бот отдаёт точный пас игроку!
+        if (isBlue && window._rushPassSignal > 0 && me) {
+          targetX = me.x + Math.sin(me.rotY || 0) * 12;
+          targetZ = me.z + Math.cos(me.rotY || 0) * 12;
+          power = 72; loft = 5;
+          window._rushPassSignal = 0;
+        } else if (!isGK && Math.random() < 0.42) {
+          // 2. Иначе с вероятностью 42% бот пасует на открытого партнёра по команде (игра в пас!)
+          const mates = aiTanks.filter(m => m.team === bot.team && m !== bot);
+          if (mates.length > 0) {
+            const mate = mates[Math.floor(Math.random() * mates.length)];
+            targetX = mate.x;
+            targetZ = mate.z + (isBlue ? -15 : 15);
+            power = 56;
+            loft = Math.random() < 0.35 ? 18 : 4; // иногда навес верхом!
+          }
+        }
+
         const gx = targetX - ball.x, gz = targetZ - ball.z, gd = Math.hypot(gx, gz) || 1;
-        ball.x = bot.x + (bdx/bd)*(ball.r+4.7); ball.z = bot.z + (bdz/bd)*(ball.r+4.7);
-        ball.vx = (gx/gd)*power; ball.vz = (gz/gd)*power; ball.vy = loft;
+        ball.vx = (gx / gd) * power;
+        ball.vz = (gz / gd) * power;
+        ball.vy = loft;
       }
     });
 
     ball.vy -= 38 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.z += ball.vz * dt;
-    if (ball.y <= ball.r) { ball.y = ball.r; ball.vy = ball.vy < -3 ? -ball.vy * 0.55 : 0; }
-    ball.vx *= Math.pow(0.48, dt); ball.vz *= Math.pow(0.48, dt);
+    if (ball.y <= ball.r) { ball.y = ball.r; ball.vy = ball.vy < -3 ? -ball.vy * 0.58 : 0; }
+    ball.vx *= Math.pow(0.52, dt); ball.vz *= Math.pow(0.52, dt);
 
     const inG = Math.abs(ball.x - 295) < 16.0;
     if (goalPause <= 0 && inG && ball.z <= -234) {
@@ -6161,6 +6255,24 @@ window.toggleDripMenu = function() {
   // Механика RUSH: запрос паса по клавише [B]
   window._rushPassSignal = 0;
   let passLineMesh = null;
+
+  
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' && window.gameMode === 'football') {
+      const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+      if (me && window._fifaBallState) {
+        const b = window._fifaBallState;
+        const d = Math.hypot(b.x - me.x, b.z - me.z);
+        if (d < 13.5) {
+          const yaw = me.rotY || 0;
+          b.vx = Math.sin(yaw) * 98;
+          b.vz = Math.cos(yaw) * 98;
+          b.vy = 22;
+          if (typeof window.playSfx === 'function') window.playSfx('boom');
+        }
+      }
+    }
+  });
 
   window.requestRushPass = function() {
     if (window.gameMode !== 'football') return;
