@@ -5675,7 +5675,7 @@ setInterval(()=>{
       me.z = Math.max(-234, Math.min(-26, me.z));
       if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) {
         tankMeshes[myId].visible = true;
-        tankMeshes[myId].position.set(me.x, 0, me.z);
+        tankMeshes[myId].position.x = me.x; tankMeshes[myId].position.z = me.z;
         tankMeshes[myId].rotation.y = me.rotY || 0;
       }
       if (typeof camera !== 'undefined') {
@@ -5918,7 +5918,7 @@ setInterval(()=>{
     const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
     if (me) {
       me.x = Math.max(226, Math.min(364, me.x)); me.z = Math.max(-234, Math.min(-26, me.z));
-      if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) { tankMeshes[myId].visible = true; tankMeshes[myId].position.set(me.x, 0, me.z); tankMeshes[myId].rotation.y = me.rotY || 0; }
+      if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) { tankMeshes[myId].visible = true; tankMeshes[myId].position.x = me.x; tankMeshes[myId].position.z = me.z; tankMeshes[myId].rotation.y = me.rotY || 0; }
       if (typeof camera !== 'undefined') {
         const yaw = me.rotY || 0;
         camera.position.lerp(new THREE.Vector3(me.x - Math.sin(yaw) * 34, 21, me.z - Math.cos(yaw) * 34), 0.18);
@@ -6046,7 +6046,7 @@ setInterval(()=>{
     const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
     if (me) {
       me.x = Math.max(226, Math.min(364, me.x)); me.z = Math.max(-234, Math.min(-26, me.z));
-      if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) { tankMeshes[myId].visible = true; tankMeshes[myId].position.set(me.x, 0, me.z); tankMeshes[myId].rotation.y = me.rotY || 0; }
+      if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) { tankMeshes[myId].visible = true; tankMeshes[myId].position.x = me.x; tankMeshes[myId].position.z = me.z; tankMeshes[myId].rotation.y = me.rotY || 0; }
       if (typeof camera !== 'undefined') {
         const yaw = me.rotY || 0;
         camera.position.lerp(new THREE.Vector3(me.x - Math.sin(yaw) * 34, 21, me.z - Math.cos(yaw) * 34), 0.18);
@@ -6171,7 +6171,7 @@ window.toggleDripMenu = function() {
         const myMesh = (typeof tankMeshes !== 'undefined' && tankMeshes[id]) ? tankMeshes[id] : ensureLocalPlayerTank();
         if (myMesh) {
           myMesh.visible = true;
-          myMesh.position.set(me.x, 0, me.z);
+          myMesh.position.x = me.x; myMesh.position.z = me.z;
           myMesh.rotation.y = me.rotY || 0;
         }
 
@@ -6308,6 +6308,108 @@ window.toggleDripMenu = function() {
       passLineMesh.visible = false;
     }
   }, 100);
+})();
+</script>
+
+
+<script>
+(function(){
+  const pPhys = { y: 0, vy: 0, jumpsLeft: 2, flipTimer: 0, boost: 100 };
+  const keys = {};
+
+  window.addEventListener('keydown', e => {
+    if (!keys[e.code] && e.code === 'Space' && window.gameMode === 'football') {
+      if (pPhys.jumpsLeft === 2 && pPhys.y <= 0.15) {
+        // Первый прыжок с газона
+        pPhys.vy = 26;
+        pPhys.jumpsLeft = 1;
+        if (typeof window.playSfx === 'function') window.playSfx('hit');
+      } else if (pPhys.jumpsLeft === 1 && pPhys.y > 0.2) {
+        // Второй прыжок / удар-флип в воздухе вперёд!
+        pPhys.vy = 16;
+        pPhys.jumpsLeft = 0;
+        pPhys.flipTimer = 0.35;
+        const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+        if (me) {
+          const yaw = me.rotY || 0;
+          me.x += Math.sin(yaw) * 7.5;
+          me.z += Math.cos(yaw) * 7.5;
+        }
+        if (typeof window.playSfx === 'function') window.playSfx('boom');
+      }
+    }
+    keys[e.code] = true;
+  });
+
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  // Жёсткое выталкивание мяча при любом сближении с танком (работает каждый кадр перед отрисовкой)
+  function resolveHardBallCollision(me, isFlipping) {
+    const b = window._fifaBallState;
+    if (!me || !b) return;
+    const dx = b.x - me.x;
+    const dz = b.z - me.z;
+    const dy = b.y - (pPhys.y + 1.8);
+    const distXZ = Math.hypot(dx, dz);
+    const minDist = b.r + 5.2;
+
+    if (distXZ < minDist && Math.abs(dy) < b.r + 3.2) {
+      const yaw = me.rotY || 0;
+      const nx = distXZ > 0.01 ? dx / distXZ : Math.sin(yaw);
+      const nz = distXZ > 0.01 ? dz / distXZ : Math.cos(yaw);
+
+      // Выталкиваем мяч за пределы корпуса танка (пройти сквозь мяч невозможно!)
+      b.x = me.x + nx * (minDist + 0.3);
+      b.z = me.z + nz * (minDist + 0.3);
+
+      const power = isFlipping ? 115 : ((keys['ShiftLeft'] || keys['ShiftRight']) ? 95 : 72);
+      b.vx = nx * power;
+      b.vz = nz * power;
+      b.vy = isFlipping ? 24 : (pPhys.y > 0.5 ? 18 : 11);
+    }
+  }
+
+  let prevRenderTs = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    const dt = Math.min((now - prevRenderTs) / 1000, 0.05);
+    prevRenderTs = now;
+
+    if (window.gameMode !== 'football') return;
+    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+    if (!me) return;
+
+    // Нитро-ускорение на Shift
+    if ((keys['ShiftLeft'] || keys['ShiftRight']) && (keys['KeyW'] || keys['ArrowUp'])) {
+      const yaw = me.rotY || 0;
+      me.x += Math.sin(yaw) * 26 * dt;
+      me.z += Math.cos(yaw) * 26 * dt;
+    }
+
+    // Гравитация и прыжок танка
+    if (pPhys.y > 0 || pPhys.vy > 0) {
+      pPhys.vy -= 56 * dt;
+      pPhys.y += pPhys.vy * dt;
+      if (pPhys.y <= 0) {
+        pPhys.y = 0;
+        pPhys.vy = 0;
+        pPhys.jumpsLeft = 2;
+      }
+    }
+    if (pPhys.flipTimer > 0) pPhys.flipTimer -= dt;
+
+    // Применяем высоту прыжка и наклон кувырка к 3D-мешу танка игрока
+    const myMesh = (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) ? tankMeshes[myId] : null;
+    if (myMesh) {
+      myMesh.position.y = pPhys.y;
+      myMesh.rotation.x = pPhys.flipTimer > 0 ? (pPhys.flipTimer * 18) : 0;
+    }
+
+    // Ограничиваем выезд за пределы поля и решаем жёсткую коллизию с мячом
+    me.x = Math.max(226, Math.min(364, me.x));
+    me.z = Math.max(-234, Math.min(-26, me.z));
+    resolveHardBallCollision(me, pPhys.flipTimer > 0);
+  }, 16);
 })();
 </script>
 
