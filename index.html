@@ -537,12 +537,13 @@ window.createSpbBus3D = function(routeNum) {
     <div style="width:270px;background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;">
       <div>
         <div style="font-weight:bold;color:#38bdf8;font-size:14px;margin-bottom:8px;">ВЫБОР РЕЖИМА</div>
-        <select id="fnMode" style="width:100%;padding:10px;border-radius:8px;background:#1e293b;color:#fff;border:2px solid #38bdf8;font-weight:bold;margin-bottom:10px;">
-          <option value="pvp">⚔️ КОРОЛЕВСКАЯ БИТВА (PvP)</option>
-          <option value="story">📖 СЮЖЕТ: УЧИТЕЛЬНИЦА ИСТОРИИ</option>
-        <option value="br">👑 КОРОЛЕВСКАЯ БИТВА (Буря + Возрождение)</option>
+        <select id="fnMode" style="width:100%;padding:11px;border-radius:10px;background:#1e293b;color:#fff;border:2px solid #38bdf8;font-weight:900;font-size:13px;margin-bottom:10px;cursor:pointer;">
           <option value="open_world">🏙️ ОТКРЫТЫЙ МИР (GTA • Свободный город)</option>
-          <option value="football">⚽ ФУТБОЛ НА ТАНКАХ (Стадион FIFA 3D)</option></select>
+          <option value="story">📖 СЮЖЕТ: GROUNDS • ШКОЛА №1</option>
+          <option value="football">⚽ ФУТБОЛ 5×5 С ИИ (Стадион FIFA)</option>
+          <option value="br">👑 КОРОЛЕВСКАЯ БИТВА (Буря + Возрождение)</option>
+          <option value="pvp">⚔️ КОРОЛЕВСКАЯ БИТВА (PvP с другом)</option>
+        </select>
         <div style="font-size:12px;color:#94a3b8;line-height:1.4;">1. Хост нажимает «Создать лобби».<br>2. Друзья жмут «Войти в лобби».<br>3. Все нажимают «ГОТОВ!», после чего начинается отсчёт 1-2-3-4!</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -4982,7 +4983,7 @@ setInterval(()=>{
 </script>
 
 
-<button id="fpsBoostBtn" onclick="window.toggleUltra60Fps()" style="position:fixed;top:14px;right:215px;z-index:2600;background:#16a34a;color:#fff;border:1.5px solid #86efac;padding:7px 12px;border-radius:10px;font-weight:900;font-size:11px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.5);">⚡ 60 FPS: ВКЛ</button>
+
 
 <script>
 (function(){
@@ -5022,7 +5023,7 @@ setInterval(()=>{
 </script>
 
 
-<button id="mapViewerBtn" onclick="window.startFreeCamMapViewer()" style="position:fixed;top:14px;left:18px;z-index:98000;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;border:1.5px solid #7dd3fc;padding:9px 15px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.6);">🎥 ОБЗОР КАРТЫ (БЕЗ ТАНКОВ)</button>
+
 
 <div id="mapViewerHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99000;background:rgba(15,23,42,0.9);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 18px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;align-items:center;gap:14px;box-shadow:0 8px 25px rgba(0,0,0,0.75);">
   <span><b>СВОБОДНАЯ КАМЕРА:</b> WASD — полёт • Пробел / Shift — высота • Мышь / Стрелки — обзор</span>
@@ -5284,7 +5285,7 @@ setInterval(()=>{
 
 
 <!-- ПАНЕЛЬ ВЫБОРА ЗИМНИХ ШАПОК И ШАРФОВ ДЛЯ ТАНКА -->
-<div id="winterTankDripBar" style="position:fixed;bottom:18px;left:18px;z-index:96000;background:rgba(15,23,42,0.92);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 14px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.7);">
+<div id="winterTankDripBar" style="display:none;position:fixed;bottom:18px;left:18px;z-index:96000;background:rgba(15,23,42,0.92);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 14px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.7);">
   <div style="font-weight:900;color:#38bdf8;letter-spacing:0.6px;">ЗИМНИЙ ОБРАЗ ТАНКА (ШАПКА И ШАРФ)</div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;">
     <button onclick="window.setTankHat('santa')" style="background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-weight:800;cursor:pointer;">Шапка Санты</button>
@@ -5846,7 +5847,7 @@ setInterval(()=>{
 </script>
 
 
-<button id="busRouteMapBtn" onclick="window.toggleBusRouteMap()" style="position:fixed;top:56px;left:18px;z-index:98000;background:#0284c7;color:#fff;border:1.5px solid #7dd3fc;padding:8px 14px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.6);">🗺️ КАРТА МАРШРУТОВ 154 / 23 [M]</button>
+
 
 <div id="busRouteMapModal" style="display:none;position:fixed;inset:0;z-index:99500;background:rgba(9,13,22,0.82);align-items:center;justify-content:center;font-family:'Segoe UI',sans-serif;">
   <div style="background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:18px;width:540px;max-width:94vw;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,0.85);">
@@ -7028,6 +7029,69 @@ setInterval(()=>{
       const m = document.getElementById('groundsIntroModal');
       if (m) m.style.display = 'flex';
       else window.launchGroundsStoryNow();
+    }
+  }, true);
+})();
+</script>
+
+
+<!-- ЕДИНАЯ УДОБНАЯ ПАНЕЛЬ УПРАВЛЕНИЯ В ИГРЕ -->
+<div id="unifiedTopToolbar" style="position:fixed;top:12px;left:14px;z-index:98500;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:'Segoe UI',sans-serif;">
+  <button onclick="window.returnToCleanLobby()" style="background:#0f172a;color:#fff;border:1.5px solid #475569;padding:7px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;">🏠 В МЕНЮ</button>
+  <button onclick="window.saveFullGameProgress()" style="background:#0284c7;color:#fff;border:1.5px solid #7dd3fc;padding:7px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;">💾 СОХРАНИТЬ</button>
+  <button onclick="window.toggleBusRouteMap()" style="background:#1e3a8a;color:#fff;border:1.5px solid #60a5fa;padding:7px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;">🗺️ КАРТА [M]</button>
+  <button onclick="window.startFreeCamMapViewer()" style="background:#334155;color:#fff;border:1.5px solid #94a3b8;padding:7px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;">🎥 ОБЗОР КАРТЫ</button>
+  <button onclick="window.toggleTankDripPanel()" style="background:#b45309;color:#fff;border:1.5px solid #fde047;padding:7px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;">🧣 ШАПКА И ШАРФ</button>
+  <button id="fpsBoostBtn" onclick="window.toggleUltra60Fps()" style="background:#16a34a;color:#fff;border:1.5px solid #86efac;padding:7px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;">⚡ 60 FPS</button>
+</div>
+
+<script>
+(function(){
+  window.toggleTankDripPanel = function() {
+    const p = document.getElementById('winterTankDripBar');
+    if (!p) return;
+    p.style.display = (p.style.display === 'none' || !p.style.display) ? 'flex' : 'none';
+  };
+
+  window.returnToCleanLobby = function() {
+    window._forceLocalFootball = false;
+    window._forceLocalStory = false;
+    window._freeCamMapMode = false;
+    window.gameMode = 'lobby';
+
+    ['fifaScoreboardHud', 'mapViewerHud', 'schoolStoryTriggerBox', 'groundsIntroModal', 'gta6MissionHud', 'winterTankDripBar'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+
+    const lobby = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay') || document.getElementById('startScreen');
+    if (lobby) lobby.style.display = 'flex';
+    if (typeof window.showToast === 'function') window.showToast('Вы вернулись в главное меню');
+  };
+
+  // Единый запуск выбранного в списке #fnMode режима по кнопке СОЗДАТЬ ЛОББИ / ИГРАТЬ
+  document.addEventListener('click', function(e) {
+    const sel = document.getElementById('fnMode');
+    if (!sel) return;
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const id = btn.id || '';
+    const txt = (btn.textContent || '').trim().toUpperCase();
+
+    if (id === 'fnCreateBtn' || txt === 'СОЗДАТЬ ЛОББИ (ХОСТ)' || txt === 'ИГРАТЬ!') {
+      const mode = sel.value;
+      if (mode === 'open_world') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (typeof window.startOpenWorldMode === 'function') window.startOpenWorldMode();
+      } else if (mode === 'story') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        const m = document.getElementById('groundsIntroModal');
+        if (m) m.style.display = 'flex';
+        else if (typeof window.launchGroundsStoryNow === 'function') window.launchGroundsStoryNow();
+      } else if (mode === 'football') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (typeof window.startTankFootballMode === 'function') window.startTankFootballMode();
+      }
     }
   }, true);
 })();
