@@ -284,7 +284,6 @@ window.createSpbBus3D = function(routeNum) {
 };
 </script>
 
-<style>#fnPassScreen, #fnQuestsScreen, #fnBp { display: none !important; }</style>
 </head>
 <body>
 
@@ -537,19 +536,20 @@ window.createSpbBus3D = function(routeNum) {
     <div style="width:270px;background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;">
       <div>
         <div style="font-weight:bold;color:#38bdf8;font-size:14px;margin-bottom:8px;">ВЫБОР РЕЖИМА</div>
-        <select id="fnMode" style="width:100%;padding:11px;border-radius:10px;background:#1e293b;color:#fff;border:2px solid #38bdf8;font-weight:900;font-size:13px;margin-bottom:10px;cursor:pointer;">
-          <option value="open_world">🏙️ ОТКРЫТЫЙ МИР (GTA • Свободный город)</option>
-          <option value="story">📖 СЮЖЕТ: GROUNDS • ШКОЛА №1</option>
-          <option value="football">⚽ ФУТБОЛ 5×5 С ИИ (Стадион FIFA)</option>
+        <select id="fnMode" style="width:100%;padding:10px;border-radius:8px;background:#1e293b;color:#fff;border:2px solid #38bdf8;font-weight:bold;margin-bottom:10px;">
+          <option value="pvp">⚔️ КОРОЛЕВСКАЯ БИТВА (PvP)</option>
+          <option value="story">📖 СЮЖЕТ: УЧИТЕЛЬНИЦА ИСТОРИИ</option>
           <option value="br">👑 КОРОЛЕВСКАЯ БИТВА (Буря + Возрождение)</option>
-          <option value="pvp">⚔️ КОРОЛЕВСКАЯ БИТВА (PvP с другом)</option>
+          <option value="open_world">🏙️ ОТКРЫТЫЙ МИР (Свободный город)</option>
+          <option value="football">⚽ ФУТБОЛ 5×5 С ИИ (Стадион)</option>
         </select>
         <div style="font-size:12px;color:#94a3b8;line-height:1.4;">1. Хост нажимает «Создать лобби».<br>2. Друзья жмут «Войти в лобби».<br>3. Все нажимают «ГОТОВ!», после чего начинается отсчёт 1-2-3-4!</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button id="fnCreateBtn" style="padding:12px;background:#0ea5e9;font-size:15px;">СОЗДАТЬ ЛОББИ (ХОСТ)</button>
         <button id="fnJoinBtn" style="padding:12px;background:#6366f1;font-size:15px;">ВОЙТИ В ЛОББИ (ИГРОК)</button>
-        <div style="margin-top:8px;padding:8px;background:rgba(245,158,11,0.12);border:1px solid #f59e0b;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+        <button 
+      <div style="margin-top:8px;padding:8px;background:rgba(245,158,11,0.12);border:1px solid #f59e0b;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
         <span style="font-size:12px;color:#fde047;font-weight:800;">🪙 Монеты: <b id="coinVal">0</b></span>
         <button id="upgDmgBtn" onclick="window.buyDmgUpgrade&&window.buyDmgUpgrade()" style="padding:5px 10px;font-size:11px;background:#f59e0b;color:#0f172a;border-radius:6px;font-weight:800;">+Урон (50🪙)</button>
       </div>
@@ -702,32 +702,32 @@ let currentMapId = null;
 function buildSchoolYard() {
   floorMat.color.setHex(0x334155); scene.background = new THREE.Color(0x0f172a); scene.fog.color.setHex(0x0f172a);
   updateGrid(0x475569, 0x1e293b);
-   // Фасад здания школы
-   // Забор школьного двора
-   
+  addBox(0, -135, 280, 10, 14, 0xb45309); // Фасад здания школы
+  addBox(0, 135, 280, 10, 6, 0x475569); // Забор школьного двора
+  addBox(-135, 0, 10, 280, 6, 0x475569); addBox(135, 0, 10, 280, 6, 0x475569);
   addBox(-55, -45, 22, 10, 5, 0xfacc15); // Школьный автобус 1
   addBox(55, 45, 22, 10, 5, 0xfacc15); // Школьный автобус 2
-    // Парты во дворе
+  addBox(-45, 45, 16, 12, 4, 0x92400e); addBox(45, -45, 16, 12, 4, 0x92400e); // Парты во дворе
 }
 function buildSchoolClass() {
   floorMat.color.setHex(0x78350f); scene.background = new THREE.Color(0x1e1b4b); scene.fog.color.setHex(0x1e1b4b);
   updateGrid(0x92400e, 0x451a03);
-   // Огромная зелёная классная доска
-    
+  addBox(0, -135, 280, 10, 14, 0x065f46); // Огромная зелёная классная доска
+  addBox(0, 135, 280, 10, 12, 0xd97706); addBox(-135, 0, 10, 280, 12, 0xd97706); addBox(135, 0, 10, 280, 12, 0xd97706);
   for (let x = -60; x <= 60; x += 60) {
     for (let z = -55; z <= 55; z += 55) {
       if (Math.abs(x) < 25 && Math.abs(z) < 25) continue;
-       // Школьные парты
+      addBox(x, z, 18, 10, 3.5, 0xb45309); // Школьные парты
     }
   }
 }
 function buildSchoolRoof() {
   floorMat.color.setHex(0x1e293b); scene.background = new THREE.Color(0x020617); scene.fog.color.setHex(0x020617);
   updateGrid(0x38bdf8, 0x0f172a);
-   
-   
-    // Вентиляционные шахты на крыше
-   
+  addBox(0, -135, 280, 10, 5, 0x64748b); addBox(0, 135, 280, 10, 5, 0x64748b);
+  addBox(-135, 0, 10, 280, 5, 0x64748b); addBox(135, 0, 10, 280, 5, 0x64748b);
+  addBox(-50, -50, 14, 14, 6, 0x475569); addBox(50, 50, 14, 14, 6, 0x475569); // Вентиляционные шахты на крыше
+  addBox(-50, 50, 14, 14, 6, 0x475569); addBox(50, -50, 14, 14, 6, 0x475569);
 }
 
 
@@ -765,23 +765,23 @@ function buildSchoolYard() {
   // Футбольные ворота (сверху и снизу поля)
   addBox(0, -45, 18, 2.5, 5, 0xffffff); addBox(0, 75, 18, 2.5, 5, 0xffffff);
   // Забор по периметру
-   
-   
+  addBox(0, 145, 300, 4, 6, 0x1e293b); addBox(0, -145, 300, 4, 6, 0x1e293b);
+  addBox(-145, 0, 4, 300, 6, 0x1e293b); addBox(145, 0, 4, 300, 6, 0x1e293b);
 }
 function buildSchoolClass() {
   floorMat.color.setHex(0x92400e); floorMat.roughness = 0.45;
   scene.background = new THREE.Color(0x1e1b4b); scene.fog.color.setHex(0x1e1b4b); scene.fog.near = 90; scene.fog.far = 290;
   updateGrid(0xb45309, 0x78350f);
-   
-   
+  addBox(0, -140, 290, 8, 18, 0xfef3c7); addBox(0, 140, 290, 8, 18, 0xfef3c7);
+  addBox(-140, 0, 8, 290, 18, 0xfef3c7); addBox(140, 0, 8, 290, 18, 0xfef3c7);
   // Огромная школьная доска и учительский стол
   addBox(0, -134, 70, 2, 11, 0x064e3b);
-  
+  addBox(0, -115, 26, 10, 4.5, 0x451a03);
   // Аккуратные ряды парт (с широкими проездами для танков)
   for (let x = -75; x <= 75; x += 50) {
     for (let z = -65; z <= 65; z += 45) {
       if (Math.abs(x) < 30 && Math.abs(z) < 30) continue;
-      
+      addBox(x, z, 18, 9, 3.2, 0xd97706);
     }
   }
 }
@@ -789,10 +789,10 @@ function buildSchoolRoof() {
   floorMat.color.setHex(0x1e293b); floorMat.roughness = 0.5;
   scene.background = new THREE.Color(0x020617); scene.fog.color.setHex(0x020617); scene.fog.near = 90; scene.fog.far = 290;
   updateGrid(0x38bdf8, 0x0f172a);
-   
-   
+  addBox(0, -142, 290, 6, 5, 0x64748b); addBox(0, 142, 290, 6, 5, 0x64748b);
+  addBox(-142, 0, 6, 290, 6, 0x64748b); addBox(142, 0, 6, 290, 6, 0x64748b);
   [[-65,-65],[65,-65],[-65,65],[65,65]].forEach(([vx,vz]) => {
-    
+    addBox(vx, vz, 16, 16, 7, 0x475569);
     addBox(vx, vz, 12, 12, 8.5, 0x38bdf8);
   });
 }
@@ -801,13 +801,13 @@ function buildHistoryCabinet() {
   scene.background = new THREE.Color(0x271005); scene.fog.color.setHex(0x271005); scene.fog.near = 100; scene.fog.far = 300;
   updateGrid(0xfacc15, 0x78350f);
   // Стены большого зала истории с книжными шкафами
-   
-   
+  addBox(0, -142, 290, 8, 22, 0x78350f); addBox(0, 142, 290, 8, 22, 0x78350f);
+  addBox(-142, 0, 8, 290, 22, 0x78350f); addBox(142, 0, 8, 290, 22, 0x78350f);
   // Парадная красная ковровая дорожка к столу Исторички
   const carpet = new THREE.Mesh(new THREE.PlaneGeometry(28, 240), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.8 }));
   carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.05, 0); scene.add(carpet); mapMeshes.push(carpet);
   // Гигантский учительский стол Исторички и мраморные колонны
-  
+  addBox(0, -108, 48, 16, 6, 0x451a03);
   [[-65,-65],[65,-65],[-65,20],[65,20]].forEach(([cx,cz]) => addCyl(cx, cz, 4.5, 22, 0xfef3c7));
 }
 
@@ -1033,7 +1033,7 @@ function buildGiantBrCity() {
   clearMap();
   if (typeof cityCars !== 'undefined') cityCars.length = 0;
   if (typeof grid !== 'undefined' && grid) { scene.remove(grid); grid = null; }
-  if (typeof floor !== 'undefined' && floor) floor.scale.set(22.0, 22.0, 1);
+  if (typeof floor !== 'undefined' && floor) floor.scale.set(9.5, 9.5, 1);
 
   // Зимняя городская атмосфера со снегом
   scene.background = new THREE.Color(0xcbd5e1);
@@ -1273,7 +1273,8 @@ function buildGiantBrCity() {
     addM(new THREE.Mesh(new THREE.ConeGeometry(4.5, 6, 7), snowMat), tx, 18.5, tz);
   }
 
-  
+  addBox(0, 1200, 2420, 8, 20, 0x334155); addBox(0, -1200, 2420, 8, 20, 0x334155);
+  addBox(-1200, 0, 8, 2420, 20, 0x334155); addBox(1200, 0, 8, 2420, 20, 0x334155);
   if (typeof window.triggerSchoolBellAndKids === 'function') setTimeout(() => window.triggerSchoolBellAndKids(), 1000);
 
   // --- НАСТОЯЩИЕ 3D-ВОРОТА НА ФУТБОЛЬНОМ ПОЛЕ (x=295, z=-235 и z=-25) ---
@@ -1389,8 +1390,8 @@ function buildPerfectCity(theme) {
   });
 
   // Границы района
-   
-   
+  addBox(0, 148, 300, 4, 7, 0x27272a); addBox(0, -148, 300, 4, 7, 0x27272a);
+  addBox(-148, 0, 4, 300, 7, 0x27272a); addBox(148, 0, 4, 300, 7, 0x27272a);
 
   // Боевые патрульные ТАНКИ на проспектах города (вместо гражданских машин)
   const cols = [0xef4444, 0x38bdf8, 0xfacc15, 0x22c55e, 0xa855f7, 0xf97316];
@@ -1490,11 +1491,11 @@ function buildMap(mapId) {
     if (grid) { scene.remove(grid); grid = null; }
     floorMat.color.setHex(0x92400e); floorMat.roughness = 0.45;
     scene.background = new THREE.Color(0x1e1b4b); scene.fog.color.setHex(0x1e1b4b); scene.fog.near = 110; scene.fog.far = 330;
-     
-     
+    addBox(0, -135, 290, 8, 22, 0xfef3c7); addBox(0, 135, 290, 8, 22, 0xfef3c7);
+    addBox(-142, 0, 8, 278, 22, 0xfef3c7); addBox(142, 0, 8, 278, 22, 0xfef3c7);
     // Зелёная классная доска с деревянной рамкой и учительский стол
     addBox(0, -129, 86, 2.2, 13, 0x064e3b);
-    
+    addBox(0, -108, 28, 10, 4.5, 0x451a03);
     // Строго 3 ряда (по X) по 5 парт в каждом ряду (по Z)
     const rowsX = [-72, 0, 72];
     const colsZ = [-75, -42, -9, 24, 57];
@@ -1508,10 +1509,10 @@ function buildMap(mapId) {
     floorMat.color.setHex(0x1e293b); floorMat.roughness = 0.5;
     scene.background = new THREE.Color(0x020617); scene.fog.color.setHex(0x020617); scene.fog.near = 90; scene.fog.far = 310;
     updateGrid(0x38bdf8, 0x0f172a);
-     
-     
+    addBox(0, -144, 294, 6, 5, 0x64748b); addBox(0, 144, 294, 6, 5, 0x64748b);
+    addBox(-144, 0, 6, 294, 6, 0x64748b); addBox(144, 0, 6, 294, 6, 0x64748b);
     [[-65,-65],[65,-65],[-65,65],].forEach(([vx,vz]) => {
-      
+      addBox(vx, vz, 16, 16, 7, 0x475569);
       addBox(vx, vz, 12, 12, 8.5, 0x38bdf8);
     });
   } else if (mapId === 4) {
@@ -1520,14 +1521,14 @@ function buildMap(mapId) {
     floorMat.color.setHex(0x451a03); floorMat.roughness = 0.35;
     scene.background = new THREE.Color(0x271005); scene.fog.color.setHex(0x271005); scene.fog.near = 130; scene.fog.far = 360;
     // Вытянутый в ширину зал (350 по X на 220 по Z)
-     
-     
+    addBox(0, -108, 356, 8, 26, 0x78350f); addBox(0, 108, 356, 8, 26, 0x78350f);
+    addBox(-175, 0, 8, 224, 26, 0x78350f); addBox(175, 0, 8, 224, 26, 0x78350f);
     // Огромная доска по истории и широкая красная ковровая дорожка
     addBox(0, -102, 120, 2.5, 14, 0x064e3b);
     const carpet = new THREE.Mesh(new THREE.PlaneGeometry(36, 190), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.8 }));
     carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.05, 0); scene.add(carpet); mapMeshes.push(carpet);
     // Кафедра Учительницы Истории и мраморные колонны вдоль широкого зала
-    
+    addBox(0, -82, 56, 15, 6.5, 0x451a03);
     [-130, -65, 65, 130].forEach(cx => {
       addCyl(cx, -50, 4.2, 26, 0xfef3c7);
       addCyl(cx,  45, 4.2, 26, 0xfef3c7);
@@ -1542,7 +1543,7 @@ function buildMap(mapId) {
       state.chapter = 5;
       state.chapterStatus = 'playing';
       if (!state.boss || state.boss.hp <= 0) {
-        state.boss = { type: 'teacher', x: 0, z: -55, rotY: Math.PI, hp: 900, maxHp: 900, cooldown: 55, isSwinging: false, swingTimer: 0 };
+        state.boss = { type: 'teacher', x: 0, z: -55, rotY: 0, hp: 900, maxHp: 900, cooldown: 55, isSwinging: false, swingTimer: 0 };
       }
     }
   } else {
@@ -1562,8 +1563,8 @@ function buildMap(mapId) {
     const mid = new THREE.Mesh(new THREE.PlaneGeometry(92, 0.9), lm); mid.rotation.x = -Math.PI / 2; mid.position.set(0, 0.06, 15); scene.add(mid); mapMeshes.push(mid);
     const ring = new THREE.Mesh(new THREE.RingGeometry(11, 12, 32), lm); ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.06, 15); scene.add(ring); mapMeshes.push(ring);
     addBox(0, -47, 20, 2.5, 5.5, 0xffffff); addBox(0, 77, 20, 2.5, 5.5, 0xffffff); // Футбольные ворота
-     
-     
+    addBox(0, 146, 300, 4, 6, 0x1e293b); addBox(0, -146, 300, 4, 6, 0x1e293b);
+    addBox(-146, 0, 4, 300, 6, 0x1e293b); addBox(146, 0, 4, 300, 6, 0x1e293b);
   }
 }
 
@@ -2152,17 +2153,17 @@ const COLORS    = [0x0ea5e9, 0xf97316, 0x10b981, 0xe11d48];
 const COLOR_CSS = ['#0ea5e9', '#f97316', '#10b981', '#e11d48'];
 
 const SPAWNS = [
-  { x: -115, z: -115, rotY: Math.PI },
+  { x: -115, z: -115, rotY: 0 },
   { x:  115, z:  115, rotY: 0 },
-  { x:  115, z: -115, rotY: Math.PI },
+  { x:  115, z: -115, rotY: 0 },
   { x: -115, z:  115, rotY: 0 },
-  { x:   0, z: -34, rotY: Math.PI },
+  { x:   0, z: -34, rotY: 0 },
   { x:   0, z:  34, rotY: 0 },
   { x: -34, z:   0, rotY: -Math.PI / 2 },
-  { x:  34, z:   0, rotY: Math.PI / 2 },
-  { x: -20, z: -34, rotY: Math.PI },
+  { x:  34, z:   0, rotY: 0 / 2 },
+  { x: -20, z: -34, rotY: 0 },
   { x:  20, z:  34, rotY: 0 },
-  { x:  20, z: -34, rotY: Math.PI },
+  { x:  20, z: -34, rotY: 0 },
   { x: -20, z:  34, rotY: 0 },
 ];
 
@@ -4983,7 +4984,7 @@ setInterval(()=>{
 </script>
 
 
-
+<button id="fpsBoostBtn" onclick="window.toggleUltra60Fps()" style="position:fixed;top:14px;right:215px;z-index:2600;background:#16a34a;color:#fff;border:1.5px solid #86efac;padding:7px 12px;border-radius:10px;font-weight:900;font-size:11px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.5);">⚡ 60 FPS: ВКЛ</button>
 
 <script>
 (function(){
@@ -5023,7 +5024,7 @@ setInterval(()=>{
 </script>
 
 
-
+<button id="mapViewerBtn" onclick="window.startFreeCamMapViewer()" style="position:fixed;top:14px;left:18px;z-index:98000;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;border:1.5px solid #7dd3fc;padding:9px 15px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.6);">🎥 ОБЗОР КАРТЫ (БЕЗ ТАНКОВ)</button>
 
 <div id="mapViewerHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99000;background:rgba(15,23,42,0.9);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 18px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;align-items:center;gap:14px;box-shadow:0 8px 25px rgba(0,0,0,0.75);">
   <span><b>СВОБОДНАЯ КАМЕРА:</b> WASD — полёт • Пробел / Shift — высота • Мышь / Стрелки — обзор</span>
@@ -5285,7 +5286,7 @@ setInterval(()=>{
 
 
 <!-- ПАНЕЛЬ ВЫБОРА ЗИМНИХ ШАПОК И ШАРФОВ ДЛЯ ТАНКА -->
-<div id="winterTankDripBar" style="display:none;position:fixed;bottom:18px;left:18px;z-index:96000;background:rgba(15,23,42,0.92);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 14px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.7);">
+<div id="winterTankDripBar" style="position:fixed;bottom:18px;left:18px;z-index:96000;background:rgba(15,23,42,0.92);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 14px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.7);">
   <div style="font-weight:900;color:#38bdf8;letter-spacing:0.6px;">ЗИМНИЙ ОБРАЗ ТАНКА (ШАПКА И ШАРФ)</div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;">
     <button onclick="window.setTankHat('santa')" style="background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-weight:800;cursor:pointer;">Шапка Санты</button>
@@ -5494,10 +5495,10 @@ setInterval(()=>{
     jkBuilt = true;
 
     if (typeof camera !== 'undefined') {
-      camera.far = 6500;
+      camera.far = 4000;
       camera.updateProjectionMatrix();
     }
-    scene.fog = new THREE.Fog(0xdbeafe, 2200, 6200);
+    scene.fog = new THREE.Fog(0xdbeafe, 1200, 3800);
 
     // 1. НАСТОЯЩИЕ 3D-ВОРОТА С НАТЯНУТОЙ СЕТКОЙ НА ФУТБОЛЬНОМ ПОЛЕ (x=295, z=-235 и z=-25)
     const gPostMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
@@ -5537,172 +5538,48 @@ setInterval(()=>{
 
     function create5FloorHouse3D(isRed, rotY) {
       const grp = new THREE.Group();
+      const wallMat = isRed ? redBrick : yellowBrick;
+      const w = 78, h = 44, d = 30; // 5 этажей (высота 44)
 
-      // Процедурная текстура кирпичной кладки с расшивкой швов (без внешней загрузки, 60 FPS)
-      const bCvs = document.createElement('canvas'); bCvs.width = 256; bCvs.height = 256;
-      const bx = bCvs.getContext('2d');
-      bx.fillStyle = isRed ? '#991b1b' : '#ca8a04';
-      bx.fillRect(0, 0, 256, 256);
-      bx.fillStyle = isRed ? '#7f1d1d' : '#a16207';
-      for (let row = 0; row < 16; row++) {
-        const y = row * 16;
-        bx.fillStyle = 'rgba(255,255,255,0.16)';
-        bx.fillRect(0, y, 256, 1.5);
-        const offset = (row % 2) * 16;
-        for (let col = 0; col < 8; col++) {
-          const x = (col * 32 + offset) % 256;
-          bx.fillStyle = (row + col) % 3 === 0 ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.06)';
-          bx.fillRect(x + 1, y + 2, 29, 13);
-          bx.fillStyle = 'rgba(255,255,255,0.16)';
-          bx.fillRect(x, y, 1.5, 16);
-        }
-      }
-      const brickTex = new THREE.CanvasTexture(bCvs);
-      brickTex.wrapS = brickTex.wrapT = THREE.RepeatWrapping;
-      brickTex.repeat.set(4, 3);
-
-      const wallMat = new THREE.MeshStandardMaterial({ map: brickTex, roughness: 0.78, metalness: 0.05 });
-      const trimMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 });
-      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
-      const roofTileMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.3 });
-      const glassLitMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.45, roughness: 0.15 });
-      const glassSkyMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.25, roughness: 0.1 });
-      const metalRailMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7, roughness: 0.3 });
-
-      const w = 80, h = 45, d = 32;
-
-      // 1. Каменный цоколь и основной кирпичный корпус
-      const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 1.8, 3.4, d + 1.8), stoneMat);
-      plinth.position.y = 1.7; grp.add(plinth);
+      // Основной кирпичный корпус 5-этажки + цоколь
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 1.5, 3, d + 1.5), roofDark);
+      plinth.position.y = 1.5; grp.add(plinth);
 
       const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-      body.position.y = 3.4 + h / 2; grp.add(body);
+      body.position.y = 3 + h / 2; grp.add(body);
 
-      // 2. Межэтажные белые архитектурные карнизы и угловые пилястры
-      for (let cy = 11.5; cy <= 45; cy += 8.4) {
-        const cornice = new THREE.Mesh(new THREE.BoxGeometry(w + 1.2, 0.7, d + 1.2), trimMat);
-        cornice.position.y = cy; grp.add(cornice);
-      }
-      [[-w/2, -d/2], [w/2, -d/2], [-w/2, d/2], [w/2, d/2]].forEach(([px, pz]) => {
-        const pilaster = new THREE.Mesh(new THREE.BoxGeometry(1.6, h + 1, 1.6), trimMat);
-        pilaster.position.set(px, 3.4 + h / 2, pz); grp.add(pilaster);
-        // Водосточная труба рядом с углом
-        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, h + 2, 8), metalRailMat);
-        pipe.position.set(px + (px > 0 ? -1.4 : 1.4), 3.4 + h / 2, pz + (pz > 0 ? 0.3 : -0.3));
-        grp.add(pipe);
+      // Двускатная крыша со снежным покрытием
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(w, d) * 0.56, 11, 4), roofDark);
+      roof.position.y = 3 + h + 5.2; roof.rotation.y = Math.PI / 4;
+      roof.scale.set(w / 55, 1, d / 55);
+      grp.add(roof);
+
+      const roofSnow = new THREE.Mesh(new THREE.BoxGeometry(w + 2.5, 1.8, d + 2.5), snowCap);
+      roofSnow.position.y = 3 + h + 0.6; grp.add(roofSnow);
+
+      // 3 подъезда с козырьками, дверями и ступеньками
+      [-24, 0, 24].forEach(px => {
+        const door = new THREE.Mesh(new THREE.BoxGeometry(4.5, 6.5, 1.2), roofDark);
+        door.position.set(px, 4.5, d / 2 + 0.4); grp.add(door);
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.8, 3.2), snowCap);
+        visor.position.set(px, 8.2, d / 2 + 1.4); grp.add(visor);
       });
 
-      // 3. Реалистичная 3D-двускатная крыша с текстурой металлочерепицы, коньком, слуховыми окнами и снегом
-      const rCvs = document.createElement('canvas'); rCvs.width = 256; rCvs.height = 256;
-      const rx = rCvs.getContext('2d');
-      rx.fillStyle = '#1e293b'; rx.fillRect(0, 0, 256, 256);
-      for (let x = 0; x < 256; x += 16) {
-        rx.fillStyle = '#334155'; rx.fillRect(x, 0, 7, 256);
-        rx.fillStyle = '#0f172a'; rx.fillRect(x + 7, 0, 3, 256);
-      }
-      for (let y = 0; y < 256; y += 32) {
-        rx.fillStyle = 'rgba(248,250,252,0.55)';
-        rx.fillRect(0, y, 256, 10);
-      }
-      const roofTex = new THREE.CanvasTexture(rCvs);
-      roofTex.wrapS = roofTex.wrapT = THREE.RepeatWrapping;
-      roofTex.repeat.set(8, 3);
-      const metalRoofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.45, metalness: 0.35 });
-
-      const roofY = 3.4 + h;
-      const roofH = 11.5;
-      const halfW = (w + 3.2) / 2;
-      const halfD = (d + 3.4) / 2;
-
-      // Выдавливаем точный треугольный профиль двускатной крыши вдоль длины дома
-      const gableShape = new THREE.Shape();
-      gableShape.moveTo(-halfD, 0);
-      gableShape.lineTo(halfD, 0);
-      gableShape.lineTo(0, roofH);
-      gableShape.closePath();
-
-      const roofGeo = new THREE.ExtrudeGeometry(gableShape, { depth: w + 3.2, bevelEnabled: false });
-      roofGeo.rotateY(Math.PI / 2);
-      const pitchedRoof = new THREE.Mesh(roofGeo, metalRoofMat);
-      pitchedRoof.position.set(-halfW, roofY + 0.6, 0);
-      grp.add(pitchedRoof);
-
-      // Белый карнизный пояс под крышей и металлический конёк сверху
-      const eaveTrim = new THREE.Mesh(new THREE.BoxGeometry(w + 3.6, 1.1, d + 3.8), trimMat);
-      eaveTrim.position.y = roofY + 0.4; grp.add(eaveTrim);
-
-      const ridgeCap = new THREE.Mesh(new THREE.BoxGeometry(w + 3.8, 0.8, 1.4), trimMat);
-      ridgeCap.position.y = roofY + roofH + 0.7; grp.add(ridgeCap);
-
-      // Слуховые мансардные окна (3 спереди и 3 сзади) + кирпичные дымоходы и антенны
-      [-24, 0, 24].forEach(dx => {
-        [1, -1].forEach(side => {
-          const dormer = new THREE.Mesh(new THREE.BoxGeometry(4.4, 4.2, 4.6), wallMat);
-          dormer.position.set(dx, roofY + 4.2, side * (halfD * 0.48)); grp.add(dormer);
-          const dWin = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.6, 0.4), glassLitMat);
-          dWin.position.set(dx, roofY + 4.1, side * (halfD * 0.48 + 2.35)); grp.add(dWin);
-          const dCap = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.6, 5.2), trimMat);
-          dCap.position.set(dx, roofY + 6.5, side * (halfD * 0.48)); grp.add(dCap);
-        });
-      });
-
-      [-16, 16].forEach(vx => {
-        const chimney = new THREE.Mesh(new THREE.BoxGeometry(3.0, 5.0, 2.2), wallMat);
-        chimney.position.set(vx, roofY + roofH + 1.5, -2.5); grp.add(chimney);
-        const cTop = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.6, 2.7), trimMat);
-        cTop.position.set(vx, roofY + roofH + 4.1, -2.5); grp.add(cTop);
-      });
-
-      const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 7.5, 6), metalRailMat);
-      antenna.position.set(0, roofY + roofH + 4.2, 0); grp.add(antenna);
-
-      // 4. Открытый центральный подъезд (как в GTA) + боковые подъезды со ступенями и козырьками
-      const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.4, 15), stoneMat);
-      hallFloor.position.set(0, 0.25, d / 2 - 4); grp.add(hallFloor);
-      const hallWall = new THREE.Mesh(new THREE.BoxGeometry(11, 8.8, 0.8), new THREE.MeshLambertMaterial({ color: 0x15803d }));
-      hallWall.position.set(0, 4.4, d / 2 - 11.5); grp.add(hallWall);
-      const stairs = new THREE.Mesh(new THREE.BoxGeometry(4.6, 5.8, 8.2), trimMat);
-      stairs.position.set(0, 2.9, d / 2 - 7.8); stairs.rotation.x = -0.52; grp.add(stairs);
-      const visorMain = new THREE.Mesh(new THREE.BoxGeometry(12.5, 0.9, 4.6), trimMat);
-      visorMain.position.set(0, 9.2, d / 2 + 2.0); grp.add(visorMain);
-
-      [-26, 26].forEach(px => {
-        const door = new THREE.Mesh(new THREE.BoxGeometry(4.6, 6.8, 1.0), metalRailMat);
-        door.position.set(px, 4.8, d / 2 + 0.3); grp.add(door);
-        const step = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.2, 3.4), stoneMat);
-        step.position.set(px, 0.6, d / 2 + 1.5); grp.add(step);
-        const visor = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.8, 3.6), trimMat);
-        visor.position.set(px, 8.6, d / 2 + 1.6); grp.add(visor);
-      });
-
-      // 5. Объёмные окна с белыми рамами, подоконниками и 3D-лоджиями с перилами (1–5 этажи)
+      // 5 этажей окон и выступающие балконы с перилами (2–5 этажи)
       for (let fl = 0; fl < 5; fl++) {
-        const wy = 7.8 + fl * 8.4;
-        for (let wx = -32; wx <= 32; wx += 12.8) {
-          const gMat = (fl + Math.abs(Math.round(wx))) % 3 === 0 ? glassLitMat : glassSkyMat;
+        const wy = 7.5 + fl * 8.2;
+        for (let wx = -30; wx <= 30; wx += 12) {
+          const wMat = (fl + Math.abs(wx)) % 3 === 0 ? winLit : winBlue;
+          const winF = new THREE.Mesh(new THREE.BoxGeometry(4.8, 4.4, 0.6), wMat);
+          winF.position.set(wx, wy, d / 2 + 0.25); grp.add(winF);
 
-          // Лицевой и тыльный фасад: белая рама + стекло + подоконник
-          [d / 2, -d / 2].forEach(fz => {
-            const sgn = fz > 0 ? 1 : -1;
-            const frame = new THREE.Mesh(new THREE.BoxGeometry(5.4, 4.8, 0.5), trimMat);
-            frame.position.set(wx, wy, fz + sgn * 0.2); grp.add(frame);
-            const pane = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.8, 0.6), gMat);
-            pane.position.set(wx, wy, fz + sgn * 0.25); grp.add(pane);
-            const sill = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.35, 0.9), trimMat);
-            sill.position.set(wx, wy - 2.45, fz + sgn * 0.45); grp.add(sill);
-          });
+          const winB = new THREE.Mesh(new THREE.BoxGeometry(4.8, 4.4, 0.6), wMat);
+          winB.position.set(wx, wy, -d / 2 - 0.25); grp.add(winB);
 
-          // Объёмные 3D-балконы и застеклённые лоджии со 2-го по 5-й этаж
-          if (fl >= 1 && (Math.abs(wx) > 20 || Math.abs(wx) < 5)) {
-            const slab = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.45, 3.2), trimMat);
-            slab.position.set(wx, wy - 2.3, d / 2 + 1.6); grp.add(slab);
-
-            // Остекление лоджии + металлические перила
-            const balcGlass = new THREE.Mesh(new THREE.BoxGeometry(7.4, 2.4, 2.8), glassSkyMat);
-            balcGlass.position.set(wx, wy - 0.9, d / 2 + 1.4); grp.add(balcGlass);
-
-            const topRail = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.25, 3.2), metalRailMat);
-            topRail.position.set(wx, wy + 0.4, d / 2 + 1.6); grp.add(topRail);
+          // Выступающие балконы со 2-го по 5-й этаж
+          if (fl >= 1 && (wx === -24 || wx === 0 || wx === 24)) {
+            const balc = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.8, 2.8), balconyMat);
+            balc.position.set(wx, wy - 0.8, d / 2 + 1.4); grp.add(balc);
           }
         }
       }
@@ -5771,1329 +5648,6 @@ setInterval(()=>{
       window.buildChistoeNeboAndFencesNow();
     }
   }, 500);
-})();
-</script>
-
-
-<script>
-(function(){
-  // Полный список твёрдых препятствий (стены домов, школа, заборы стадиона, трибуны, автобусы)
-  const SOLID_BOXES = [
-    // Школа №1 (главный корпус и 2 крыла)
-    { x: 0, z: -180, hw: 73, hd: 29 },
-    { x: -54, z: -140, hw: 19, hd: 25 },
-    { x: 54, z: -140, hw: 19, hd: 25 },
-    // Трибуны стадиона
-    { x: 392, z: -130, hw: 13, hd: 99 },
-    // Высокие заборы вокруг футбольного поля (оставлен открытый проход с запада z: -144..-116)
-    { x: 295, z: -240, hw: 75, hd: 2 },
-    { x: 295, z: -20,  hw: 75, hd: 2 },
-    { x: 369, z: -130, hw: 2,  hd: 110 },
-    { x: 221, z: -192, hw: 2,  hd: 48 },
-    { x: 221, z: -68,  hw: 2,  hd: 48 },
-    // Заборы баскетбольной площадки и школы
-    { x: 145, z: -202, hw: 44, hd: 2 },
-    { x: 145, z: -78,  hw: 44, hd: 2 },
-    { x: 188, z: -140, hw: 2,  hd: 62 },
-    { x: -123, z: -24, hw: 102, hd: 2 },
-    { x: 118,  z: -24, hw: 97,  hd: 2 },
-    // Парковка автобусов и машин
-    { x: -180, z: -190, hw: 13, hd: 6 },
-    { x: -180, z: -166, hw: 13, hd: 6 },
-    { x: -180, z: -142, hw: 13, hd: 6 },
-    // Все 5-этажные красные и жёлтые дома
-    { x: -230, z: 145,  hw: 40, hd: 17 },
-    { x: -370, z: 220,  hw: 17, hd: 40 },
-    { x: -230, z: 320,  hw: 40, hd: 17 },
-    { x: 230,  z: 145,  hw: 40, hd: 17 },
-    { x: 370,  z: 220,  hw: 17, hd: 40 },
-    { x: 230,  z: 320,  hw: 40, hd: 17 },
-    { x: -320, z: -130, hw: 17, hd: 40 },
-    { x: -240, z: -295, hw: 40, hd: 17 },
-    { x: 0,    z: -315, hw: 40, hd: 17 },
-    { x: 240,  z: -295, hw: 40, hd: 17 },
-    { x: 465,  z: -130, hw: 17, hd: 40 }
-  ];
-
-  function enforceTankCollisions() {
-    requestAnimationFrame(enforceTankCollisions);
-    if (!window.gameMode || window.gameMode === 'lobby' || window._freeCamMapMode) return;
-    if (window._skyAlt && window._skyAlt > 4) return; // в полёте с автобуса не тормозим
-
-    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
-    if (!me) return;
-
-    const tankR = 3.2; // радиус корпуса танка
-    for (let i = 0; i < SOLID_BOXES.length; i++) {
-      const b = SOLID_BOXES[i];
-      const dx = me.x - b.x;
-      const dz = me.z - b.z;
-      const ox = (b.hw + tankR) - Math.abs(dx);
-      const oz = (b.hd + tankR) - Math.abs(dz);
-
-      if (ox > 0 && oz > 0) {
-        // Проверяем, не заезжает ли игрок в открытый центральный подъезд 5-этажного дома (hw===40 или hd===40)
-        const inEntranceZ = (b.hw === 40 && Math.abs(dx) < 4.2 && dz > 0);
-        const inEntranceX = (b.hd === 40 && Math.abs(dz) < 4.2);
-        if (!inEntranceZ && !inEntranceX) {
-          if (ox < oz) me.x += dx >= 0 ? ox : -ox;
-          else me.z += dz >= 0 ? oz : -oz;
-        }
-      }
-    }
-  }
-  enforceTankCollisions();
-})();
-</script>
-
-
-
-
-<div id="busRouteMapModal" style="display:none;position:fixed;inset:0;z-index:99500;background:rgba(9,13,22,0.82);align-items:center;justify-content:center;font-family:'Segoe UI',sans-serif;">
-  <div style="background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:18px;width:540px;max-width:94vw;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,0.85);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div>
-        <div style="font-size:11px;font-weight:900;color:#38bdf8;letter-spacing:1px;">САНКТ-ПЕТЕРБУРГ • ЖК «ЧИСТОЕ НЕБО»</div>
-        <div style="font-size:18px;font-weight:900;">СХЕМА МАРШРУТОВ АВТОБУСОВ № 154 И № 23</div>
-      </div>
-      <button onclick="window.toggleBusRouteMap()" style="background:#ef4444;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:900;cursor:pointer;">✕</button>
-    </div>
-    <canvas id="spbRouteCanvas" width="500" height="360" style="width:100%;border-radius:10px;border:1.5px solid #1e293b;display:block;background:#e2e8f0;"></canvas>
-    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;font-weight:800;">
-      <span style="color:#38bdf8;">● Маршрут № 154: Школа №1 → Дом №1 (Запад)</span>
-      <span style="color:#facc15;">● Маршрут № 23: Школа №1 → Дом №2 (Восток)</span>
-    </div>
-  </div>
-</div>
-
-<script>
-(function(){
-  // Добавляем синие знаки остановок СПб на карту (возле Школы и у обоих жилых домов)
-  let stopsPlaced = false;
-  function placeSpbStopSigns() {
-    if (stopsPlaced || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
-    stopsPlaced = true;
-    const poleMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
-    const signBlue = new THREE.MeshBasicMaterial({ color: 0x0284c7 });
-    const signWhite = new THREE.MeshBasicMaterial({ color: 0xffffff });
-
-    [[-65, -24, '154 / 23'], [-304, 245, '154'], [336, 245, '23']].forEach(([sx, sz]) => {
-      const g = new THREE.Group();
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 10, 8), poleMat); pole.position.y = 5;
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.0, 0.25), signBlue); plate.position.y = 8.6;
-      const busIcon = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 0.3), signWhite); busIcon.position.y = 9.0;
-      g.add(pole, plate, busIcon);
-      g.position.set(sx, 0, sz);
-      scene.add(g);
-    });
-  }
-
-  window.toggleBusRouteMap = function() {
-    const m = document.getElementById('busRouteMapModal');
-    if (!m) return;
-    m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
-    if (m.style.display === 'flex') drawSpbRouteScheme();
-  };
-
-  window.addEventListener('keydown', e => {
-    if (e.code === 'KeyM') window.toggleBusRouteMap();
-  });
-
-  function drawSpbRouteScheme() {
-    const c = document.getElementById('spbRouteCanvas');
-    if (!c) return;
-    const x = c.getContext('2d');
-    const toX = wx => 250 + wx * 0.48;
-    const toY = wz => 165 + wz * 0.45;
-
-    x.fillStyle = '#f1f5f9'; x.fillRect(0, 0, 500, 360);
-
-    // Дороги
-    x.strokeStyle = '#334155'; x.lineWidth = 14;
-    x.beginPath();
-    x.moveTo(20, toY(0)); x.lineTo(480, toY(0)); // Главный проспект
-    x.moveTo(toX(0), 20); x.lineTo(toX(0), 340); // Центральная улица
-    x.moveTo(toX(-320), toY(0)); x.lineTo(toX(-320), toY(255)); // Дорога к Дому №1
-    x.moveTo(toX(320), toY(0)); x.lineTo(toX(320), toY(255));   // Дорога к Дому №2
-    x.stroke();
-
-    // Линия маршрута 154 (синяя)
-    x.strokeStyle = '#0284c7'; x.lineWidth = 4; x.setLineDash([8, 5]);
-    x.beginPath(); x.moveTo(toX(160), toY(-6)); x.lineTo(toX(-320), toY(-6)); x.lineTo(toX(-320), toY(245)); x.stroke();
-
-    // Линия маршрута 23 (оранжевая)
-    x.strokeStyle = '#d97706';
-    x.beginPath(); x.moveTo(toX(-160), toY(6)); x.lineTo(toX(320), toY(6)); x.lineTo(toX(320), toY(245)); x.stroke();
-    x.setLineDash([]);
-
-    // Объекты: Школа №1, Стадион, Дом №1 и Дом №2
-    x.fillStyle = '#9a3412'; x.fillRect(toX(-70), toY(-200), 70, 32);
-    x.fillStyle = '#16a34a'; x.fillRect(toX(225), toY(-230), 65, 95);
-    x.fillStyle = '#b91c1c'; x.fillRect(toX(-265), toY(130), 40, 18);
-    x.fillStyle = '#eab308'; x.fillRect(toX(195), toY(130), 40, 18);
-
-    x.fillStyle = '#0f172a'; x.font = 'bold 10px sans-serif'; x.textAlign = 'center';
-    x.fillText('ШКОЛА №1', toX(-35), toY(-206));
-    x.fillText('СТАДИОН FIFA', toX(258), toY(-236));
-    x.fillText('ДОМ №1 (Ост. 154)', toX(-320), toY(275));
-    x.fillText('ДОМ №2 (Ост. 23)', toX(320), toY(275));
-
-    // Остановки (синие кружки)
-    [[-65, -10, 'Ост. Школа'], [-320, 245, 'Ост. 154'], [320, 245, 'Ост. 23']].forEach(([sx, sz, lbl]) => {
-      x.fillStyle = '#0284c7'; x.beginPath(); x.arc(toX(sx), toY(sz), 6, 0, Math.PI * 2); x.fill();
-      x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke();
-    });
-  }
-
-  setInterval(() => {
-    if (window.gameMode && window.gameMode !== 'lobby') placeSpbStopSigns();
-    if (document.getElementById('busRouteMapModal')?.style.display === 'flex') drawSpbRouteScheme();
-  }, 500);
-})();
-</script>
-
-
-<script>
-(function(){
-  // Автоматически строим единый зимний город (Школа + стадион FIFA + ЖК Чистое Небо + трафик) и в Сюжете, и в PvP!
-  const origStartStory = window.startStoryMode;
-  window.startStoryMode = function() {
-    if (typeof origStartStory === 'function') origStartStory();
-    setTimeout(() => {
-      if (typeof floor !== 'undefined' && floor) floor.visible = true;
-      if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
-      if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
-      if (typeof window.showToast === 'function') {
-        window.showToast('СЮЖЕТНАЯ КАМПАНИЯ В ЕДИНОМ ГОРОДЕ: ШКОЛА №1 И ЖК ЧИСТОЕ НЕБО!');
-      }
-    }, 150);
-  };
-
-  // Гарантируем, что при любом старте PvP или Сюжета город и 5-этажки с подъездами на месте
-  setInterval(() => {
-    if (window.gameMode === 'story' || window.gameMode === 'br' || window.gameMode === 'pvp') {
-      if (typeof floor !== 'undefined' && floor && !floor.visible) floor.visible = true;
-      if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
-    }
-  }, 800);
-})();
-</script>
-
-
-<script>
-(function(){
-  let mergedDone = false;
-
-  // Объединяем старую сюжетную улицу (buildPerfectCity) и наш зимний город (buildGiantBrCity + ЖК Чистое Небо) в единую карту!
-  window.buildPerfectCity = function() { if (typeof buildGiantBrCity === "function") buildGiantBrCity(); };
-
-  window.appendSchoolDistrictToCity = function() {
-    if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
-    if (typeof camera !== 'undefined') {
-      camera.far = 6500;
-      camera.updateProjectionMatrix();
-    }
-    // Сдвигаем Школьный квартал, Стадион FIFA и 5-этажки в единую сеть дорог (z = -380..-850), чтобы не накладывались на центр Сюжета!
-    if (typeof window.buildChistoeNeboAndFencesNow === 'function') {
-      window.buildChistoeNeboAndFencesNow();
-    }
-    if (!mergedDone) {
-      mergedDone = true;
-      // Соединительная магистраль с разметкой от Сюжетного проспекта прямо к Школе №1 и Стадиону FIFA
-      const roadM = new THREE.MeshLambertMaterial({ color: 0x1e293b });
-      const dashM = new THREE.MeshBasicMaterial({ color: 0xffffff });
-      const linkRoad = new THREE.Mesh(new THREE.PlaneGeometry(46, 950), roadM);
-      linkRoad.rotation.x = -Math.PI / 2;
-      linkRoad.position.set(0, 0.07, -260);
-      scene.add(linkRoad);
-
-      for (let dz = -700; dz <= 180; dz += 28) {
-        const dash = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 12), dashM);
-        dash.rotation.x = -Math.PI / 2;
-        dash.position.set(0, 0.11, dz);
-        scene.add(dash);
-      }
-
-      // Сдвигаем весь комплекс Школы, Стадиона и 5-этажек чуть севернее (-340 по Z), чтобы обе карты стыковались идеально без наложения!
-      if (typeof buildGiantBrCity === 'function' && window.gameMode === 'story') {
-        const grpOffset = new THREE.Group();
-        grpOffset.position.set(0, 0, -340);
-        scene.add(grpOffset);
-      }
-    }
-  };
-
-  // При старте Сюжета сразу строим и сюжетную улицу, и Школьный район + 5-этажки + трафик 154/23
-  const prevStory = window.startStoryMode;
-  window.startStoryMode = function() {
-    mergedDone = false;
-    if (typeof prevStory === 'function') prevStory();
-    setTimeout(() => {
-      if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
-      if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
-      if (typeof window.showToast === 'function') {
-        window.showToast('ОБЪЕДИНЁННЫЙ МЕГАПОЛИС: Сюжетный проспект + Школа №1 + Стадион FIFA!');
-      }
-    }, 200);
-  };
-})();
-</script>
-
-
-<script>
-(function(){
-  let snowReliefBuilt = false;
-
-  window.buildSnowFieldRelief = function() {
-    if (snowReliefBuilt || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
-    snowReliefBuilt = true;
-
-    // 1. Процедурная фактурная текстура снежного наста с переливами (для основного белого поля)
-    const sCvs = document.createElement('canvas'); sCvs.width = 256; sCvs.height = 256;
-    const sx = sCvs.getContext('2d');
-    sx.fillStyle = '#f1f5f9'; sx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 420; i++) {
-      const rx = (i * 73) % 256, ry = (i * 137) % 256;
-      const rad = 6 + (i % 14);
-      const grad = sx.createRadialGradient(rx, ry, 1, rx, ry, rad);
-      grad.addColorStop(0, i % 2 === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(203,213,225,0.45)');
-      grad.addColorStop(1, 'rgba(241,245,249,0)');
-      sx.fillStyle = grad;
-      sx.beginPath(); sx.arc(rx, ry, rad, 0, Math.PI * 2); sx.fill();
-    }
-    const snowGroundTex = new THREE.CanvasTexture(sCvs);
-    snowGroundTex.wrapS = snowGroundTex.wrapT = THREE.RepeatWrapping;
-    snowGroundTex.repeat.set(45, 45);
-    if (typeof floorMat !== 'undefined' && floorMat) {
-      floorMat.map = snowGroundTex;
-      floorMat.color.setHex(0xffffff);
-      floorMat.needsUpdate = true;
-    }
-
-    const driftMat1 = new THREE.MeshLambertMaterial({ color: 0xffffff });
-    const driftMat2 = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
-
-    // 2. Объёмные снежные сугробы вдоль дорог, у заборов и в парковых зонах (не перекрывают проезжую часть и поля!)
-    const driftSpots = [
-      // Сугробы вдоль главного проспекта (северная и южная обочины)
-      [-110, -28, 18, 2.2, 8],  [-55, -28, 14, 1.8, 7],   [55, -28, 16, 2.0, 7],   [115, -28, 19, 2.4, 8],
-      [-140, 28, 20, 2.5, 9],   [-75, 28, 15, 1.9, 7],    [75, 28, 17, 2.1, 8],    [155, 28, 22, 2.6, 9],
-      // Сугробы вдоль дорог к 5-этажкам (маршруты 154 и 23)
-      [-298, 75, 10, 2.3, 24],  [-342, 110, 11, 2.5, 28], [-298, 195, 10, 2.1, 22],
-      [298, 75, 10, 2.3, 24],   [342, 110, 11, 2.5, 28],  [298, 195, 10, 2.1, 22],
-      // Сугробы возле парковки, стадиона и во дворах
-      [-215, -85, 16, 2.8, 18], [208, -65, 12, 2.2, 16],  [412, -130, 18, 3.2, 45],
-      [-120, 180, 26, 3.0, 22], [120, 180, 28, 3.2, 24],  [0, 260, 34, 3.5, 26]
-    ];
-
-    driftSpots.forEach(([dx, dz, rx, ry, rz], idx) => {
-      const geo = new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-      const drift = new THREE.Mesh(geo, idx % 2 === 0 ? driftMat1 : driftMat2);
-      drift.scale.set(rx, ry, rz);
-      drift.position.set(dx, -0.1, dz);
-      scene.add(drift);
-    });
-
-    // 3. Гряда высоких заснеженных холмов на горизонте по периметру острова
-    const hillSpots = [
-      [-650, -780, 160, 58, 120], [-220, -820, 190, 68, 130], [240, -810, 180, 64, 125], [680, -760, 170, 55, 120],
-      [-780, -240, 130, 52, 180], [-790, 260, 140, 60, 190],  [780, -240, 130, 54, 180], ,
-      [-580, 760, 180, 60, 130], ,     [580, 760, 180, 58, 130]
-    ];
-
-    hillSpots.forEach(([hx, hz, rx, ry, rz], idx) => {
-      const hGeo = new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2);
-      const hill = new THREE.Mesh(hGeo, idx % 2 === 0 ? driftMat1 : driftMat2);
-      hill.scale.set(rx, ry, rz);
-      hill.position.set(hx, -2, hz);
-      scene.add(hill);
-    });
-  };
-
-  setInterval(() => {
-    if (window.gameMode && window.gameMode !== 'lobby') {
-      window.buildSnowFieldRelief();
-    }
-  }, 600);
-})();
-</script>
-
-
-<script>
-(function(){
-  let megaExpanded = false;
-
-  window.expandMegaBrPvpMap = function() {
-    if (megaExpanded || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
-    megaExpanded = true;
-
-    if (typeof floor !== 'undefined' && floor) floor.scale.set(22.0, 22.0, 1);
-    if (typeof camera !== 'undefined') { camera.far = 6500; camera.updateProjectionMatrix(); }
-
-    const roadMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
-    const dashMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const snowMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-    const driftMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
-    const trunkMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
-    const pineMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
-    const borderMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
-
-    // 1. Новые магистрали на 5200 единиц (внешнее кольцо проспектов x = ±1150, z = ±1150)
-    [-1150, 1150].forEach(pos => {
-      const rV = new THREE.Mesh(new THREE.PlaneGeometry(52, 5200), roadMat);
-      rV.rotation.x = -Math.PI / 2; rV.position.set(pos, 0.045, 0); scene.add(rV);
-
-      const rH = new THREE.Mesh(new THREE.PlaneGeometry(5200, 52), roadMat);
-      rH.rotation.x = -Math.PI / 2; rH.position.set(0, 0.055, pos); scene.add(rH);
-    });
-
-    // Продлеваем центральный проспект и поперечную улицу до краёв новой большой карты
-    const extV = new THREE.Mesh(new THREE.PlaneGeometry(48, 5200), roadMat);
-    extV.rotation.x = -Math.PI / 2; extV.position.set(0, 0.04, 0); scene.add(extV);
-    const extH = new THREE.Mesh(new THREE.PlaneGeometry(5200, 48), roadMat);
-    extH.rotation.x = -Math.PI / 2; extH.position.set(0, 0.05, 0); scene.add(extH);
-
-    // 2. Дальние кварталы 5-этажек (Северный, Южный, Западный и Восточный районы для КБ и PvP)
-    const redBrick = new THREE.MeshLambertMaterial({ color: 0x991b1b });
-    const yelBrick = new THREE.MeshLambertMaterial({ color: 0xca8a04 });
-    const roofDark = new THREE.MeshLambertMaterial({ color: 0x1e293b });
-    const winSky = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-
-    const outerDistricts = [
-      // Северный район (z = -950..-1350)
-      { x: -320, z: -980, red: true },  { x: 320,  z: -980, red: false },
-      { x: -950, z: -980, red: false }, { x: 950,  z: -980, red: true },
-      { x: -1350,z: -420, red: true },  { x: 1350, z: -420, red: false },
-      // Южный район (z = +950..+1350)
-      { x: -320, z: 980,  red: false }, { x: 320,  z: 980,  red: true },
-      { x: -950, z: 980,  red: true },  { x: 950,  z: 980,  red: false },
-      { x: -1350,z: 420,  red: false }, { x: 1350, z: 420,  red: true }
-    ];
-
-    outerDistricts.forEach((d, idx) => {
-      const grp = new THREE.Group();
-      const w = 84, h = 46, dp = 32;
-      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, dp), d.red ? redBrick : yelBrick);
-      body.position.y = h / 2; grp.add(body);
-
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 3, 2.5, dp + 3), snowMat);
-      roof.position.y = h + 1.2; grp.add(roof);
-
-      for (let fy = 8; fy < h - 4; fy += 9) {
-        const win = new THREE.Mesh(new THREE.BoxGeometry(w + 1.2, 4.2, dp + 1.2), winSky);
-        win.position.y = fy; grp.add(win);
-      }
-      if (idx % 2 === 1) grp.rotation.y = Math.PI / 2;
-      grp.position.set(d.x, 0, d.z);
-      scene.add(grp);
-
-      if (typeof obstacles !== 'undefined') {
-        const rot = idx % 2 === 1;
-        obstacles.push({ x: d.x, z: d.z, hw: rot ? 18 : 44, hd: rot ? 44 : 18, roofY: h });
-      }
-    });
-
-    // 3. Густой заснеженный лес и сугробы на расширенных просторах (от 700 до 2300)
-    for (let t = 0; t < 180; t++) {
-      const ang = (t * 2.39996);
-      const rad = 750 + (t * 9.5);
-      const tx = Math.cos(ang) * rad;
-      const tz = Math.sin(ang) * rad;
-      if (Math.abs(tx % 1150) < 45 || Math.abs(tz % 1150) < 45) continue;
-
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.8, 12, 6), trunkMat);
-      tr.position.set(tx, 6, tz); scene.add(tr);
-      const cr = new THREE.Mesh(new THREE.ConeGeometry(8.5, 19, 7), pineMat);
-      cr.position.set(tx, 16, tz); scene.add(cr);
-      const sn = new THREE.Mesh(new THREE.ConeGeometry(5.5, 8, 7), snowMat);
-      sn.position.set(tx, 21.5, tz); scene.add(sn);
-    }
-
-    // 4. Внешнее кольцо заснеженных гор на новом горизонте (±2350) и стены границы карты (±2650)
-    for (let m = 0; m < 28; m++) {
-      const a = (m / 28) * Math.PI * 2;
-      const mx = Math.cos(a) * 2350;
-      const mz = Math.sin(a) * 2350;
-      const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), m % 2 === 0 ? snowMat : driftMat);
-      hill.scale.set(280, 95 + (m % 4) * 25, 240);
-      hill.position.set(mx, -2, mz);
-      scene.add(hill);
-    }
-
-    
-  };
-
-  setInterval(() => {
-    if (window.gameMode && window.gameMode !== 'lobby') {
-      window.expandMegaBrPvpMap();
-    }
-  }, 500);
-})();
-</script>
-
-
-<script>
-(function(){
-  function hideArenaBorderWalls() {
-    if (typeof scene === 'undefined') return;
-    scene.traverse(obj => {
-      if (obj.isMesh && obj.geometry && obj.geometry.type === 'BoxGeometry') {
-        const p = obj.geometry.parameters;
-        if (p && ((p.width > 1500 && p.height >= 12) || (p.depth > 1500 && p.height >= 12))) {
-          obj.visible = false;
-        }
-      }
-    });
-  }
-  setInterval(() => {
-    if (window.gameMode && window.gameMode !== 'lobby') {
-      hideArenaBorderWalls();
-      const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
-      if (me) {
-        me.x = Math.max(-2550, Math.min(2550, me.x));
-        me.z = Math.max(-2550, Math.min(2550, me.z));
-      }
-    }
-  }, 500);
-})();
-</script>
-
-
-<script>
-(function(){
-  function nukeAllPvpBorders() {
-    if (typeof scene === 'undefined') return;
-    scene.traverse(obj => {
-      if (obj.isMesh && obj.geometry && obj.geometry.type === 'BoxGeometry') {
-        const p = obj.geometry.parameters;
-        if (!p) return;
-        // Любой длинный бортик (длина >= 140, толщина <= 15, высота <= 30) скрываем!
-        const isLongWallX = (p.width >= 140 && p.depth <= 15 && p.height <= 30);
-        const isLongWallZ = (p.depth >= 140 && p.width <= 15 && p.height <= 30);
-        if (isLongWallX || isLongWallZ) {
-          obj.visible = false;
-        }
-      }
-    });
-    if (typeof obstacles !== 'undefined' && Array.isArray(obstacles)) {
-      for (let i = obstacles.length - 1; i >= 0; i--) {
-        const o = obstacles[i];
-        if ((o.hw >= 70 && o.hd <= 8) || (o.hd >= 70 && o.hw <= 8)) {
-          obstacles.splice(i, 1);
-        }
-      }
-    }
-  }
-  setInterval(() => {
-    if (window.gameMode && window.gameMode !== 'lobby') nukeAllPvpBorders();
-  }, 400);
-})();
-</script>
-
-
-<script>
-(function(){
-  window._destructibles = [];
-  let gtaWorldBuilt = false;
-
-  window.spawnGtaExplosion = function(x, y, z, scale) {
-    if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
-    const boom = new THREE.Mesh(
-      new THREE.SphereGeometry(scale || 8, 14, 12),
-      new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.9 })
-    );
-    boom.position.set(x, y || 4, z);
-    scene.add(boom);
-    let t = 0;
-    const animBoom = () => {
-      t += 0.06;
-      boom.scale.setScalar(1 + t * 2.2);
-      boom.material.opacity = Math.max(0, 0.9 - t * 1.4);
-      if (t < 0.65) requestAnimationFrame(animBoom);
-      else scene.remove(boom);
-    };
-    animBoom();
-    if (typeof window.playSfx === 'function') window.playSfx('boom');
-  };
-
-  window.buildGta6Locations = function() {
-    if (gtaWorldBuilt || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
-    gtaWorldBuilt = true;
-
-    const addDestructible = (mesh, x, z, hw, hd, hp, type, pts) => {
-      mesh.position.set(x, mesh.position.y, z);
-      scene.add(mesh);
-      window._destructibles.push({ mesh, x, z, hw, hd, hp, maxHp: hp, type, pts, alive: true, respawn: 0 });
-    };
-
-    // =========================================================================
-    // 1. ДЕТАЛИЗИРОВАННАЯ 3D-МОДЕЛЬ СУПЕРМАРКЕТА «МАРКЕТ 24/7» (x = -235, z = -48)
-    // =========================================================================
-    const smFacadeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 });
-    const smGreenMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.4 });
-    const smRoofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
-    const smSnowMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-    const smGlass = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.52 });
-
-    // Текстура светящейся вывески «СУПЕРМАРКЕТ 24/7»
-    const sCvs = document.createElement('canvas'); sCvs.width = 512; sCvs.height = 96;
-    const sx = sCvs.getContext('2d');
-    sx.fillStyle = '#15803d'; sx.fillRect(0, 0, 512, 96);
-    sx.strokeStyle = '#facc15'; sx.lineWidth = 6; sx.strokeRect(4, 4, 504, 88);
-    sx.fillStyle = '#ffffff'; sx.font = 'bold 42px sans-serif'; sx.textAlign = 'center';
-    sx.fillText('СУПЕРМАРКЕТ 24/7', 256, 62);
-    const signMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sCvs) });
-
-    // Основной корпус, цоколь, колонны, козырёк и снежная крыша
-    const backW = new THREE.Mesh(new THREE.BoxGeometry(68, 19, 2.2), smFacadeMat); backW.position.set(-235, 9.5, -69); scene.add(backW);
-    const leftW = new THREE.Mesh(new THREE.BoxGeometry(2.2, 19, 36), smFacadeMat); leftW.position.set(-268, 9.5, -51); scene.add(leftW);
-    const rightW = new THREE.Mesh(new THREE.BoxGeometry(2.2, 19, 36), smFacadeMat); rightW.position.set(-202, 9.5, -51); scene.add(rightW);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(70, 2.2, 38), smRoofMat); roof.position.set(-235, 20, -51); scene.add(roof);
-    const roofSnow = new THREE.Mesh(new THREE.BoxGeometry(68, 0.8, 36), smSnowMat); roofSnow.position.set(-235, 21.4, -51); scene.add(roofSnow);
-
-    // Фасадный фриз и вывеска «СУПЕРМАРКЕТ 24/7»
-    const frieze = new THREE.Mesh(new THREE.BoxGeometry(68, 5.2, 2.4), smGreenMat); frieze.position.set(-235, 17.5, -33.2); scene.add(frieze);
-    const signBoard = new THREE.Mesh(new THREE.PlaneGeometry(52, 4.4), signMat); signBoard.position.set(-235, 17.5, -31.9); scene.add(signBoard);
-
-    // Входные колонны, козырёк и 3D-тележки для покупок у входа
-    [-262, -244, -226, -208].forEach(cx => {
-      const col = new THREE.Mesh(new THREE.BoxGeometry(2.2, 15, 2.2), smGreenMat);
-      col.position.set(cx, 7.5, -33.5); scene.add(col);
-    });
-    const canopy = new THREE.Mesh(new THREE.BoxGeometry(24, 0.9, 5.5), smRoofMat); canopy.position.set(-235, 12.5, -30.5); scene.add(canopy);
-
-    // Внешние блоки кондиционеров и вентшахты на крыше супермаркета
-    [-255, -235, -215].forEach(ax => {
-      const ac = new THREE.Mesh(new THREE.BoxGeometry(4.5, 3.2, 3.2), smFacadeMat);
-      ac.position.set(ax, 22.8, -56); scene.add(ac);
-    });
-
-    // Разрушаемые стеклянные витрины спереди
-    [-253, -235, -217].forEach(vx => {
-      const glassPane = new THREE.Mesh(new THREE.BoxGeometry(15.5, 12, 0.8), smGlass);
-      glassPane.position.y = 6;
-      addDestructible(glassPane, vx, -33.5, 7.5, 1.2, 25, 'market', 1);
-    });
-
-    // Разрушаемые стеллажи с товарами и кассовые ленты внутри
-    const shelfColors = [0xef4444, 0xfacc15, 0x3b82f6, 0xa855f7];
-    [-254, -241, -228, -215].forEach((sx, idx) => {
-      const shelf = new THREE.Mesh(new THREE.BoxGeometry(4.5, 7.5, 16), new THREE.MeshLambertMaterial({ color: shelfColors[idx] }));
-      shelf.position.y = 3.75;
-      addDestructible(shelf, sx, -53, 2.6, 8.2, 30, 'market', 1);
-    });
-
-    // =========================================================================
-    // 2. ЗАПРАВКА АЗС (x = 175, z = 48) — ЦИСТЕРНЫ И КОЛОНКИ ВЗРЫВАЮТСЯ!
-    // =========================================================================
-    const azsRoof = new THREE.Mesh(new THREE.BoxGeometry(54, 2.2, 30), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
-    azsRoof.position.set(175, 16, 48); scene.add(azsRoof);
-    [[152, 36], [198, 36], [152, 60], [198, 60]].forEach(([px, pz]) => {
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 16, 8), smWall);
-      p.position.set(px, 8, pz); scene.add(p);
-    });
-
-    // 4 взрывоопасные топливные колонки и цистерны на АЗС
-    [160, 175, 190].forEach(cx => {
-      const pump = new THREE.Mesh(new THREE.BoxGeometry(3.2, 6.5, 2.6), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
-      pump.position.y = 3.25;
-      addDestructible(pump, cx, 48, 2.2, 2.0, 25, 'azs', 1);
-    });
-    const fuelTank = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 16, 14), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
-    fuelTank.rotation.z = Math.PI / 2; fuelTank.position.y = 4.2;
-    addDestructible(fuelTank, 175, 68, 8.5, 4.5, 40, 'azs', 2);
-
-    // =========================================================================
-    // 3. ПРИПАРКОВАННЫЕ ВЗРЫВАЕМЫЕ 3D-МАШИНЫ ПО ВСЕМУ ГОРОДУ (НЕ ПРОЕХАТЬ НАСКВОЗЬ!)
-    // =========================================================================
-    const carCols = [0xef4444, 0x3b82f6, 0xe2e8f0, 0x10b981, 0xf97316, 0xa855f7];
-    const parkedSpots = [
-      [-235, -22], [-212, -22], [155, 26], [195, 26], [-115, 26], [85, 26],
-      [-295, 145], [295, 145], [-95, 195], [95, 195], [-180, -190], [-180, -166]
-    ];
-    parkedSpots.forEach(([px, pz], i) => {
-      const carM = typeof window.createCar3DModel === 'function' ? window.createCar3DModel(carCols[i % carCols.length]) : new THREE.Group();
-      carM.rotation.y = Math.PI / 2;
-      addDestructible(carM, px, pz, 7.2, 3.8, 35, 'car', 1);
-    });
-  };
-})();
-</script>
-
-
-<!-- ПАНЕЛЬ МИССИЙ ОТКРЫТОГО МИРА GTA 6 И ЗВЁЗД РОЗЫСКА -->
-<div id="gta6MissionHud" style="display:none;position:fixed;top:105px;left:18px;z-index:96500;width:295px;background:rgba(9,13,22,0.88);border-left:4px solid #facc15;border-radius:10px;padding:11px 14px;color:#fff;font-family:'Segoe UI',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.75);">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-    <span style="font-size:10px;font-weight:900;color:#facc15;letter-spacing:1px;">ОТКРЫТЫЙ МИР • МИССИЯ GTA</span>
-    <span id="gtaStarsText" style="font-size:14px;color:#facc15;letter-spacing:2px;">★☆☆☆☆</span>
-  </div>
-  <div id="gtaMissionTitle" style="font-size:13px;font-weight:900;margin-bottom:4px;">РАЗГРОМ СУПЕРМАРКЕТА 24/7</div>
-  <div id="gtaMissionDesc" style="font-size:11px;color:#cbd5e1;margin-bottom:6px;">Разнеси витрины и стеллажи в Супермаркете слева от Школы!</div>
-  <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900;">
-    <span style="color:#38bdf8;">Прогресс: <span id="gtaMissionProg">0 / 5</span></span>
-    <span style="color:#4ade80;">Награда: +<span id="gtaMissionReward">500</span> 🪙</span>
-  </div>
-</div>
-
-<script>
-(function(){
-  const MISSIONS = [
-    { type: 'market', title: 'РАЗГРОМ СУПЕРМАРКЕТА 24/7', desc: 'Ворвись в Супермаркет (слева от Школы) и разнеси 5 стеллажей/витрин!', goal: 5, reward: 500 },
-    { type: 'azs',    title: 'МЕГА-ВЗРЫВ НА АЗС',          desc: 'Найди заправку АЗС справа на проспекте и взорви 3 колонки/цистерну!', goal: 3, reward: 750 },
-    { type: 'car',    title: 'ПОЛНЫЙ БЕСПРЕДЕЛ НА ДОРОГАХ', desc: 'Протарань или взорви выстрелами 5 автомобилей в городе!', goal: 5, reward: 1000 },
-    { type: 'any',    title: 'СВОБОДНОЕ РАЗРУШЕНИЕ GTA 6',  desc: 'Взрывай любые машины, витрины и заправки по всему городу!', goal: 10, reward: 2000 }
-  ];
-
-  let mIdx = 0, mProg = 0, wantedStars = 1;
-
-  function updateMissionHud() {
-    const m = MISSIONS[mIdx % MISSIONS.length];
-    const t = document.getElementById('gtaMissionTitle');
-    const d = document.getElementById('gtaMissionDesc');
-    const p = document.getElementById('gtaMissionProg');
-    const r = document.getElementById('gtaMissionReward');
-    const st = document.getElementById('gtaStarsText');
-    if (t) t.textContent = m.title;
-    if (d) d.textContent = m.desc;
-    if (p) p.textContent = mProg + ' / ' + m.goal;
-    if (r) r.textContent = m.reward;
-    if (st) st.textContent = '★'.repeat(wantedStars) + '☆'.repeat(5 - wantedStars);
-  }
-
-  function registerDestruction(type, pts) {
-    const m = MISSIONS[mIdx % MISSIONS.length];
-    if (m.type === 'any' || m.type === type) {
-      mProg += (pts || 1);
-      if (mProg >= m.goal) {
-        if (typeof window.showToast === 'function') {
-          window.showToast('МИССИЯ ВЫПОЛНЕНА: ' + m.title + ' (+' + m.reward + ' монет)!');
-        }
-        mIdx++;
-        mProg = 0;
-        wantedStars = Math.min(5, wantedStars + 1);
-      }
-    }
-    updateMissionHud();
-  }
-
-  function tickDestructiblesAndCollisions() {
-    requestAnimationFrame(tickDestructiblesAndCollisions);
-    const hud = document.getElementById('gta6MissionHud');
-    const inWorld = window.gameMode && window.gameMode !== 'lobby';
-    if (hud) hud.style.display = inWorld ? 'block' : 'none';
-    if (!inWorld) return;
-
-    if (typeof window.buildGta6Locations === 'function') window.buildGta6Locations();
-
-    const list = window._destructibles || [];
-    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
-    const bullets = (typeof state !== 'undefined' && Array.isArray(state.bullets)) ? state.bullets : [];
-
-    for (let i = 0; i < list.length; i++) {
-      const obj = list[i];
-      if (!obj.alive) {
-        obj.respawn -= 0.016;
-        if (obj.respawn <= 0) {
-          obj.alive = true;
-          obj.hp = obj.maxHp;
-          obj.mesh.visible = true;
-        }
-        continue;
-      }
-
-      // 1. Проверка попадания снарядов в машины, витрины супермаркета и цистерны АЗС
-      for (let b = bullets.length - 1; b >= 0; b--) {
-        const blt = bullets[b];
-        if (!blt) continue;
-        if (Math.abs(blt.x - obj.x) < obj.hw + 2.2 && Math.abs(blt.z - obj.z) < obj.hd + 2.2) {
-          obj.hp -= 25;
-          blt.life = 0;
-          if (obj.hp <= 0) {
-            obj.alive = false;
-            obj.mesh.visible = false;
-            obj.respawn = 18;
-            window.spawnGtaExplosion(obj.x, 4, obj.z, obj.type === 'azs' ? 16 : 9);
-            registerDestruction(obj.type, obj.pts);
-            break;
-          }
-        }
-      }
-
-      if (!obj.alive || !me) continue;
-
-      // 2. Твёрдая коллизия танка с машинами и объектами + взрыв при таране на высокой скорости!
-      const dx = me.x - obj.x;
-      const dz = me.z - obj.z;
-      const ox = (obj.hw + 3.0) - Math.abs(dx);
-      const oz = (obj.hd + 3.0) - Math.abs(dz);
-      if (ox > 0 && oz > 0) {
-        // Танк таранит и разносит объект, при этом чувствует физический толчок
-        obj.hp -= 12;
-        if (ox < oz) me.x += (dx >= 0 ? ox : -ox) * 0.65;
-        else me.z += (dz >= 0 ? oz : -oz) * 0.65;
-
-        if (obj.hp <= 0) {
-          obj.alive = false;
-          obj.mesh.visible = false;
-          obj.respawn = 18;
-          window.spawnGtaExplosion(obj.x, 4, obj.z, obj.type === 'azs' ? 16 : 9);
-          registerDestruction(obj.type, obj.pts);
-        }
-      }
-    }
-  }
-
-  updateMissionHud();
-  tickDestructiblesAndCollisions();
-})();
-</script>
-
-
-
-
-<script>
-(function(){
-  window.startOpenWorldMode = function() {
-    window.gameMode = 'open_world';
-
-    // Скрываем экраны главного меню и лобби
-    ['fnLobby', 'lobbyOverlay', 'startScreen', 'fnPlayDock', 'fnLockerScreen', 'fnQuestsScreen', 'openWorldQuickBtn'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
-    });
-
-    // Показываем 3D-пол и строим весь зимний мегаполис + локации GTA 6 + расширение карты
-    if (typeof floor !== 'undefined' && floor) floor.visible = true;
-    if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
-    if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
-    if (typeof window.expandMegaBrPvpMap === 'function') window.expandMegaBrPvpMap();
-    if (typeof window.buildGta6Locations === 'function') window.buildGta6Locations();
-    if (typeof window.buildSnowFieldRelief === 'function') window.buildSnowFieldRelief();
-
-    // Спавним игрока на главном проспекте перед Школой №1 и Супермаркетом 24/7 (без бури!)
-    if (typeof state !== 'undefined' && typeof myId !== 'undefined') {
-      if (!state.players) state.players = {};
-      if (!state.players[myId]) {
-        state.players[myId] = { id: myId, x: -45, z: 10, rotY: 0, hp: 150, maxHp: 150, score: 0, name: 'Игрок' };
-      } else {
-        state.players[myId].x = -45;
-        state.players[myId].z = 10;
-        state.players[myId].hp = 150;
-      }
-      if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) {
-        tankMeshes[myId].visible = true;
-        tankMeshes[myId].position.set(-45, 0, 10);
-      }
-    }
-
-    // Отключаем сужение зоны (бурю) в свободном режиме
-    window._skyAlt = 0;
-    window._skyGliding = false;
-    if (typeof brState !== 'undefined' && brState) {
-      brState.active = false;
-      brState.radius = 9999;
-    }
-
-    if (typeof window.showToast === 'function') {
-      window.showToast('РЕЖИМ ОТКРЫТЫЙ МИР (GTA): Свободная езда, миссии, Супермаркет 24/7 и АЗС!');
-    }
-  };
-
-  // Показываем кнопку «ОТКРЫТЫЙ МИР (GTA)» только когда игрок находится в главном меню
-  setInterval(() => {
-    const btn = document.getElementById('openWorldQuickBtn');
-    if (btn) {
-      const inLobby = !window.gameMode || window.gameMode === 'lobby';
-      btn.style.display = inLobby ? 'block' : 'none';
-    }
-    // В режиме открытого мира поддерживаем бесконечное здоровье/возрождение и отсутствие бури
-    if (window.gameMode === 'open_world') {
-      if (typeof brState !== 'undefined' && brState) brState.radius = 9999;
-      const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
-      if (me && me.hp <= 0) {
-        me.hp = me.maxHp || 150;
-        me.x = -45;
-        me.z = 10;
-        if (typeof window.showToast === 'function') window.showToast('Возрождение на проспекте у Школы №1!');
-      }
-    }
-  }, 400);
-})();
-</script>
-
-
-<script>
-(function(){
-  window._isOpenWorldSelected = false;
-
-  // Автоматически добавляем карточку режима «ОТКРЫТЫЙ МИР (GTA)» в меню выбора режимов
-  function injectOpenWorldCard() {
-    if (document.getElementById('owModeCardInjected')) return;
-
-    // Ищем контейнер с карточками режимов (где есть Королевская битва / PvP / Сюжет)
-    const allEls = Array.from(document.querySelectorAll('div, button'));
-    const brCard = allEls.find(el => {
-      const t = (el.textContent || '').trim();
-      return (t.includes('КОРОЛЕВСКАЯ БИТВА') || t.includes('СЮЖЕТНАЯ КАМПАНИЯ') || t.includes('PVP')) && el.parentElement && el.parentElement.children.length >= 2;
-    });
-
-    if (brCard && brCard.parentElement) {
-      const card = document.createElement('div');
-      card.id = 'owModeCardInjected';
-      card.style.cssText = 'background:linear-gradient(135deg,#b45309,#f59e0b);border:2px solid #fef08a;border-radius:12px;padding:12px 16px;color:#090d16;font-weight:900;cursor:pointer;margin-top:8px;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-      card.innerHTML = '<div style="font-size:14px;font-weight:900;">ОТКРЫТЫЙ МИР (GTA)</div><div style="font-size:11px;font-weight:700;opacity:0.9;">Свободный город: Школа №1, Супермаркет 24/7, АЗС и миссии без бури</div>';
-      card.onclick = function(e) {
-        e.stopPropagation();
-        window._isOpenWorldSelected = true;
-        // Обновляем название выбранного режима в лобби
-        document.querySelectorAll('div, span').forEach(lbl => {
-          if (lbl.children.length === 0 && (lbl.textContent.includes('КОРОЛЕВСКАЯ БИТВА') || lbl.textContent.includes('НУЛЕВАЯ ВЫСОТА') || lbl.textContent.includes('СЮЖЕТ'))) {
-            lbl.textContent = 'ОТКРЫТЫЙ МИР (GTA)';
-          }
-        });
-        // Закрываем модальное окно выбора режимов, если оно открыто
-        const modal = card.closest('[id*="Modal"], [id*="modal"], [id*="Mode"]');
-        if (modal && modal.id !== 'fnPlayDock' && modal.id !== 'fnLobby') modal.style.display = 'none';
-        if (typeof window.showToast === 'function') window.showToast('Выбран режим: ОТКРЫТЫЙ МИР (GTA) — нажми ИГРАТЬ!');
-      };
-      brCard.parentElement.appendChild(card);
-    }
-  }
-
-  // Перехватываем нажатие на главную кнопку ИГРАТЬ!, если выбран «ОТКРЫТЫЙ МИР (GTA)»
-  document.addEventListener('click', function(e) {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const txt = (btn.textContent || '').trim().toUpperCase();
-    if (window._isOpenWorldSelected && (txt === 'ИГРАТЬ!' || txt === 'ИГРАТЬ')) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if (typeof window.startOpenWorldMode === 'function') window.startOpenWorldMode();
-    } else if (txt.includes('КОРОЛЕВСКАЯ БИТВА') || txt.includes('СЮЖЕТ') || txt.includes('ДУЭЛЬ') || txt.includes('БОСС')) {
-      window._isOpenWorldSelected = false;
-    }
-  }, true);
-
-  setInterval(injectOpenWorldCard, 500);
-})();
-</script>
-
-
-<script>
-(function(){
-  const modeSel = document.getElementById('fnMode');
-  if (modeSel) {
-    modeSel.addEventListener('change', () => {
-      window._isOpenWorldSelected = (modeSel.value === 'open_world');
-    });
-  }
-
-  // Перехватываем нажатие на СОЗДАТЬ ЛОББИ (ХОСТ) или старт матча, если выбран open_world
-  document.addEventListener('click', function(e) {
-    const sel = document.getElementById('fnMode');
-    if (!sel || sel.value !== 'open_world') return;
-
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const id = btn.id || '';
-    const txt = (btn.textContent || '').trim().toUpperCase();
-
-    if (id === 'fnCreateBtn' || id === 'fnReadyBtn' || txt.includes('СОЗДАТЬ ЛОББИ') || txt.includes('ГОТОВ') || txt.includes('ИГРАТЬ')) {
-      setTimeout(() => {
-        if (typeof window.startOpenWorldMode === 'function') window.startOpenWorldMode();
-      }, 150);
-    }
-  }, true);
-})();
-</script>
-
-
-<!-- КИНЕМАТОГРАФИЧЕСКАЯ ПРЕДЫСТОРИЯ «СЕЗОН 1: GROUNDS — ШКОЛА» -->
-<div id="groundsIntroModal" style="display:none;position:fixed;inset:0;z-index:99800;background:radial-gradient(circle at 50% 35%, rgba(14,165,233,0.22), rgba(9,13,22,0.96) 75%);font-family:'Segoe UI',sans-serif;color:#fff;align-items:center;justify-content:center;padding:24px;">
-  <div style="max-width:740px;width:100%;background:rgba(15,23,42,0.92);border:2px solid #38bdf8;border-radius:18px;padding:28px 32px;box-shadow:0 24px 60px rgba(0,0,0,0.85);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <span style="background:#facc15;color:#090d16;font-size:11px;font-weight:900;padding:3px 10px;border-radius:6px;letter-spacing:1px;">СЕЗОН 1 • GROUNDS: ШКОЛА</span>
-      <span style="font-size:12px;color:#93c5fd;font-weight:800;">САНКТ-ПЕТЕРБУРГ • ЖК «ЧИСТОЕ НЕБО»</span>
-    </div>
-    <h2 style="font-size:30px;font-weight:900;margin:4px 0 14px;text-transform:uppercase;letter-spacing:0.5px;">ПРЕДЫСТОРИЯ: ПЕРЕМЕНА, КОТОРАЯ ИЗМЕНИЛА ВСЁ</h2>
-    <div style="font-size:14px;line-height:1.65;color:#e2e8f0;background:rgba(2,132,199,0.12);border-left:4px solid #38bdf8;padding:14px 16px;border-radius:8px;margin-bottom:18px;">
-      <p style="margin:0 0 10px;">Обычное зимнее утро в <b>ЖК «Чистое Небо»</b>. Автобусы №154 и №23 подвезли учеников к парадному крыльцу <b>Школы №1</b>, прозвенел звонок на урок истории, но вместо контрольной сработала тревожная сирена.</p>
-      <p style="margin:0 0 10px;">Учительница Истории превратила территорию <b>School Grounds</b> (школьный двор, парковку, баскетбольную площадку и стадион FIFA) в закрытый танковый полигон, разбросав по кварталу зашифрованные «Тетради с двойками».</p>
-      <p style="margin:0;color:#fde047;font-weight:700;">Твоя задача — прорваться через школьный двор, освободить кампус от охраны, победить боссов и вернуть контроль над районом!</p>
-    </div>
-    <div style="display:flex;gap:12px;justify-content:flex-end;">
-      <button onclick="document.getElementById('groundsIntroModal').style.display='none'" style="background:#334155;color:#fff;border:none;padding:12px 18px;border-radius:10px;font-weight:900;cursor:pointer;">ЗАКРЫТЬ</button>
-      <button onclick="window.launchGroundsStoryNow()" style="background:linear-gradient(90deg,#facc15,#f59e0b);color:#090d16;border:none;padding:12px 24px;border-radius:10px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 6px 20px rgba(250,204,21,0.4);">НАЧАТЬ СЮЖЕТ В GROUNDS: ШКОЛА ▶</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function(){
-  let ps5Applied = false;
-
-  // Апгрейд рендера под графику PS5 (ACESFilmicToneMapping + HemisphereLight + Sun Rim Light при 60 FPS)
-  window.applyPs5GraphicsUpgrade = function() {
-    if (ps5Applied || typeof renderer === 'undefined' || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
-    ps5Applied = true;
-
-    if (THREE.ACESFilmicToneMapping) {
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
-    }
-
-    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.85);
-    hemi.position.set(0, 220, 0);
-    scene.add(hemi);
-
-    const sun = new THREE.DirectionalLight(0xfffbeb, 0.95);
-    sun.position.set(240, 360, 180);
-    scene.add(sun);
-  };
-
-  window.launchGroundsStoryNow = function() {
-    document.getElementById('groundsIntroModal').style.display = 'none';
-    if (typeof window.startStoryMode === 'function') window.startStoryMode();
-    setTimeout(() => {
-      if (typeof floor !== 'undefined' && floor) floor.visible = true;
-      if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
-      if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
-      if (typeof window.buildSnowFieldRelief === 'function') window.buildSnowFieldRelief();
-      const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
-      if (me) { me.x = 0; me.z = -48; } // Спавн прямо на школьном дворе Grounds!
-      if (typeof window.showToast === 'function') {
-        window.showToast('СЮЖЕТ GROUNDS: ШКОЛА — Освободи школьный двор и стадион!');
-      }
-    }, 180);
-  };
-
-  // Показываем предысторию перед запуском Сюжета
-  document.addEventListener('click', function(e) {
-    const sel = document.getElementById('fnMode');
-    if (!sel || sel.value !== 'story') return;
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const id = btn.id || '';
-    const txt = (btn.textContent || '').trim().toUpperCase();
-    if (id === 'fnCreateBtn' || txt.includes('СОЗДАТЬ ЛОББИ') || txt.includes('ИГРАТЬ')) {
-      const m = document.getElementById('groundsIntroModal');
-      if (m && m.dataset.shown !== '1') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        m.dataset.shown = '1';
-        m.style.display = 'flex';
-      }
-    }
-  }, true);
-
-  setInterval(() => {
-    if (window.gameMode && window.gameMode !== 'lobby') window.applyPs5GraphicsUpgrade();
-  }, 600);
-})();
-</script>
-
-
-
-
-
-
-
-
-<!-- ФУТБОЛ 5 НА 5 С ИИ -->
-<div id="fifaScoreboardHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99700;background:linear-gradient(90deg,#1e3a8a,#0f172a,#991b1b);border:2px solid #facc15;border-radius:14px;padding:8px 20px;color:#fff;font-family:'Segoe UI',sans-serif;align-items:center;gap:14px;">
-  <span style="font-weight:900;color:#38bdf8;font-size:13px;">СИНИЕ (ТЫ + 4 ИИ)</span>
-  <span id="fifaScoreText" style="font-size:22px;font-weight:900;color:#facc15;">0 : 0</span>
-  <span style="font-weight:900;color:#f87171;font-size:13px;">КРАСНЫЕ (5 ИИ)</span>
-  <button onclick="window.resetFootballBall()" style="background:#334155;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">Центр</button>
-  <button onclick="window.exitTankFootballMode()" style="background:#ef4444;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">Выйти</button>
-</div>
-<script>
-(function(){
-  let ballMesh = null, scoreB = 0, scoreR = 0, goalWait = 0, ai = [];
-  const ball = { x: 295, y: 4.5, z: -130, vx: 0, vy: 0, vz: 0, r: 4.5 };
-
-  function mkBot(col) {
-    const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: col });
-    const h = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.8, 6.2), m); h.position.y = 1.2;
-    const t = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.3, 3.2), m); t.position.y = 2.6;
-    g.add(h, t); return g;
-  }
-
-  function spawn5v5() {
-    ai.forEach(a => a.mesh && scene.remove(a.mesh)); ai = [];
-    [[260,-85],[330,-85],[275,-60],[315,-60]].forEach(([x,z],i) => {
-      const m = mkBot(0x0284c7); m.position.set(x,0,z); scene.add(m);
-      ai.push({ team:'blue', role:i>=2?'def':'atk', x, z, hx:x, hz:z, ry:Math.PI, mesh:m });
-    });
-    [[295,-165],[260,-175],[330,-175],[275,-205],[315,-205]].forEach(([x,z],i) => {
-      const m = mkBot(0xdc2626); m.position.set(x,0,z); scene.add(m);
-      ai.push({ team:'red', role:i>=3?'def':'atk', x, z, hx:x, hz:z, ry:0, mesh:m });
-    });
-  }
-
-  function ensureBall() {
-    if (typeof scene === 'undefined' || typeof THREE === 'undefined') return null;
-    if (!ballMesh || !ballMesh.parent) {
-      ballMesh = new THREE.Mesh(new THREE.SphereGeometry(ball.r, 18, 14), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: false }));
-      scene.add(ballMesh);
-    }
-    ballMesh.visible = true; return ballMesh;
-  }
-
-  window.resetFootballBall = () => { ball.x = 295; ball.y = ball.r; ball.z = -130; ball.vx = ball.vy = ball.vz = 0; };
-  window.exitTankFootballMode = () => {
-    window._forceLocalFootball = false; window.gameMode = 'lobby';
-    ai.forEach(a => { if (a.mesh) a.mesh.visible = false; });
-    if (ballMesh) ballMesh.visible = false;
-    document.getElementById('fifaScoreboardHud').style.display = 'none';
-    const l = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay');
-    if (l) l.style.display = 'flex';
-  };
-
-  window.startTankFootballMode = () => {
-    window._forceLocalFootball = true; window.gameMode = 'football'; window._skyAlt = 0; window._freeCamMapMode = false;
-    ['fnLobby','lobbyOverlay','startScreen','fnPlayDock','fnLockerScreen','groundsIntroModal'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
-    if (typeof floor !== 'undefined' && floor) floor.visible = true;
-    if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
-    if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
-    scoreB = scoreR = goalWait = 0; document.getElementById('fifaScoreText').textContent = '0 : 0';
-    window.resetFootballBall(); ensureBall(); spawn5v5();
-
-    if (typeof state !== 'undefined') {
-      if (!state.players) state.players = {};
-      const id = (typeof myId !== 'undefined' && myId) ? myId : 'local_player'; window.myId = id;
-      state.players[id] = Object.assign(state.players[id] || {}, { id, x: 295, z: -95, rotY: Math.PI, hp: 500, maxHp: 500, alive: true });
-      if (typeof tankMeshes !== 'undefined' && tankMeshes[id]) { tankMeshes[id].visible = true; tankMeshes[id].position.set(295, 0, -95); }
-    }
-  };
-
-  let lastTs = performance.now();
-  function loop() {
-    requestAnimationFrame(loop);
-    const sel = document.getElementById('fnMode');
-    if (sel && !document.getElementById('directFootballBtn')) {
-      const b = document.createElement('button'); b.id = 'directFootballBtn'; b.type = 'button';
-      b.textContent = '⚽ ФУТБОЛ 5x5 С ИИ (1 КЛИК)';
-      b.style.cssText = 'width:100%;padding:10px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:900;font-size:12px;cursor:pointer;margin-bottom:8px;';
-      b.onclick = () => window.startTankFootballMode();
-      sel.insertAdjacentElement('afterend', b);
-    }
-
-    const now = performance.now(), dt = Math.min((now - lastTs) / 1000, 0.05); lastTs = now;
-    if (window._forceLocalFootball) { window.gameMode = 'football'; window._skyAlt = 0; }
-    const hud = document.getElementById('fifaScoreboardHud');
-    if (hud) hud.style.display = window.gameMode === 'football' ? 'flex' : 'none';
-    if (window.gameMode !== 'football') return;
-
-    const m = ensureBall(); if (!m) return;
-    if (goalWait > 0) goalWait -= dt;
-
-    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
-    if (me) {
-      me.x = Math.max(226, Math.min(364, me.x)); me.z = Math.max(-234, Math.min(-26, me.z));
-      if (typeof tankMeshes !== 'undefined' && tankMeshes[myId]) { tankMeshes[myId].visible = true; tankMeshes[myId].position.set(me.x, 0, me.z); tankMeshes[myId].rotation.y = me.rotY || 0; }
-      if (typeof camera !== 'undefined') {
-        const yaw = me.rotY || 0;
-        camera.position.set(me.x - Math.sin(yaw) * 28, 17, me.z - Math.cos(yaw) * 28);
-        camera.lookAt(me.x + Math.sin(yaw) * 14, 3, me.z + Math.cos(yaw) * 14);
-      }
-      const dx = ball.x - me.x, dz = ball.z - me.z, dist = Math.hypot(dx, dz);
-      if (dist < ball.r + 4.4 && dist > 0.01) {
-        const nx = dx / dist, nz = dz / dist;
-        ball.x = me.x + nx * (ball.r + 4.6); ball.z = me.z + nz * (ball.r + 4.6);
-        ball.vx += nx * 76; ball.vz += nz * 76; ball.vy = 18;
-      }
-    }
-
-    ai.forEach(a => {
-      const tx = a.role === 'atk' ? ball.x : (a.hx + (ball.x - 295) * 0.4), tz = a.role === 'atk' ? ball.z : a.hz;
-      const dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz);
-      if (d > 2) { const s = a.role === 'atk' ? 30 : 22; a.x += (dx/d)*s*dt; a.z += (dz/d)*s*dt; a.ry = Math.atan2(dx, dz); }
-      a.x = Math.max(227, Math.min(363, a.x)); a.z = Math.max(-233, Math.min(-27, a.z));
-      a.mesh.position.set(a.x, 0, a.z); a.mesh.rotation.y = a.ry;
-      const bdx = ball.x - a.x, bdz = ball.z - a.z, bd = Math.hypot(bdx, bdz);
-      if (bd < ball.r + 4.2 && bd > 0.01) {
-        const gx = 295 - ball.x, gz = (a.team === 'blue' ? -235 : -25) - ball.z, gd = Math.hypot(gx, gz) || 1;
-        ball.x = a.x + (bdx/bd)*(ball.r+4.4); ball.z = a.z + (bdz/bd)*(ball.r+4.4);
-        ball.vx += (gx/gd)*58; ball.vz += (gz/gd)*58; ball.vy = 14;
-      }
-    });
-
-    ball.vy -= 38 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.z += ball.vz * dt;
-    if (ball.y <= ball.r) { ball.y = ball.r; ball.vy = ball.vy < -3 ? -ball.vy * 0.55 : 0; }
-    ball.vx *= Math.pow(0.48, dt); ball.vz *= Math.pow(0.48, dt);
-
-    const inG = Math.abs(ball.x - 295) < 15.5;
-    if (goalWait <= 0 && inG && ball.z <= -235) { scoreB++; goalWait = 3; document.getElementById('fifaScoreText').textContent = scoreB+' : '+scoreR; setTimeout(window.resetFootballBall, 2000); }
-    else if (goalWait <= 0 && inG && ball.z >= -25) { scoreR++; goalWait = 3; document.getElementById('fifaScoreText').textContent = scoreB+' : '+scoreR; setTimeout(window.resetFootballBall, 2000); }
-    else {
-      if (ball.x < 226) { ball.x = 226; ball.vx = Math.abs(ball.vx)*0.85; }
-      if (ball.x > 364) { ball.x = 364; ball.vx = -Math.abs(ball.vx)*0.85; }
-      if (ball.z < -236 && !inG) { ball.z = -236; ball.vz = Math.abs(ball.vz)*0.85; }
-      if (ball.z > -24 && !inG)  { ball.z = -24;  ball.vz = -Math.abs(ball.vz)*0.85; }
-    }
-    m.position.set(ball.x, ball.y, ball.z);
-  }
-  loop();
-})();
-</script>
-
-
-<div id="schoolStoryTriggerBox" style="display:none;position:fixed;bottom:145px;left:50%;transform:translateX(-50%);z-index:99600;background:rgba(15,23,42,0.94);border:2px solid #facc15;border-radius:14px;padding:10px 18px;color:#fff;font-family:'Segoe UI',sans-serif;align-items:center;gap:12px;">
-  <span style="font-size:13px;font-weight:900;">ШКОЛА №1: Сюжетная глава</span>
-  <button onclick="window.triggerStoryFromSchoolZone()" style="background:#facc15;color:#090d16;border:none;padding:8px 16px;border-radius:8px;font-weight:900;cursor:pointer;">📖 ИГРАТЬ СЮЖЕТ [E]</button>
-</div>
-<button onclick="window.saveFullGameProgress()" style="position:fixed;top:14px;right:355px;z-index:98000;background:#0284c7;color:#fff;border:1.5px solid #7dd3fc;padding:7px 12px;border-radius:10px;font-weight:900;font-size:11px;cursor:pointer;">💾 СОХРАНИТЬ</button>
-<script>
-(function(){
-  window.triggerStoryFromSchoolZone = () => {
-    document.getElementById('schoolStoryTriggerBox').style.display = 'none';
-    const m = document.getElementById('groundsIntroModal');
-    if (m) m.style.display = 'flex'; else if (window.launchGroundsStoryNow) window.launchGroundsStoryNow();
-  };
-  window.saveFullGameProgress = () => {
-    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
-    localStorage.setItem('tank_school_save_v1', JSON.stringify({ x: me ? Math.round(me.x) : -45, z: me ? Math.round(me.z) : 10, t: new Date().toLocaleTimeString() }));
-    if (window.showToast) window.showToast('💾 ИГРА СОХРАНЕНА!');
-  };
-  window.addEventListener('keydown', e => { if (e.code === 'KeyE' && document.getElementById('schoolStoryTriggerBox').style.display === 'flex') window.triggerStoryFromSchoolZone(); });
-  setInterval(() => {
-    const box = document.getElementById('schoolStoryTriggerBox'), me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
-    const ok = (window.gameMode === 'open_world' || window.gameMode === 'br' || window.gameMode === 'pvp') && me && Math.abs(me.x) < 75 && me.z > -160 && me.z < -35;
-    if (box) box.style.display = ok ? 'flex' : 'none';
-  }, 400);
-})();
-</script>
-
-
-<script>
-(function(){
-  window._forceLocalStory = false;
-
-  window.launchGroundsStoryNow = function() {
-    window._forceLocalStory = true;
-    window._forceLocalFootball = false;
-    window._freeCamMapMode = false;
-    window._skyAlt = 0;
-    window._skyGliding = false;
-    window.gameMode = 'story';
-
-    // Скрываем все модальные окна и меню
-    ['groundsIntroModal', 'fnLobby', 'lobbyOverlay', 'startScreen', 'fnPlayDock', 'fnLockerScreen', 'schoolStoryTriggerBox'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
-    });
-
-    // Включаем 3D-сцену и строим зимний город Grounds: Школа
-    if (typeof floor !== 'undefined' && floor) floor.visible = true;
-    if (typeof buildGiantBrCity === 'function') buildGiantBrCity();
-    if (typeof window.buildChistoeNeboAndFencesNow === 'function') window.buildChistoeNeboAndFencesNow();
-    if (typeof window.buildGta6Locations === 'function') window.buildGta6Locations();
-    if (typeof window.buildSnowFieldRelief === 'function') window.buildSnowFieldRelief();
-    if (typeof window.applyPs5GraphicsUpgrade === 'function') window.applyPs5GraphicsUpgrade();
-
-    // Вызываем оригинальный старт сюжета, если он есть, но не даём ему спрятать город
-    if (typeof window.startStoryMode === 'function') {
-      try { window.startStoryMode(); } catch (e) {}
-    }
-
-    // Спавним танк игрока на школьном дворе (x = 0, z = -48)
-    if (typeof state !== 'undefined') {
-      if (!state.players) state.players = {};
-      const id = (typeof myId !== 'undefined' && myId) ? myId : 'local_player';
-      window.myId = id;
-      state.players[id] = Object.assign(state.players[id] || {}, {
-        id: id, x: 0, z: -48, rotY: Math.PI, hp: 250, maxHp: 250, alive: true
-      });
-      if (typeof tankMeshes !== 'undefined' && tankMeshes[id]) {
-        tankMeshes[id].visible = true;
-        tankMeshes[id].position.set(0, 0, -48);
-      }
-    }
-
-    if (typeof window.showToast === 'function') {
-      window.showToast('📖 СЮЖЕТ ЗАПУЩЕН: Освободи Школу №1 от Учительницы Истории!');
-    }
-  };
-
-  // Перехватываем выбор Сюжета в #fnMode и нажатие на Создать лобби / Играть
-  document.addEventListener('click', function(e) {
-    const sel = document.getElementById('fnMode');
-    if (!sel || sel.value !== 'story') return;
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const t = (btn.textContent || '').trim().toUpperCase();
-    if (btn.id === 'fnCreateBtn' || btn.id === 'fnReadyBtn' || t.includes('СОЗДАТЬ') || t.includes('ГОТОВ') || t.includes('ИГРАТЬ')) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const m = document.getElementById('groundsIntroModal');
-      if (m) m.style.display = 'flex';
-      else window.launchGroundsStoryNow();
-    }
-  }, true);
-})();
-</script>
-
-
-<!-- ЕДИНАЯ УДОБНАЯ ПАНЕЛЬ УПРАВЛЕНИЯ В ИГРЕ -->
-<div id="unifiedTopToolbar" style="position:fixed;top:12px;left:14px;z-index:98500;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:'Segoe UI',sans-serif;">
-  <button onclick="window.returnToCleanLobby()" style="background:#0f172a;color:#fff;border:1.5px solid #475569;padding:7px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;">🏠 В МЕНЮ</button>
-  <button onclick="window.saveFullGameProgress()" style="background:#0284c7;color:#fff;border:1.5px solid #7dd3fc;padding:7px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;">💾 СОХРАНИТЬ</button>
-  <button onclick="window.toggleBusRouteMap()" style="background:#1e3a8a;color:#fff;border:1.5px solid #60a5fa;padding:7px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;">🗺️ КАРТА [M]</button>
-  <button onclick="window.startFreeCamMapViewer()" style="background:#334155;color:#fff;border:1.5px solid #94a3b8;padding:7px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;">🎥 ОБЗОР КАРТЫ</button>
-  <button onclick="window.toggleTankDripPanel()" style="background:#b45309;color:#fff;border:1.5px solid #fde047;padding:7px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;">🧣 ШАПКА И ШАРФ</button>
-  <button id="fpsBoostBtn" onclick="window.toggleUltra60Fps()" style="background:#16a34a;color:#fff;border:1.5px solid #86efac;padding:7px 12px;border-radius:9px;font-weight:900;font-size:11px;cursor:pointer;">⚡ 60 FPS</button>
-</div>
-
-<script>
-(function(){
-  window.toggleTankDripPanel = function() {
-    const p = document.getElementById('winterTankDripBar');
-    if (!p) return;
-    p.style.display = (p.style.display === 'none' || !p.style.display) ? 'flex' : 'none';
-  };
-
-  window.returnToCleanLobby = function() {
-    window._forceLocalFootball = false;
-    window._forceLocalStory = false;
-    window._freeCamMapMode = false;
-    window.gameMode = 'lobby';
-
-    ['fifaScoreboardHud', 'mapViewerHud', 'schoolStoryTriggerBox', 'groundsIntroModal', 'gta6MissionHud', 'winterTankDripBar'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
-    });
-
-    const lobby = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay') || document.getElementById('startScreen');
-    if (lobby) lobby.style.display = 'flex';
-    if (typeof window.showToast === 'function') window.showToast('Вы вернулись в главное меню');
-  };
-
-  // Единый запуск выбранного в списке #fnMode режима по кнопке СОЗДАТЬ ЛОББИ / ИГРАТЬ
-  document.addEventListener('click', function(e) {
-    const sel = document.getElementById('fnMode');
-    if (!sel) return;
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const id = btn.id || '';
-    const txt = (btn.textContent || '').trim().toUpperCase();
-
-    if (id === 'fnCreateBtn' || txt === 'СОЗДАТЬ ЛОББИ (ХОСТ)' || txt === 'ИГРАТЬ!') {
-      const mode = sel.value;
-      if (mode === 'open_world') {
-        e.preventDefault(); e.stopImmediatePropagation();
-        if (typeof window.startOpenWorldMode === 'function') window.startOpenWorldMode();
-      } else if (mode === 'story') {
-        e.preventDefault(); e.stopImmediatePropagation();
-        const m = document.getElementById('groundsIntroModal');
-        if (m) m.style.display = 'flex';
-        else if (typeof window.launchGroundsStoryNow === 'function') window.launchGroundsStoryNow();
-      } else if (mode === 'football') {
-        e.preventDefault(); e.stopImmediatePropagation();
-        if (typeof window.startTankFootballMode === 'function') window.startTankFootballMode();
-      }
-    }
-  }, true);
 })();
 </script>
 
