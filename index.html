@@ -6436,4 +6436,64 @@ window.ensureFootballGoals = function() {
 })();
 </script>
 <!-- /INTRO_ENTRY_V1 -->
+
+<script>
+(function(){
+  if (window.__SKIP_NATIVE_ACC__) return;
+  window.__SKIP_NATIVE_ACC__ = true;
+
+  function findAccountBox() {
+    const el = Array.from(document.querySelectorAll('h1,h2,h3,div,span')).find(
+      n => n.children.length === 0 && /СОЗДАНИЕ АККАУНТА/i.test((n.textContent || '').trim())
+    );
+    if (!el) return null;
+    let box = el.parentElement;
+    while (box && box !== document.body) {
+      const r = box.getBoundingClientRect();
+      if (r.width >= window.innerWidth * 0.85 && r.height >= window.innerHeight * 0.85) return box;
+      box = box.parentElement;
+    }
+    return el.closest('div[style*="fixed"]') || el.parentElement;
+  }
+
+  function finishAccount(box) {
+    const inp = box && box.querySelector('input[type="text"], input:not([type])');
+    const nick = (inp && inp.value.trim()) || localStorage.getItem('tank_player_nick') || 'Игрок';
+    localStorage.setItem('tank_player_nick', nick);
+    localStorage.setItem('tank_acc_done', '1');
+    if (box) box.style.display = 'none';
+    const lobby = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay');
+    if (lobby) lobby.style.display = 'flex';
+  }
+
+  function tick() {
+    const box = findAccountBox();
+    if (!box) return;
+    if (localStorage.getItem('tank_acc_done') === '1' || new URLSearchParams(location.search).has('join')) {
+      finishAccount(box);
+      return;
+    }
+    const inp = box.querySelector('input[type="text"], input:not([type])');
+    if (inp && !document.getElementById('nativeAccGoBtn')) {
+      const b = document.createElement('button');
+      b.id = 'nativeAccGoBtn';
+      b.type = 'button';
+      b.textContent = 'ВОЙТИ В ИГРУ';
+      b.style.cssText = 'width:100%;margin-top:10px;padding:12px;border:none;border-radius:10px;background:#facc15;color:#090d16;font-weight:900;font-size:14px;cursor:pointer;';
+      b.onclick = () => finishAccount(box);
+      inp.insertAdjacentElement('afterend', b);
+    }
+    box.querySelectorAll('button').forEach(btn => {
+      if (btn.__accDoneBound) return;
+      btn.__accDoneBound = true;
+      if (/войти|создать|готово|сохранить|начать/i.test(btn.textContent || '')) {
+        btn.addEventListener('click', () => localStorage.setItem('tank_acc_done', '1'));
+      }
+    });
+  }
+
+  setInterval(tick, 200);
+})();
+</script>
+
 </body></html>
