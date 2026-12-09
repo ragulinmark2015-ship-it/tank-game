@@ -1,0 +1,45 @@
+[33m3125a30[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m keep lobby hidden until explicit exit
+[33m225935e[m block 2s return to lobby
+[33m0f022d7[m base + football
+[33mdd7106e[m wipe friends and saved data for clean slate
+[33m2cb44f4[m show native account creation only once
+[33m5a675b1[m show intro nickname screen only on first visit
+[33m9454fd9[m add initial splash screen with art, nickname, and enter button
+[33mf599d17[m restore initial login/lobby screen on load
+[33m7fda666[m add ?join=CODE invite link and auto-join
+[33m6019d33[m color local tank blue and opponent tank red
+[33m2ba346f[m add penalty box arcs to stadium pitch
+[33m5c4efa7[m remove Save button and close X button
+[33mf02c26f[m guarantee visible 3D football goals in step loop
+[33m5060eaa[m face jersey tank forward and add stadium 3D goals
+[33m071f67a[m hide duplicate tank in football
+[33mf198951[m restore solo football with stadium, kit #10, and capture Space jump
+[33m76be72f[m 1v1 local football
+[33m9a1c22a[m solo football
+[33m030cd23[m remove Open World, center pitched house roofs, restore SPb 154/23 buses, and set Football to 1-player test
+[33m5d60f5d[m make football 100% solid against tank hull and add Spacebar jump, double-jump air flip, and Shift nitro boost
+[33m39c2ed2[m make football 100% solid against tank hull and add Spacebar jump, double-jump air flip, and Shift nitro boost
+[33mac7737f[m make football solid against tank hull, add Spacebar power shot, and upgrade AI bots with goalkeeper, flank runs, and passing
+[33m8493134[m immediately reset ball, player tank, and AI bots to center kickoff positions after scoring a goal
+[33m8604eb9[m upgrade 3D tanks with tracks and turrets, textured spinning FIFA ball, and RUSH pass request on [B]
+[33mbff38e3[m hook renderer.render to lock camera behind player tank and enable local WASD drive in Football and Open World
+[33mb46c7a3[m fix read-only position TypeError in buildGiantBrCity using safe position.copy helper
+[33md7296b0[m fix Three.js read-only position Object.assign TypeError and null DOM style errors
+[33m5df3974[m polish HUD layout without overlaps, make tank style menu collapsible, and smooth Football 5v5 camera
+[33m8aa64e2[m remove overlapping map viewer button and lock Football 5v5 camera on player tank at FIFA stadium
+[33m7ecfc90[m clean rollback and restore tank orientation, Story mode, and 5v5 AI Football
+[33mc2b464a[m clean rollback and restore tank orientation, Story mode, and 5v5 AI Football
+[33me2fc154[m clean rollback and restore tank orientation, Story mode, and 5v5 AI Football
+[33mf121a12[m clean rollback and restore normal tank controls, Story mode, and 5v5 AI Football
+[33md6b450c[m rollback broken patches and cleanly add 5v5 AI Football, Open World, and 3D Supermarket
+[33m8cc85fa[m clean rollback and install working 5v5 AI Football, standard Story, and detailed 3D Supermarket
+[33mc026f67[m clean up all legacy UI blocks and unify game controls into clean top toolbar
+[33m6841eec[m fix Grounds: School Story launch and upgrade Supermarket 24/7 into detailed 3D building with sign, columns, and rooftop AC
+[33m313276c[m fix Grounds: School Story launch and upgrade Supermarket 24/7 into detailed 3D building with sign, columns, and rooftop AC
+[33mcc95eea[m fix Grounds: School Story launch and upgrade Supermarket 24/7 into detailed 3D building with sign, columns, and rooftop AC
+[33m064ad06[m fix Grounds: School Story launch and upgrade Supermarket 24/7 into detailed 3D building with sign, columns, and rooftop AC
+[33mfc6a310[m add 5v5 AI Tank Football with locked player camera, School story trigger [E], and Save button
+[33mbb1775c[m remove unused legacy UI blocks and lock Tank Football camera directly behind player tank on FIFA stadium
+[33m2fceaf1[m fix Tank Football startup and add 1-click launch button
+[33mdaa5f8a[m add Open World (GTA) option directly into fnMode select dropdown and connect to lobby start
+[33ma8fc691[m add Open World (GTA) card directly inside game mode selector menu
