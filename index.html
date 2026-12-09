@@ -139,7 +139,12 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"></head>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>"><style>
+  #modeSelect, #classSelect, #mapName, #mapBanner, #scorePanel, #scoreboard {
+    display: none !important;
+  }
+</style>
+</head>
 <body>
 
 <div id="fnLobby" style="position:fixed;inset:0;z-index:500;background:radial-gradient(circle at 50% 35%, #1d4ed8 0%, #0f172a 70%, #020617 100%);display:flex;flex-direction:column;justify-content:space-between;padding:18px;font-family:sans-serif;color:#fff;">
@@ -2270,6 +2275,131 @@ window.addEventListener('keydown', (e) => {
     scrubLegacyUi();
     if (window.gameMode && window.gameMode !== 'lobby') buildSpb();
   }, 350);
+})();
+</script>
+
+
+<script>
+(function(){
+  if (window.__SPB_FIX2__) return;
+  window.__SPB_FIX2__ = true;
+
+  function killOldHud() {
+    document.querySelectorAll('select,div,span,p').forEach(el => {
+      if (el.id === 'fnMode' || el.closest('#fnLobby')) return;
+      const t = (el.textContent || '').trim();
+      if (el.tagName === 'SELECT' && /Сюжет|Штурмовик|Разведчик|PvP/i.test(t)) {
+        el.style.display = 'none';
+        return;
+      }
+      if (el.children.length > 0) return;
+      if (/^(Режим:|Карта:|Счёт игроков|Хост$|Игрок 1 \(ВЫ\)\s*\(100%\)$)/i.test(t)) {
+        const row = el.parentElement;
+        el.style.display = 'none';
+        if (row && row !== document.body && row.getBoundingClientRect().height < 42) {
+          row.style.display = 'none';
+        }
+      }
+    });
+  }
+
+  function snowGroundTex() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#e2e8f0'; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 180; i++) {
+      g.fillStyle = i % 2 ? 'rgba(255,255,255,0.65)' : 'rgba(148,163,184,0.22)';
+      g.beginPath();
+      g.arc(Math.random() * 256, Math.random() * 256, 3 + Math.random() * 9, 0, Math.PI * 2);
+      g.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(22, 22);
+    return t;
+  }
+
+  function makeRostral(x, z) {
+    const g = new THREE.Group();
+    const gran = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+    const red = new THREE.MeshLambertMaterial({ color: 0xb91c1c });
+    const prow = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+    const fire = new THREE.MeshBasicMaterial({ color: 0xfb923c });
+
+    const base = new THREE.Mesh(new THREE.BoxGeometry(10, 7, 10), gran);
+    base.position.set(0, 3.5, 0);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.7, 30, 14), red);
+    col.position.set(0, 22, 0);
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 2.1, 2.4, 12), prow);
+    bowl.position.set(0, 38, 0);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(2.6, 6.5, 10), fire);
+    flame.position.set(0, 42, 0);
+    g.add(base, col, bowl, flame);
+
+    [15, 24].forEach(y => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(9.5, 1.3, 1.6), prow);
+      bar.position.set(0, y, 0);
+      g.add(bar);
+    });
+
+    g.position.set(x, 0, z);
+    return g;
+  }
+
+  let done = false;
+  function upgradeSpb() {
+    if (done || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    done = true;
+
+    // Снежный покров чуть выше старой зелёной сетки
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(1400, 1400),
+      new THREE.MeshLambertMaterial({ map: snowGroundTex() })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.set(0, 0.08, 0);
+    scene.add(ground);
+
+    // Замёрзшая Нева + гранитная набережная + пролёт Дворцового моста
+    const ice = new THREE.Mesh(
+      new THREE.PlaneGeometry(1400, 78),
+      new THREE.MeshLambertMaterial({ color: 0xbae6fd })
+    );
+    ice.rotation.x = -Math.PI / 2;
+    ice.position.set(0, 0.14, 115);
+    scene.add(ice);
+
+    const gran = new THREE.MeshLambertMaterial({ color: 0x64748b });
+    const snow = new THREE.MeshLambertMaterial({ color: 0xfffaf0 });
+    [75, 155].forEach(z => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(1400, 2.4, 3), gran);
+      wall.position.set(0, 1.2, z);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(1400, 0.5, 3.4), snow);
+      cap.position.set(0, 2.6, z);
+      scene.add(wall, cap);
+    });
+
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(36, 1.2, 86), gran);
+    deck.position.set(0, 0.9, 115);
+    scene.add(deck);
+
+    // Две ростральные колонны прямо в зоне видимости
+    scene.add(makeRostral(-52, 68), makeRostral(52, 68));
+
+    // Присыпаем снегом старые зелёные кроны
+    scene.traverse(o => {
+      if (!o.isMesh || !o.material || !o.material.color) return;
+      const hex = o.material.color.getHex();
+      if (hex === 0x22c55e || hex === 0x16a34a || hex === 0x15803d) {
+        if (o.position.y > 2) o.material.color.setHex(0xe2e8f0);
+      }
+    });
+  }
+
+  killOldHud();
+  setInterval(() => {
+    killOldHud();
+    if (window.gameMode && window.gameMode !== 'lobby') upgradeSpb();
+  }, 300);
 })();
 </script>
 
