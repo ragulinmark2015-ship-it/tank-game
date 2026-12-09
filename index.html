@@ -6147,6 +6147,8 @@ window.toggleDripMenu = function() {
     g.beginPath(); g.arc(256, 512, 74, 0, Math.PI * 2); g.stroke();
     g.strokeRect(116, 20, 280, 145);
     g.strokeRect(116, 859, 280, 145);
+    g.beginPath(); g.arc(256, 128, 62, 0.21 * Math.PI, 0.79 * Math.PI); g.stroke();
+    g.beginPath(); g.arc(256, 896, 62, 1.21 * Math.PI, 1.79 * Math.PI); g.stroke();
     return new THREE.CanvasTexture(c);
   }
 
