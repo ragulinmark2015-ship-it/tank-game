@@ -6164,7 +6164,7 @@ window.toggleDripMenu = function() {
       sk.position.set(tx, 1.15, 0); m.add(sk);
     });
     // Если ствол смотрел назад — разворачиваем саму модель на 180°, не трогая W и камеру
-    m.rotation.y = Math.PI;
+    m.rotation.y = 0;
     root.add(m);
 
     const sh = new THREE.Mesh(
@@ -6197,6 +6197,31 @@ window.toggleDripMenu = function() {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.1, 46, 8), poleM); pole.position.set(px, 23, pz);
       const head = new THREE.Mesh(new THREE.BoxGeometry(9, 4, 2), lampM); head.position.set(px, 46, pz); head.lookAt(295, 0, -130);
       scene.add(pole, head);
+    });
+
+    const postM = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const netM = new THREE.MeshBasicMaterial({ color: 0xf8fafc, wireframe: true, transparent: true, opacity: 0.72 });
+    [[-235, -1], [-25, 1]].forEach(([gz, backDir]) => {
+      const g = new THREE.Group();
+      const h = 13, halfW = 15.5, depth = 8;
+      [-halfW, halfW].forEach(px => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, h, 12), postM);
+        p.position.set(px, h / 2, 0);
+        const bp = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, h, 8), postM);
+        bp.position.set(px, h / 2, backDir * depth);
+        g.add(p, bp);
+      });
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, halfW * 2 + 1.4, 12), postM);
+      bar.rotation.z = Math.PI / 2;
+      bar.position.set(0, h, 0);
+      const bBar = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, halfW * 2 + 0.9, 8), postM);
+      bBar.rotation.z = Math.PI / 2;
+      bBar.position.set(0, h, backDir * depth);
+      const net = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2, h, depth, 14, 6, 4), netM);
+      net.position.set(0, h / 2, backDir * (depth / 2));
+      g.add(bar, bBar, net);
+      g.position.set(295, 0, gz);
+      scene.add(g);
     });
   };
 })();
