@@ -2672,5 +2672,193 @@ window.addEventListener('keydown', (e) => {
 })();
 </script>
 <!-- /__SPB_MTN__ -->
+<!-- __CH3_HISTORY__ -->
+<div id="ch3Hud" style="display:none;position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:99410;background:rgba(15,23,42,0.92);border:1.5px solid #facc15;border-radius:10px;padding:6px 14px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;font-weight:800;"></div>
+<script>
+(function(){
+  if (window.__CH3_HISTORY__) return;
+  window.__CH3_HISTORY__ = true;
+
+  let built = false, done = false;
+  let notebooks = [];
+
+  function oldPlasterTex() {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#a8a29e'; g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 65; i++) {
+      g.fillStyle = i % 3 ? 'rgba(87,83,78,0.28)' : 'rgba(214,211,209,0.32)';
+      g.fillRect(Math.random() * 120, Math.random() * 120, 6 + Math.random() * 16, 4 + Math.random() * 12);
+    }
+    g.strokeStyle = 'rgba(41,37,36,0.45)'; g.lineWidth = 1.5;
+    for (let i = 0; i < 6; i++) {
+      const x = Math.random() * 110, y = Math.random() * 90;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8, y + 14); g.lineTo(x + 3, y + 28); g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2);
+    return t;
+  }
+
+  function boardTex() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#14532d'; g.fillRect(0, 0, 256, 128);
+    g.strokeStyle = '#78350f'; g.lineWidth = 8; g.strokeRect(4, 4, 248, 120);
+    g.fillStyle = '#f8fafc'; g.font = 'bold 20px sans-serif';
+    g.fillText('ГЛАВА 3: ИСТОРИЯ', 24, 42);
+    g.font = '16px monospace';
+    g.fillText('1703 • 1812 • 1917', 24, 76);
+    g.fillText('СДАТЬ 2 ТЕТРАДКИ!', 24, 104);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function newRoofTex() {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#1e3a8a'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#3b82f6';
+    for (let x = 0; x < 128; x += 16) g.fillRect(x, 0, 2, 128);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 2);
+    return t;
+  }
+
+  function makeNotebook(colHex) {
+    const g = new THREE.Group();
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.55, 4.4), new THREE.MeshLambertMaterial({ color: colHex }));
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.42, 4.1), new THREE.MeshBasicMaterial({ color: 0xfffbeb }));
+    pages.position.set(0.12, 0, 0);
+    const label = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.6, 1.2), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    label.position.set(0, 0.04, -0.5);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(3.4, 4.2, 20), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(0, -2.1, 0);
+    g.add(cover, pages, label, ring);
+    g.rotation.z = 0.22;
+    return g;
+  }
+
+  function buildHistoryRoom() {
+    if (built || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    built = true;
+
+    const room = new THREE.Group();
+    room.position.set(0, 0, -112);
+
+    const w = 44, h = 15, d = 30;
+    const oldWall = new THREE.MeshLambertMaterial({ map: oldPlasterTex() });
+    const floorM = new THREE.MeshLambertMaterial({ color: 0x713f12 });
+    const woodM = new THREE.MeshLambertMaterial({ color: 0x92400e });
+    const legM = new THREE.MeshLambertMaterial({ color: 0x334155 });
+    const roofM = new THREE.MeshLambertMaterial({ map: newRoofTex() });
+    const trimM = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+
+    const planks = new THREE.Mesh(new THREE.BoxGeometry(w, 0.5, d), floorM);
+    planks.position.set(0, 0.25, 0); room.add(planks);
+
+    // Старые стены (спереди открытый проём, чтобы заезжать внутрь)
+    const back = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.4), oldWall);
+    back.position.set(0, h / 2, -d / 2);
+    const left = new THREE.Mesh(new THREE.BoxGeometry(1.4, h, d), oldWall);
+    left.position.set(-w / 2, h / 2, 0);
+    const right = new THREE.Mesh(new THREE.BoxGeometry(1.4, h, d), oldWall);
+    right.position.set(w / 2, h / 2, 0);
+    room.add(back, left, right);
+
+    // Старая зелёная доска, кафедра и шкаф с картами
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(18, 8.5), new THREE.MeshBasicMaterial({ map: boardTex() }));
+    board.position.set(0, 8.2, -d / 2 + 0.8); room.add(board);
+
+    const lectern = new THREE.Mesh(new THREE.BoxGeometry(4.2, 4.4, 3.0), woodM);
+    lectern.position.set(-12, 2.2, -d / 2 + 4.2); room.add(lectern);
+
+    const cabinet = new THREE.Mesh(new THREE.BoxGeometry(4.2, 10.5, 3.2), woodM);
+    cabinet.position.set(15, 5.25, -d / 2 + 3.2); room.add(cabinet);
+
+    // Старые парты (2 ряда × 3)
+    [-9, 9].forEach(px => {
+      [-3, 4, 10].forEach(pz => {
+        const top = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.45, 3.2), woodM);
+        top.position.set(px, 2.9, pz);
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.7, 0.45), legM);
+        leg.position.set(px, 1.35, pz);
+        room.add(top, leg);
+      });
+    });
+
+    // Новая двускатная крыша поверх старых стен
+    const halfW = (w + 4) / 2, halfD = (d + 4) / 2, roofH = 9.5;
+    const sh = new THREE.Shape();
+    sh.moveTo(-halfD, 0); sh.lineTo(halfD, 0); sh.lineTo(0, roofH); sh.closePath();
+    const rGeo = new THREE.ExtrudeGeometry(sh, { depth: w + 4, bevelEnabled: false });
+    rGeo.translate(0, 0, -halfW);
+    rGeo.rotateY(Math.PI / 2);
+    const roof = new THREE.Mesh(rGeo, roofM);
+    roof.position.set(0, h + 0.25, 0); room.add(roof);
+
+    const eave = new THREE.Mesh(new THREE.BoxGeometry(w + 4.6, 0.7, d + 4.6), trimM);
+    eave.position.set(0, h + 0.2, 0);
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(w + 4.6, 0.75, 1.1), trimM);
+    ridge.position.set(0, h + roofH + 0.35, 0);
+    room.add(eave, ridge);
+
+    scene.add(room);
+
+    // 2 тетрадки для главы 3
+    const spots = [
+      [-68, -28, 0x2563eb],
+      [ 74, -46, 0x16a34a],
+    ];
+    notebooks = spots.map(([x, z, col]) => {
+      const mesh = makeNotebook(col);
+      mesh.position.set(x, 2.3, z);
+      scene.add(mesh);
+      return { x, z, taken: false, mesh };
+    });
+  }
+
+  let t = 0;
+  setInterval(() => {
+    const hud = document.getElementById('ch3Hud');
+    if (window.gameMode !== 'story') {
+      if (hud) hud.style.display = 'none';
+      return;
+    }
+    buildHistoryRoom();
+    t += 0.08;
+
+    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+    let count = 0;
+    notebooks.forEach((nb, i) => {
+      if (!nb.taken) {
+        nb.mesh.rotation.y = t + i;
+        nb.mesh.position.y = 2.3 + Math.sin(t * 2 + i) * 0.45;
+        if (me && Math.hypot(me.x - nb.x, me.z - nb.z) < 9.5) {
+          nb.taken = true;
+          nb.mesh.visible = false;
+          if (window.showToast) window.showToast('Тетрадка собрана (' + notebooks.filter(n => n.taken).length + '/2)');
+        }
+      }
+      if (nb.taken) count++;
+    });
+
+    if (count === 2 && !done && me && Math.abs(me.x) < 22 && me.z < -95 && me.z > -128) {
+      done = true;
+      if (window.showToast) window.showToast('Глава 3: 2 тетрадки сданы в старый кабинет истории!');
+    }
+
+    if (hud) {
+      hud.style.display = 'block';
+      hud.textContent = done
+        ? 'Глава 3 пройдена • Тетрадки на кафедре'
+        : (count < 2
+            ? 'Глава 3 • Тетрадки: ' + count + ' / 2'
+            : 'Глава 3 • Завези тетрадки в старый кабинет истории');
+    }
+  }, 60);
+})();
+</script>
+<!-- /__CH3_HISTORY__ -->
 </body>
 </html>
