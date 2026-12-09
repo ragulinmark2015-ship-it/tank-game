@@ -5987,8 +5987,9 @@ window.toggleDripMenu = function() {
   const F = { x0:226, x1:364, zn:-235, zs:-25, cx:295, cz:-130, gw:15.5 };
   const b = window._fifaBallState = { x:F.cx, y:4.5, z:F.cz, vx:0, vy:0, vz:0, r:4.5 };
   const c = { x:F.cx, y:0, z:-90, yaw:Math.PI, vy:0, j:2, flip:0 };
+  const c2 = { x:F.cx, y:0, z:-170, yaw:0, vy:0, j:2, flip:0 };
   const k = {};
-  let sN = 0, sS = 0, lock = 0, bm = null, tm = null, wrapped = false;
+  let sN = 0, sS = 0, lock = 0, bm = null, tm = null, tm2 = null, wrapped = false;
 
   function initMeshes() {
     if (typeof scene === 'undefined' || typeof THREE === 'undefined') return false;
@@ -6001,17 +6002,23 @@ window.toggleDripMenu = function() {
         : new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.2, 6.8), new THREE.MeshLambertMaterial({ color: 0x0ea5e9 }));
       scene.add(tm);
     }
-    bm.visible = tm.visible = true;
+    if (!tm2 || !tm2.parent) {
+      tm2 = window.createDetailedTank3D ? window.createDetailedTank3D(0xef4444)
+        : new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.2, 6.8), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+      scene.add(tm2);
+    }
+    bm.visible = tm.visible = tm2.visible = true;
     return true;
   }
 
   window.fbReset = () => {
     b.x = F.cx; b.y = b.r; b.z = F.cz; b.vx = b.vy = b.vz = 0;
     c.x = F.cx; c.y = 0; c.z = -90; c.yaw = Math.PI; c.vy = 0; c.j = 2; c.flip = 0;
+    c2.x = F.cx; c2.y = 0; c2.z = -170; c2.yaw = 0; c2.vy = 0; c2.j = 2; c2.flip = 0;
   };
   window.fbExit = () => {
     window._customMode = null; window.gameMode = 'lobby';
-    if (bm) bm.visible = false; if (tm) tm.visible = false;
+    if (bm) bm.visible = false; if (tm) tm.visible = false; if (tm2) tm2.visible = false;
     const l = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay');
     if (l) l.style.display = 'flex';
   };
@@ -6044,6 +6051,10 @@ window.toggleDripMenu = function() {
       if (c.j === 2 && c.y <= 0.15) { c.vy = 27; c.j = 1; }
       else if (c.j === 1) { c.vy = 15; c.j = 0; c.flip = 0.32; c.x += Math.sin(c.yaw)*8; c.z += Math.cos(c.yaw)*8; }
     }
+    if (window.gameMode === 'football' && e.code === 'KeyO' && !k[e.code]) {
+      if (c2.j === 2 && c2.y <= 0.15) { c2.vy = 27; c2.j = 1; }
+      else if (c2.j === 1) { c2.vy = 15; c2.j = 0; c2.flip = 0.32; c2.x += Math.sin(c2.yaw)*8; c2.z += Math.cos(c2.yaw)*8; }
+    }
     k[e.code] = true;
   });
   addEventListener('keyup', e => { k[e.code] = false; });
@@ -6064,6 +6075,33 @@ window.toggleDripMenu = function() {
     if (typeof tankMeshes !== 'undefined' && typeof myId !== 'undefined' && tankMeshes[myId]) tankMeshes[myId].visible = false;
     tm.position.set(c.x, c.y, c.z);
     tm.rotation.set(c.flip > 0 ? c.flip * 19 : 0, c.yaw, 0);
+
+    if (k.KeyJ) c2.yaw += 2.7 * dt;
+    if (k.KeyL) c2.yaw -= 2.7 * dt;
+    const boost2 = k.KeyU ? 1.55 : 1;
+    const fx2 = Math.sin(c2.yaw), fz2 = Math.cos(c2.yaw);
+    const mv2 = (k.KeyI ? 48 * boost2 : 0) - (k.KeyK ? 34 : 0);
+    c2.x = Math.max(F.x0, Math.min(F.x1, c2.x + fx2 * mv2 * dt));
+    c2.z = Math.max(F.zn + 2, Math.min(F.zs - 2, c2.z + fz2 * mv2 * dt));
+    if (c2.y > 0 || c2.vy > 0) { c2.vy -= 58 * dt; c2.y += c2.vy * dt; if (c2.y <= 0) { c2.y = 0; c2.vy = 0; c2.j = 2; } }
+    if (c2.flip > 0) c2.flip = Math.max(0, c2.flip - dt);
+    tm2.position.set(c2.x, c2.y, c2.z);
+    tm2.rotation.set(c2.flip > 0 ? c2.flip * 19 : 0, c2.yaw, 0);
+
+    const tdx = c2.x - c.x, tdz = c2.z - c.z, td = Math.hypot(tdx, tdz);
+    if (td < 6.4 && td > 0.01 && Math.abs(c2.y - c.y) < 3) {
+      const push = (6.4 - td) * 0.5, tnx = tdx / td, tnz = tdz / td;
+      c.x -= tnx * push; c.z -= tnz * push; c2.x += tnx * push; c2.z += tnz * push;
+    }
+
+    const dx2 = b.x - c2.x, dz2 = b.z - c2.z, d2 = Math.hypot(dx2, dz2), sep2 = b.r + 4.8;
+    if (d2 < sep2 && Math.abs(b.y - (c2.y + 2)) < b.r + 3.2) {
+      const nx2 = d2 > 0.01 ? dx2 / d2 : fx2, nz2 = d2 > 0.01 ? dz2 / d2 : fz2;
+      b.x = c2.x + nx2 * (sep2 + 0.35); b.z = c2.z + nz2 * (sep2 + 0.35);
+      c2.x -= nx2 * 0.45; c2.z -= nz2 * 0.45;
+      const p2 = c2.flip > 0 ? 112 : (boost2 > 1 ? 92 : (mv2 ? 68 : 34));
+      b.vx = nx2 * p2; b.vz = nz2 * p2; b.vy = Math.max(b.vy, c2.flip > 0 ? 22 : (c2.y > 0.4 ? 16 : 7));
+    }
 
     const dx = b.x - c.x, dz = b.z - c.z, d = Math.hypot(dx, dz), sep = b.r + 4.8;
     if (d < sep && Math.abs(b.y - (c.y + 2)) < b.r + 3.2) {
@@ -6103,8 +6141,10 @@ window.toggleDripMenu = function() {
         window.gameMode = 'football'; window._skyAlt = 0; step(dt);
         if (cam) {
           const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw);
-          cam.position.set(c.x - fx * 30, 18 + c.y * 0.35, c.z - fz * 30);
-          cam.lookAt(c.x + fx * 18, 3.5, c.z + fz * 18);
+          const mx = (c.x + c2.x + b.x) / 3, mz = (c.z + c2.z + b.z) / 3;
+          const span = Math.max(Math.hypot(c.x - c2.x, c.z - c2.z), Math.hypot(c.x - b.x, c.z - b.z));
+          cam.position.set(mx + Math.min(115, 58 + span * 0.45), Math.min(95, 42 + span * 0.38), mz);
+          cam.lookAt(mx, 2.5, mz);
         }
       }
       return orig(sc, cam);
