@@ -1,24 +1,2 @@
 nohup: ignoring input
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/home/codespace/.python/current/lib/python3.14/http/server.py", line 1432, in <module>
-    test(
-    ~~~127.0.0.1 - - [09/Dec/2026 16:56:39] "GET / HTTP/1.1" 200 -
-127.0.0.1 - - [09/Dec/2026 16:56:40] "GET /lobby_bg.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [09/Dec/2026 16:56:59] "GET / HTTP/1.1" 200 -
-127.0.0.1 - - [09/Dec/2026 16:57:58] "GET / HTTP/1.1" 200 -
-127.0.0.1 - - [09/Dec/2026 16:57:59] "GET /lobby_bg.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [09/Dec/2026 16:58:34] "GET / HTTP/1.1" 200 -
-127.0.0.1 - - [09/Dec/2026 16:58:50] "GET / HTTP/1.1" 200 -
-127.0.0.1 - - [09/Dec/2026 16:59:00] "GET /sw.js HTTP/1.1" 304 -
-hon3.14/http/server.py", line 1419, in server_bind
-    return super().server_bind()
-           ~~~~~~~~~~~~~~~~~~~^^
-  File "/home/codespace/.python/current/lib/python3.14/http/server.py", line 148, in server_bind
-    socketserver.TCPServer.server_bind(self)
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
-  File "/home/codespace/.python/current/lib/python3.14/socketserver.py", line 478, in server_bind
-    self.socket.bind(self.server_address)
-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
-OSError: [Errno 98] Address already in use
+127.0.0.1 - - [09/Dec/2026 17:00:12] "GET / HTTP/1.1" 200 -

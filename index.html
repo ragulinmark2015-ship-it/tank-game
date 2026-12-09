@@ -6301,4 +6301,59 @@ window.ensureFootballGoals = function() {
 })();
 </script>
 
+
+<script>
+(function(){
+  if (window.__INVITE_LINK_FIX__) return;
+  window.__INVITE_LINK_FIX__ = true;
+
+  function findCodeText() {
+    const el = document.querySelector('[id*="room" i], [id*="code" i]');
+    const raw = (el && (el.value || el.textContent)) || document.body.innerText || '';
+    const m = raw.match(/(?:КОД|CODE|КОМНАТА)[^A-Z0-9]{0,8}([A-Z0-9]{4,8})/i);
+    return m ? m[1].toUpperCase() : '';
+  }
+
+  function ensureCopyBtn() {
+    const hostBtn = document.getElementById('fnCreateBtn');
+    if (!hostBtn || document.getElementById('copyInviteLinkBtn')) return;
+    const b = document.createElement('button');
+    b.id = 'copyInviteLinkBtn';
+    b.type = 'button';
+    b.textContent = '📋 СКОПИРОВАТЬ ССЫЛКУ ПРИГЛАШЕНИЯ';
+    b.style.cssText = 'width:100%;padding:9px;background:#0f766e;color:#fff;border:none;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;margin-top:6px;';
+    b.onclick = () => {
+      const code = findCodeText();
+      const u = new URL(location.href);
+      if (code) u.searchParams.set('join', code);
+      navigator.clipboard?.writeText(u.toString()).catch(() => {});
+      if (window.showToast) window.showToast(code ? 'Ссылка скопирована (код ' + code + ')' : 'Сначала нажми «Создать лобби»');
+    };
+    hostBtn.insertAdjacentElement('afterend', b);
+  }
+
+  const joinCode = new URLSearchParams(location.search).get('join');
+  let joined = false;
+
+  setInterval(() => {
+    ensureCopyBtn();
+    if (!joinCode || joined) return;
+    if (typeof ws === 'undefined' || !ws || ws.readyState !== 1) return;
+    joined = true;
+
+    const inp = Array.from(document.querySelectorAll('input')).find(i =>
+      /code|room|код|комнат/i.test((i.id || '') + ' ' + (i.placeholder || ''))
+    );
+    if (inp) {
+      inp.value = joinCode;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const joinBtn = document.getElementById('fnJoinBtn');
+    if (joinBtn) joinBtn.click();
+    try { ws.send(JSON.stringify({ type: 'join', roomId: joinCode, code: joinCode })); } catch (e) {}
+    if (window.showToast) window.showToast('Вход по приглашению: ' + joinCode);
+  }, 300);
+})();
+</script>
+
 </body></html>
