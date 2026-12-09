@@ -6356,4 +6356,31 @@ window.ensureFootballGoals = function() {
 })();
 </script>
 
+
+<script>
+(function(){
+  if (window.__RESTORE_START__) return;
+  window.__RESTORE_START__ = true;
+
+  function showStart() {
+    if (window.gameMode && window.gameMode !== 'lobby') return;
+    if (window._customMode) return;
+    const ids = ['startScreen', 'lobbyOverlay', 'fnLobby'];
+    const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+    if (!els.length) return;
+    const anyVisible = els.some(el => getComputedStyle(el).display !== 'none');
+    if (!anyVisible) {
+      els[0].style.display = 'flex';
+      els[0].style.visibility = 'visible';
+      els[0].style.opacity = '1';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', showStart);
+  window.addEventListener('load', showStart);
+  setTimeout(showStart, 300);
+  setTimeout(showStart, 900);
+})();
+</script>
+
 </body></html>
