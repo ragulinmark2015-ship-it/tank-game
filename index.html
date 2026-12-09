@@ -6400,6 +6400,7 @@ window.ensureFootballGoals = function() {
   if (!scr || !form || !inp) return;
 
   const saved = (localStorage.getItem('tank_player_nick') || '').trim();
+  const hasJoin = new URLSearchParams(location.search).has('join');
   if (saved) inp.value = saved;
 
   function applyNick(nick) {
@@ -6425,6 +6426,13 @@ window.ensureFootballGoals = function() {
     const lobby = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay');
     if (lobby) lobby.style.display = 'flex';
   });
+
+  if (saved || hasJoin) {
+    const nick = saved || 'Игрок';
+    applyNick(nick);
+    scr.style.display = 'none';
+    setTimeout(() => applyNick(nick), 400);
+  }
 })();
 </script>
 <!-- /INTRO_ENTRY_V1 -->
