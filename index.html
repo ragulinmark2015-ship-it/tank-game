@@ -6383,4 +6383,49 @@ window.ensureFootballGoals = function() {
 })();
 </script>
 
+<!-- INTRO_ENTRY_V1 -->
+<div id="introEntryScreen" style="position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(rgba(9,13,22,0.58),rgba(9,13,22,0.84)),url('lobby_bg.jpg') center/cover no-repeat,#090d16;font-family:'Segoe UI',sans-serif;color:#fff;">
+  <form id="introEntryForm" style="width:100%;max-width:390px;background:rgba(15,23,42,0.9);border:2px solid #38bdf8;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
+    <img src="lobby_bg.jpg" alt="" onerror="this.style.display='none'" style="width:100%;height:150px;object-fit:cover;border-radius:10px;border:1px solid #334155;">
+    <div style="font-size:22px;font-weight:900;text-align:center;letter-spacing:0.5px;">ТАНКИ • ШКОЛА №1</div>
+    <input id="introNickInput" type="text" maxlength="18" placeholder="Введи ник" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;background:#1e293b;color:#fff;border:1.5px solid #475569;font-size:15px;font-weight:700;outline:none;">
+    <button type="submit" style="width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(90deg,#facc15,#f59e0b);color:#090d16;font-size:15px;font-weight:900;cursor:pointer;">ВОЙТИ В ИГРУ</button>
+  </form>
+</div>
+<script>
+(function(){
+  const scr = document.getElementById('introEntryScreen');
+  const form = document.getElementById('introEntryForm');
+  const inp = document.getElementById('introNickInput');
+  if (!scr || !form || !inp) return;
+
+  const saved = (localStorage.getItem('tank_player_nick') || '').trim();
+  if (saved) inp.value = saved;
+
+  function applyNick(nick) {
+    window.playerName = nick;
+    document.querySelectorAll('input').forEach(el => {
+      if (el === inp) return;
+      if (/nick|name|имя|ник/i.test((el.id || '') + ' ' + (el.name || '') + ' ' + (el.placeholder || ''))) {
+        el.value = nick;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
+    if (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players && state.players[myId]) {
+      state.players[myId].name = nick;
+    }
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const nick = (inp.value || '').trim() || 'Игрок';
+    localStorage.setItem('tank_player_nick', nick);
+    applyNick(nick);
+    scr.style.display = 'none';
+    const lobby = document.getElementById('fnLobby') || document.getElementById('lobbyOverlay');
+    if (lobby) lobby.style.display = 'flex';
+  });
+})();
+</script>
+<!-- /INTRO_ENTRY_V1 -->
 </body></html>
