@@ -6553,4 +6553,31 @@ let ts=performance.now();setInterval(()=>{if(wr||typeof renderer=='undefined'||!
   }
 })();
 </script>
+<script>
+(()=>{
+  if (window.__KILL_KICK__) return;
+  window.__KILL_KICK__ = 1;
+  window._allowLobby = false;
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const t = (b.textContent || '').toUpperCase();
+    if (/ГОТОВ|СОЗДАТЬ|ИГРАТЬ/.test(t)) window._allowLobby = false;
+    if (/В МЕНЮ|ВЫЙТИ/.test(t)) window._allowLobby = true;
+  }, true);
+
+  const hide = () => {
+    if (window._allowLobby) return;
+    if (!window._fb && (!window.gameMode || window.gameMode === 'lobby')) return;
+    ['fnLobby', 'lobbyOverlay', 'startScreen'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && getComputedStyle(el).display !== 'none') {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  };
+  setInterval(hide, 120);
+})();
+</script>
 </body></html>
