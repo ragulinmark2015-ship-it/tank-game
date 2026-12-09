@@ -1,3 +1,28 @@
 nohup: ignoring input
-127.0.0.1 - - [09/Dec/2026 16:27:17] "GET / HTTP/1.1" 200 -
-127.0.0.1 - - [09/Dec/2026 16:27:18] "GET /lobby_bg.jpg HTTP/1.1" 200 -
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/codespace/.python/current/lib/python3.14/http/server.py", line 1432, in <module>
+    test(
+    ~~~~^
+        HandlerClass=handler_class,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        tls_password=tls_key_password,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/codespace/.python/current/lib/python3.14/http/server.py", line 1348, in test
+    server = ServerClass(addr, HandlerClass)
+  File "/home/codespace/.python/current/lib/python3.14/socketserver.py", line 457, in __init__
+    self.server_bind()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/codespace/.python/current/lib/python3.14/http/server.py",127.0.0.1 - - [09/Dec/2026 16:40:47] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 16:40:48] "GET /lobby_bg.jpg HTTP/1.1" 200 -
+/lib/python3.14/http/server.py", line 148, in server_bind
+    socketserver.TCPServer.server_bind(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/codespace/.python/current/lib/python3.14/socketserver.py", line 478, in server_bind
+    self.socket.bind(self.server_address)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 98] Address already in use
