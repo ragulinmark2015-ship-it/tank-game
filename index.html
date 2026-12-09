@@ -5614,7 +5614,7 @@ window.toggleDripMenu = function() {
       lastDriveTs = now;
 
       const mode = window._customMode || window.gameMode;
-      if ((mode === 'football' || mode === 'open_world') && cam && typeof state !== 'undefined') {
+      if (mode === 'open_world' && cam && typeof state !== 'undefined') {
         if (!state.players) state.players = {};
         const id = (typeof myId !== 'undefined' && myId) ? myId : 'local_player';
         window.myId = id;
@@ -6062,7 +6062,12 @@ window.toggleDripMenu = function() {
     if (c.y > 0 || c.vy > 0) { c.vy -= 58 * dt; c.y += c.vy * dt; if (c.y <= 0) { c.y = 0; c.vy = 0; c.j = 2; } }
     if (c.flip > 0) c.flip = Math.max(0, c.flip - dt);
 
-    if (typeof tankMeshes !== 'undefined' && typeof myId !== 'undefined' && tankMeshes[myId]) tankMeshes[myId].visible = false;
+    if (typeof tankMeshes !== 'undefined') Object.values(tankMeshes).forEach(m => { if (m) m.visible = false; });
+    if (typeof scene !== 'undefined') scene.traverse(o => {
+      if (o !== tm && o.isGroup && o.position.x >= 220 && o.position.x <= 370 && o.position.z >= -240 && o.position.z <= -20 && !o.getObjectByName('jumpShadow')) {
+        if (o.children.length >= 6 && o.children.length <= 16) o.visible = false;
+      }
+    });
     tm.position.set(c.x, c.y, c.z); const sh = tm.getObjectByName('jumpShadow'); if (sh) { sh.position.y = 0.22 - c.y; sh.scale.setScalar(Math.max(0.45, 1 - c.y * 0.025)); }
     tm.rotation.set(c.flip > 0 ? c.flip * 19 : 0, c.yaw, 0);
 
