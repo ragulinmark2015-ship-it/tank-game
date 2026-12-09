@@ -3,6 +3,23 @@
 <head>
 
 <script>
+(function(){
+  const WIPE_VER = 'clean_slate_v1';
+  const force = new URLSearchParams(location.search).has('reset');
+  if (!force && localStorage.getItem('__wipe_ver') === WIPE_VER) return;
+  localStorage.clear();
+  sessionStorage.clear();
+  localStorage.setItem('__wipe_ver', WIPE_VER);
+  if (force) {
+    const u = new URL(location.href);
+    u.searchParams.delete('reset');
+    location.replace(u.toString());
+  }
+})();
+</script>
+
+
+<script>
 window._safeMeshPos = function(obj, props) {
   if (obj && props && props.position && obj.position) {
     obj.position.copy(props.position);
