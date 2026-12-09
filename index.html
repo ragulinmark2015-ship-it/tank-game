@@ -6051,6 +6051,7 @@ window.toggleDripMenu = function() {
 
   function step(dt) {
     if (!initMeshes()) return;
+    if (window.ensureFootballGoals) window.ensureFootballGoals();
     if (lock > 0) lock -= dt;
     if (k.KeyA || k.ArrowLeft)  c.yaw += 2.7 * dt;
     if (k.KeyD || k.ArrowRight) c.yaw -= 2.7 * dt;
@@ -6225,6 +6226,47 @@ window.toggleDripMenu = function() {
     });
   };
 })();
+</script>
+
+
+<script>
+window.ensureFootballGoals = function() {
+  if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+  let root = scene.getObjectByName('fbGoalsRoot');
+  if (!root) {
+    root = new THREE.Group();
+    root.name = 'fbGoalsRoot';
+    const postM = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const netM = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, wireframe: true, transparent: true, opacity: 0.85 });
+    [[-235, -1], [-25, 1]].forEach(([gz, backDir]) => {
+      const g = new THREE.Group();
+      const h = 15, halfW = 15.5, depth = 9;
+      [-halfW, halfW].forEach(px => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, h, 12), postM);
+        p.position.set(px, h / 2, 0);
+        const bp = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, h, 8), postM);
+        bp.position.set(px, h / 2, backDir * depth);
+        const sideBar = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, depth, 8), postM);
+        sideBar.rotation.x = Math.PI / 2;
+        sideBar.position.set(px, h, backDir * (depth / 2));
+        g.add(p, bp, sideBar);
+      });
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, halfW * 2 + 1.9, 12), postM);
+      bar.rotation.z = Math.PI / 2;
+      bar.position.set(0, h, 0);
+      const bBar = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, halfW * 2 + 1.2, 8), postM);
+      bBar.rotation.z = Math.PI / 2;
+      bBar.position.set(0, h, backDir * depth);
+      const net = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2, h, depth, 14, 6, 4), netM);
+      net.position.set(0, h / 2, backDir * (depth / 2));
+      g.add(bar, bBar, net);
+      g.position.set(295, 0, gz);
+      root.add(g);
+    });
+    scene.add(root);
+  }
+  root.visible = true;
+};
 </script>
 
 </body></html>
