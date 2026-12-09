@@ -550,8 +550,7 @@ window.createSpbBus3D = function(routeNum) {
           <option value="pvp">⚔️ КОРОЛЕВСКАЯ БИТВА (PvP)</option>
           <option value="story">📖 СЮЖЕТ: УЧИТЕЛЬНИЦА ИСТОРИИ</option>
           <option value="br">👑 КОРОЛЕВСКАЯ БИТВА (Буря + Возрождение)</option>
-          <option value="open_world">🏙️ ОТКРЫТЫЙ МИР (Свободный город)</option>
-          <option value="football">⚽ ФУТБОЛ 5×5 С ИИ (Стадион)</option>
+          <option value="football">⚽ ФУТБОЛ (Тест • 1 игрок)</option>
         </select>
         <div style="font-size:12px;color:#94a3b8;line-height:1.4;">1. Хост нажимает «Создать лобби».<br>2. Друзья жмут «Войти в лобби».<br>3. Все нажимают «ГОТОВ!», после чего начинается отсчёт 1-2-3-4!</div>
       </div>
@@ -5643,7 +5642,7 @@ setInterval(()=>{
 
   document.addEventListener('click', e => {
     const sel = document.getElementById('fnMode');
-    if (!sel || (sel.value !== 'football' && sel.value !== 'open_world')) return;
+    if (!sel || (sel.value !== 'football')) return;
     const btn = e.target.closest('button'); if (!btn) return;
     const t = (btn.textContent || '').trim().toUpperCase();
     if (btn.id === 'fnCreateBtn' || t.includes('СОЗДАТЬ') || t.includes('ИГРАТЬ')) {
@@ -5897,7 +5896,7 @@ setInterval(()=>{
 
   document.addEventListener('click', e => {
     const sel = document.getElementById('fnMode');
-    if (!sel || (sel.value !== 'football' && sel.value !== 'open_world')) return;
+    if (!sel || (sel.value !== 'football')) return;
     const btn = e.target.closest('button'); if (!btn) return;
     const t = (btn.textContent || '').trim().toUpperCase();
     if (btn.id === 'fnCreateBtn' || t.includes('СОЗДАТЬ') || t.includes('ИГРАТЬ')) {
@@ -6025,7 +6024,7 @@ setInterval(()=>{
 
   document.addEventListener('click', e => {
     const sel = document.getElementById('fnMode');
-    if (!sel || (sel.value !== 'football' && sel.value !== 'open_world')) return;
+    if (!sel || (sel.value !== 'football')) return;
     const btn = e.target.closest('button'); if (!btn) return;
     const t = (btn.textContent || '').trim().toUpperCase();
     if (btn.id === 'fnCreateBtn' || t.includes('СОЗДАТЬ') || t.includes('ИГРАТЬ')) {
@@ -6410,6 +6409,92 @@ window.toggleDripMenu = function() {
     me.z = Math.max(-234, Math.min(-26, me.z));
     resolveHardBallCollision(me, pPhys.flipTimer > 0);
   }, 16);
+})();
+</script>
+
+
+<script>
+(function(){
+  window._soloFootballTest = true;
+
+  function makeSpbBus(routeNum) {
+    const g = new THREE.Group();
+    const azure = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
+    const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const dark = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+    const glass = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(8.8, 7.2, 23), azure); body.position.set(0, 4.8, 0);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(9.0, 1.3, 23.2), white); stripe.position.set(0, 3.2, 0);
+    const wins = new THREE.Mesh(new THREE.BoxGeometry(9.05, 2.5, 20.5), glass); wins.position.set(0, 6.2, 0);
+    const snow = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.4, 22.2), white); snow.position.set(0, 8.6, 0);
+    g.add(body, stripe, wins, snow);
+
+    const cvs = document.createElement('canvas'); cvs.width = 256; cvs.height = 96;
+    const ctx = cvs.getContext('2d');
+    ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, 256, 96);
+    ctx.fillStyle = '#facc15'; ctx.font = 'bold 64px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(String(routeNum), 128, 70);
+    const signMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cvs) });
+    const fSign = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.0), signMat); fSign.position.set(0, 7.3, 11.55);
+    const sSign = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.7), signMat); sSign.rotation.y = Math.PI / 2; sSign.position.set(4.45, 7.2, 5.5);
+    g.add(fSign, sSign);
+
+    [[-4.3, 8.5], [4.3, 8.5], [-4.3, -7.5], [4.3, -7.5]].forEach(([wx, wz]) => {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1.1, 12), dark);
+      w.rotation.z = Math.PI / 2; w.position.set(wx, 1.5, wz); g.add(w);
+    });
+    return g;
+  }
+
+  let buses = [];
+  function ensureBuses() {
+    if (buses.length || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    const b154 = makeSpbBus('154'); scene.add(b154);
+    const b23 = makeSpbBus('23'); scene.add(b23);
+    buses = [
+      { mesh: b154, idx: 0, wait: 0, pts: [[160,-10],[-65,-10],[-320,-10],[-320,220],[-320,10],[160,10]] },
+      { mesh: b23,  idx: 0, wait: 0, pts: [[-160,10],[180,10],[180,220],[180,-10],[-65,-10],[-160,-10]] }
+    ];
+    buses[0].mesh.position.set(120, 0, -10);
+    buses[1].mesh.position.set(-120, 0, 10);
+  }
+
+  let prev = performance.now();
+  function tickFix() {
+    requestAnimationFrame(tickFix);
+    const now = performance.now(), dt = Math.min((now - prev) / 1000, 0.05); prev = now;
+    if (!window.gameMode || window.gameMode === 'lobby') return;
+
+    ensureBuses();
+    buses.forEach(b => {
+      b.mesh.visible = true;
+      if (b.wait > 0) { b.wait -= dt; return; }
+      const [tx, tz] = b.pts[b.idx];
+      const dx = tx - b.mesh.position.x, dz = tz - b.mesh.position.z, d = Math.hypot(dx, dz);
+      if (d < 4) {
+        if (Math.abs(tx + 65) < 5 || tz > 200) b.wait = 2.5;
+        b.idx = (b.idx + 1) % b.pts.length;
+      } else {
+        b.mesh.position.x += (dx / d) * 34 * dt;
+        b.mesh.position.z += (dz / d) * 34 * dt;
+        b.mesh.rotation.y = Math.atan2(dx, dz);
+      }
+    });
+
+    // В соло-тесте футбола прячем ботов и оставляем поле только для 1 игрока
+    if (window.gameMode === 'football' && window._soloFootballTest) {
+      scene.traverse(o => {
+        if (o.isGroup && o.position.x >= 225 && o.position.x <= 365 && o.position.z >= -235 && o.position.z <= -25) {
+          const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+          if (!me || Math.hypot(o.position.x - me.x, o.position.z - me.z) > 2) {
+            if (o.children.length <= 4) o.visible = false;
+          }
+        }
+      });
+    }
+  }
+  tickFix();
 })();
 </script>
 
