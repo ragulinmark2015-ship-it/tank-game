@@ -6269,4 +6269,36 @@ window.ensureFootballGoals = function() {
 };
 </script>
 
+
+<script>
+(function(){
+  if (window.__ENEMY_RED__) return;
+  window.__ENEMY_RED__ = true;
+
+  function paintTank(obj, hex) {
+    if (!obj || obj.__paintedHex === hex) return;
+    obj.__paintedHex = hex;
+    obj.traverse(ch => {
+      if (!ch.isMesh || !ch.material) return;
+      const mats = Array.isArray(ch.material) ? ch.material : [ch.material];
+      mats.forEach(m => {
+        if (!m || !m.color || m.map) return;
+        const c = m.color.getHex();
+        // Не перекрашиваем тёмные гусеницы/стволы
+        if (c === 0x0f172a || c === 0x1e293b || c === 0x111827 || c === 0x334155) return;
+        m.color.setHex(hex);
+      });
+    });
+  }
+
+  setInterval(() => {
+    if (typeof tankMeshes === 'undefined' || typeof myId === 'undefined' || !myId) return;
+    Object.entries(tankMeshes).forEach(([id, mesh]) => {
+      if (!mesh) return;
+      paintTank(mesh, String(id) === String(myId) ? 0x1d4ed8 : 0xdc2626);
+    });
+  }, 250);
+})();
+</script>
+
 </body></html>
