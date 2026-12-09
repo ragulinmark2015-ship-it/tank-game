@@ -2403,5 +2403,274 @@ window.addEventListener('keydown', (e) => {
 })();
 </script>
 
+<!-- __SPB_DET__ -->
+<div id="modeStatusHud" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99400;background:rgba(15,23,42,0.9);border:1.5px solid #38bdf8;border-radius:10px;padding:6px 16px;color:#fff;font-family:'Segoe UI',sans-serif;font-size:13px;font-weight:800;"></div>
+<script>
+(function(){
+  if (window.__SPB_MODES__) return;
+  window.__SPB_MODES__ = true;
+
+  let bots = [];
+
+  function buildBotMesh(hex) {
+    const g = new THREE.Group();
+    const bodyM = new THREE.MeshLambertMaterial({ color: hex });
+    const darkM = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+    const trackM = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.5, 6.6), bodyM);
+    hull.position.set(0, 1.3, 0); g.add(hull);
+    [-2.2, 2.2].forEach(x => {
+      const tr = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.2, 7.0), trackM);
+      tr.position.set(x, 0.7, 0); g.add(tr);
+    });
+    const tur = new THREE.Mesh(new THREE.BoxGeometry(2.9, 1.25, 3.3), bodyM);
+    tur.position.set(0, 2.6, -0.2); g.add(tur);
+    const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 4.6, 10), darkM);
+    gun.rotation.x = Math.PI / 2; gun.position.set(0, 2.6, 3.3); g.add(gun);
+
+    const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.65), new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide }));
+    hpBg.position.set(0, 4.7, 0); g.add(hpBg);
+    const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 0.45), new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide }));
+    hpFill.position.set(0, 4.7, 0.04); hpFill.name = 'hpFill'; g.add(hpFill);
+    return g;
+  }
+
+  function clearBots() {
+    bots.forEach(b => { if (b.mesh && b.mesh.parent) b.mesh.parent.remove(b.mesh); });
+    bots = [];
+  }
+
+  window.spawnModeBots = function(mode) {
+    if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    clearBots();
+    const count = mode === 'br' ? 10 : 6;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
+      const rad = mode === 'br' ? (135 + (i % 3) * 65) : (85 + (i % 2) * 55);
+      const x = Math.cos(a) * rad;
+      const z = Math.sin(a) * rad - (mode === 'story' ? 60 : 0);
+      const isBoss = (mode === 'story' && i === 0);
+      const mesh = buildBotMesh(isBoss ? 0x9333ea : 0xdc2626);
+      if (isBoss) mesh.scale.setScalar(1.35);
+      mesh.position.set(x, 0, z);
+      scene.add(mesh);
+      bots.push({
+        x, z, yaw: a + Math.PI,
+        hp: isBoss ? 220 : 100,
+        maxHp: isBoss ? 220 : 100,
+        cd: 1.2 + (i % 4) * 0.45,
+        strafe: i % 2 ? 1 : -1,
+        alive: true,
+        mesh,
+      });
+    }
+  };
+
+  function forceLaunchMode(mode) {
+    window.gameMode = mode;
+    window._skyAlt = 0;
+    ['fnLobby', 'lobbyOverlay', 'startScreen', 'fnPlayDock'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    if (typeof floor !== 'undefined' && floor) floor.visible = true;
+    if (typeof buildGiantBrCity === 'function') {
+      try { buildGiantBrCity(); } catch (e) {}
+    }
+    if (mode === 'story' && typeof window.startStoryMode === 'function') {
+      try { window.startStoryMode(); } catch (e) {}
+    }
+    if (mode === 'br' && typeof window.startBrMode === 'function') {
+      try { window.startBrMode(); } catch (e) {}
+    }
+    if (typeof state !== 'undefined') {
+      if (!state.players) state.players = {};
+      const id = (typeof myId !== 'undefined' && myId) ? myId : 'local_player';
+      window.myId = id;
+      state.players[id] = Object.assign(state.players[id] || {}, {
+        id, x: 0, z: 25, rotY: Math.PI, hp: 200, maxHp: 200, alive: true
+      });
+    }
+    if (mode === 'br' || mode === 'story') window.spawnModeBots(mode);
+  }
+
+  document.addEventListener('click', e => {
+    const sel = document.getElementById('fnMode');
+    if (!sel) return;
+    const mode = sel.value;
+    if (mode !== 'story' && mode !== 'br') return;
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const t = (btn.textContent || '').toUpperCase();
+    if (btn.id === 'fnCreateBtn' || btn.id === 'fnReadyBtn' || /СОЗДАТЬ|ИГРАТЬ|СТАРТ/.test(t)) {
+      setTimeout(() => {
+        const lobby = document.getElementById('fnLobby');
+        const stillOpen = lobby && getComputedStyle(lobby).display !== 'none';
+        if (stillOpen || bots.length === 0) forceLaunchMode(mode);
+      }, 250);
+    }
+  });
+
+  let prev = performance.now();
+  function tickBots() {
+    requestAnimationFrame(tickBots);
+    const now = performance.now(), dt = Math.min((now - prev) / 1000, 0.05);
+    prev = now;
+
+    const hud = document.getElementById('modeStatusHud');
+    const mode = window.gameMode;
+    const alive = bots.filter(b => b.alive);
+    if (hud) {
+      if ((mode === 'br' || mode === 'story') && bots.length > 0) {
+        hud.style.display = 'block';
+        hud.textContent = (mode === 'br' ? 'КБ • Ботов осталось: ' : 'Сюжет • Охрана школы: ') + alive.length;
+      } else {
+        hud.style.display = 'none';
+      }
+    }
+    if (mode !== 'br' && mode !== 'story') return;
+
+    const me = (typeof state !== 'undefined' && typeof myId !== 'undefined' && state.players) ? state.players[myId] : null;
+    alive.forEach(bot => {
+      if (me) {
+        const dx = me.x - bot.x, dz = me.z - bot.z, d = Math.hypot(dx, dz) || 1;
+        bot.yaw = Math.atan2(dx, dz);
+        const nx = dx / d, nz = dz / d;
+        const moveX = d > 48 ? nx : (-nz * bot.strafe * 0.7);
+        const moveZ = d > 48 ? nz : (nx * bot.strafe * 0.7);
+        bot.x = Math.max(-340, Math.min(340, bot.x + moveX * 19 * dt));
+        bot.z = Math.max(-340, Math.min(340, bot.z + moveZ * 19 * dt));
+
+        bot.cd -= dt;
+        if (bot.cd <= 0 && d < 175) {
+          bot.cd = 1.9 + Math.random() * 0.9;
+          if (Array.isArray(state.bullets)) {
+            state.bullets.push({
+              x: bot.x + nx * 5.2,
+              z: bot.z + nz * 5.2,
+              vx: nx * 92,
+              vz: nz * 92,
+              owner: 'bot',
+              life: 2.2,
+            });
+          }
+        }
+      }
+
+      if (typeof state !== 'undefined' && Array.isArray(state.bullets)) {
+        for (let i = state.bullets.length - 1; i >= 0; i--) {
+          const b = state.bullets[i];
+          if (!b || b.life <= 0 || b.owner === 'bot') continue;
+          if (Math.hypot(b.x - bot.x, b.z - bot.z) < 4.6) {
+            b.life = 0;
+            bot.hp -= 34;
+            if (bot.hp <= 0) {
+              bot.alive = false;
+              bot.mesh.visible = false;
+              break;
+            }
+          }
+        }
+      }
+
+      bot.mesh.position.set(bot.x, 0, bot.z);
+      bot.mesh.rotation.y = bot.yaw;
+      const bar = bot.mesh.getObjectByName('hpFill');
+      if (bar) bar.scale.x = Math.max(0.01, bot.hp / bot.maxHp);
+    });
+  }
+  tickBots();
+})();
+</script>
+<!-- /__SPB_DET__ -->
+<!-- __SPB_MTN__ -->
+<script>
+(function(){
+  if (window.__SPB_MTN_DONE__) return;
+  window.__SPB_MTN_DONE__ = true;
+
+  let built = false;
+  function buildMountainsAndDetails() {
+    if (built || typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+    built = true;
+
+    // 1. Кольцо заснеженных гор по горизонту
+    const rockM = new THREE.MeshLambertMaterial({ color: 0x475569, flatShading: true });
+    const capM = new THREE.MeshLambertMaterial({ color: 0xf8fafc, flatShading: true });
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + (i % 2) * 0.08;
+      const dist = 510 + (i % 3) * 48;
+      const h = 115 + (i % 4) * 34;
+      const r = 68 + (i % 3) * 18;
+
+      const peak = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), rockM);
+      base.position.set(0, h / 2, 0);
+      const capH = h * 0.44;
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.45, capH, 7), capM);
+      cap.position.set(0, h - capH / 2 + 0.5, 0);
+      peak.add(base, cap);
+      peak.position.set(Math.cos(a) * dist, 0, Math.sin(a) * dist);
+      peak.rotation.y = i * 0.7;
+      scene.add(peak);
+    }
+
+    // 2. Гранитные тумбы и фонари на набережной Невы (z = 75 и z = 155)
+    const granM = new THREE.MeshLambertMaterial({ color: 0x64748b });
+    const ironM = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+    const glowM = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    [75, 155].forEach(z => {
+      for (let x = -280; x <= 280; x += 40) {
+        const bollard = new THREE.Mesh(new THREE.BoxGeometry(3.2, 4.2, 3.6), granM);
+        bollard.position.set(x, 2.1, z);
+        scene.add(bollard);
+        if (Math.abs(x) % 80 === 0) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.45, 11, 8), ironM);
+          post.position.set(x, 9.5, z);
+          const globe = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), glowM);
+          globe.position.set(x, 15.4, z);
+          scene.add(post, globe);
+        }
+      }
+    });
+
+    // 3. Перила и фонари на Дворцовом мосту (x = +-17.5, z = 78..152)
+    [-17.5, 17.5].forEach(x => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.2, 76), ironM);
+      rail.position.set(x, 2.6, 115);
+      scene.add(rail);
+      [84, 115, 146].forEach(z => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.48, 10, 8), ironM);
+        post.position.set(x, 7.2, z);
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(1.0, 8, 6), glowM);
+        lamp.position.set(x, 12.6, z);
+        scene.add(post, lamp);
+      });
+    });
+
+    // 4. Дуга Главного штаба с колесницей на арке (z = -205)
+    const staffM = new THREE.MeshLambertMaterial({ color: 0xeab308 });
+    const trimM = new THREE.MeshLambertMaterial({ color: 0xfffaf0 });
+    [-44, 44].forEach(x => {
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(58, 24, 18), staffM);
+      wing.position.set(x, 12, -205);
+      const corn = new THREE.Mesh(new THREE.BoxGeometry(60, 1.2, 19.5), trimM);
+      corn.position.set(x, 24.4, -205);
+      scene.add(wing, corn);
+    });
+    const archTop = new THREE.Mesh(new THREE.BoxGeometry(34, 11, 18), staffM);
+    archTop.position.set(0, 22, -205);
+    const chariot = new THREE.Mesh(new THREE.BoxGeometry(10, 4.5, 4.5), ironM);
+    chariot.position.set(0, 30, -205);
+    scene.add(archTop, chariot);
+  }
+
+  setInterval(() => {
+    if (window.gameMode && window.gameMode !== 'lobby') buildMountainsAndDetails();
+  }, 350);
+})();
+</script>
+<!-- /__SPB_MTN__ -->
 </body>
 </html>
